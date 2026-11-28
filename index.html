@@ -668,7 +668,7 @@
        ===================================================================== */
     .quest-map {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(var(--quest-steps, 7), minmax(0, 1fr));
       gap: 6px;
       margin: 14px 0 20px;
       padding: 12px 8px;
@@ -678,6 +678,7 @@
     }
 
     .quest-node {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -719,8 +720,12 @@
       color: var(--white);
     }
 
-    .node-label { font-size: 0.7rem; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; }
+    .node-label { max-width: 100%; font-size: 0.7rem; font-weight: 800; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; text-transform: uppercase; }
     .quest-node.active .node-label { color: var(--lime-deep); }
+    @media (max-width: 420px) {
+      .quest-map { gap: 2px; padding-inline: 4px; }
+      .quest-map .node-circle { width: clamp(24px, 8vw, 34px); height: clamp(24px, 8vw, 34px); }
+    }
 
     /* =====================================================================
        CUP PAPER STAGE & ANSWERS
@@ -782,6 +787,22 @@
     .oral-topic { padding: 8px; border: 1px solid var(--lime-border); border-radius: 12px; }
     .oral-topic .row { gap: 4px; margin-top: 6px; }
     .oral-topic .badge { white-space: nowrap; }
+    .practice-modes { margin: 12px 0; }
+    .practice-modes > summary { cursor: pointer; font-weight: 800; }
+    .practice-modes .row { margin-top: 8px; }
+    .practice-modes .toggle-label { display: inline-flex; flex-wrap: wrap; }
+    .practice-modes select { max-width: 100%; }
+    .practice-question + .practice-question { border-top: 1px solid var(--lime-border); }
+    .practice-question { margin-top: 8px; padding-top: 8px; }
+    .practice-question .row { justify-content: space-between; }
+    .practice-question .btn { white-space: normal; text-align: left; }
+    .practice-tally { margin: 10px 0; }
+    .practice-tally > li { margin: 0 0 12px; }
+    .practice-tally details { margin-top: 4px; }
+    .practice-tally summary { cursor: pointer; }
+    .practice-record { margin: 0 0 4px; }
+    .quest-node:disabled { cursor: default; }
+    .quest-node:disabled:hover .node-circle { transform: none; }
     .mic-actions { margin-top: 8px; }
     .mic-reading { display: grid; gap: 10px; }
     .mic-reading > * { min-width: 0; }
@@ -887,6 +908,18 @@
     .reward-list > li:last-child { border-bottom: 0; }
     .reward-list progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: var(--lime-deep); }
     .reward-list .badge { white-space: nowrap; }
+    .reward-nudge {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--lime-border);
+      border-radius: 14px;
+      background: var(--lime-tint);
+    }
+    .reward-nudge[hidden] { display: none; }
+    .reward-personal-form { margin-top: 10px; }
+    .reward-personal-form input { flex: 1; min-width: min(100%, 140px); }
+    .reward-personal-name { min-width: 0; overflow-wrap: anywhere; }
+    .reward-personal-status { overflow-wrap: anywhere; }
 
     .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 
@@ -956,14 +989,32 @@
       </div>
     </header>
 
+    <div class="row-between reward-nudge" id="reward-oral-nudge" hidden>
+      <strong>Te falta una pregunta para completar el reto oral de hoy.</strong>
+      <button class="btn btn-sm btn-primary" type="button" id="reward-nudge-practice" aria-label="Ir a practicar el reto oral">Ir a practicar</button>
+    </div>
+
     <details class="card study-rewards" id="study-rewards">
       <summary>Retos y recompensas <span class="badge" id="reward-daily-summary">0 de 3 hoy</span><span class="badge badge-solid" id="reward-unread" hidden></span></summary>
       <div class="reward-grid">
         <section aria-labelledby="reward-challenges-heading">
           <h2 id="reward-challenges-heading">Retos de hoy</h2>
-          <p class="es-line" id="reward-streak"></p>
+          <p class="es-line" id="reward-streak" tabindex="-1"></p>
+          <p class="es-line" id="reward-shield-status"></p>
+          <button class="btn btn-sm" type="button" id="reward-use-shield" hidden>Usar comodín para ayer</button>
           <ul class="reward-list" id="reward-challenges"></ul>
           <p class="es-line" id="reward-daily-bonus"></p>
+        </section>
+        <section aria-labelledby="reward-personal-heading">
+          <h2 id="reward-personal-heading">Mis recompensas</h2>
+          <p class="es-line reward-personal-status" id="reward-personal-status" tabindex="-1"></p>
+          <form class="row reward-personal-form" id="reward-personal-form">
+            <label class="es-line" for="reward-personal-input">Nueva recompensa</label>
+            <input id="reward-personal-input" type="text" maxlength="80" placeholder="Ej. Un café" required>
+            <button class="btn btn-sm" type="submit">Agregar</button>
+          </form>
+          <p class="es-line" id="reward-personal-message" role="status"></p>
+          <ul class="reward-list" id="reward-personal-list"></ul>
         </section>
         <section aria-labelledby="reward-badges-heading">
           <h2 id="reward-badges-heading">Medallas</h2>
@@ -1102,6 +1153,23 @@
             <span class="badge badge-solid" id="cup-step-badge">Estación 1 / 7</span>
           </div>
 
+          <details class="practice-modes">
+            <summary>Revancha y entrevista final</summary>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="cup-rematch-btn">Revancha de tres preguntas</button>
+            </div>
+            <p class="es-line">Practica las tres preguntas con menor puntaje y compara el resultado.</p>
+            <div class="row">
+              <label class="toggle-label" for="cup-exam-aid">Entrevista final
+                <select id="cup-exam-aid">
+                  <option value="memory">De memoria</option>
+                  <option value="guide">Con guía</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-sm btn-deep" id="cup-exam-btn">Iniciar entrevista final</button>
+            </div>
+            <p class="es-line">Una pregunta al azar por tópico, con la voz del profe a velocidad normal. El progreso se registra al ver el resumen.</p>
+          </details>
           <nav class="quest-map" id="cup-stepper" aria-label="Mapa de estaciones de la entrevista"></nav>
           <div id="cup-stage"></div>
         </div>
@@ -1117,9 +1185,9 @@
               <button type="button" class="btn btn-sm" id="download-mic-history" disabled>Descargar historial (.md)</button>
             </div>
           </div>
-          <details>
-            <summary>Ver mejores resultados por pregunta</summary>
-            <p class="es-line">El sorteo prioriza las preguntas pendientes y las de menor coincidencia. Cada pregunta alcanza su aporte completo al 90%.</p>
+          <details id="oral-map-details">
+            <summary>Ver mapa oral y escalera de confianza</summary>
+            <p class="es-line">Cada pregunta aporta una estrella al llegar al 90% de coincidencia. Completa la escalera en orden: Guía, Claves y Memoria.</p>
             <div class="oral-topic-grid" id="oral-question-grid"></div>
           </details>
         </div>
@@ -1135,6 +1203,7 @@
 
       <!-- PANEL 2: MAP OF ALL 15 -->
       <section role="tabpanel" id="panel-study" aria-labelledby="tab-study" hidden="until-found">
+        <p class="es-line">Cada estrella representa una pregunta con al menos 90% de coincidencia oral.</p>
         <div class="topic-grid" id="topic-map"></div>
         <div class="card" style="padding: 14px 18px;">
           <div class="row-between">
@@ -1191,6 +1260,7 @@
             <div class="row">
               <span class="badge badge-lime" id="ear-score">Combo: 0</span>
               <span class="badge badge-solid" id="ear-total">Aciertos: 0 / 0</span>
+              <label class="toggle-label"><input type="checkbox" id="ear-exam-mode"> Oído de examen</label>
             </div>
           </div>
           <div id="ear-stage" style="margin-top:18px;"></div>
@@ -1288,7 +1358,14 @@
       { id: "voice-all", title: "Las 15 al objetivo", goal: "Llega al 90% de coincidencia en las 15 preguntas.", xp: 200, met: ({ oralMet }) => oralMet === QUESTIONS.length },
       { id: "ear-five", title: "Oído en racha", goal: "Acierta 5 rondas de oído seguidas.", xp: 60, met: () => state.earStreak >= 5 },
       { id: "streak-three", title: "Tres días de práctica", goal: "Estudia 3 días seguidos.", xp: 80, met: ({ streak }) => streak >= 3 },
-      { id: "streak-seven", title: "Una semana de práctica", goal: "Estudia 7 días seguidos.", xp: 150, met: ({ streak }) => streak >= 7 }
+      { id: "streak-seven", title: "Una semana de práctica", goal: "Estudia 7 días seguidos y gana un comodín de racha.", xp: 150, met: ({ streak }) => streak >= 7 },
+      ...TOPICS.map(topic => ({
+        id: `topic-${topic.id}`,
+        title: `Tópico ${topic.id} · ${topic.short}`,
+        goal: `Consigue un ${ORAL_TARGET}% de coincidencia en sus tres preguntas.`,
+        xp: 50,
+        met: () => QUESTIONS.every(question => question.topic !== topic.id || state.oralBest[question.id] >= ORAL_TARGET)
+      }))
     ];
     const REWARD_DEFINITIONS = new Map([...DAILY_CHALLENGES, DAILY_BONUS, ...STUDY_BADGES].map(reward => [reward.id, reward]));
 
@@ -1481,30 +1558,64 @@
     }
 
     // Study rewards are credited from their saved awards so refreshing cannot pay them twice.
-    function loadStudyRewards() {
+    function loadStudyRewards(fallback = { days: {}, earned: {}, readAt: 0, rescuedDay: null, personal: [], claims: {} }) {
       try {
         const saved = JSON.parse(localStorage.getItem(REWARDS_KEY) || "null");
-        if (saved) return { days: saved.days || {}, earned: saved.earned || {}, readAt: saved.readAt || 0 };
+        if (saved) return {
+          days: saved.days || {},
+          earned: saved.earned || {},
+          readAt: saved.readAt || 0,
+          rescuedDay: saved.rescuedDay || null,
+          personal: Array.isArray(saved.personal) ? saved.personal.filter(name => typeof name === "string") : [],
+          claims: saved.claims && typeof saved.claims === "object" ? saved.claims : {}
+        };
       } catch (_) {}
-      return { days: {}, earned: {}, readAt: 0 };
+      return fallback;
     }
 
-    function saveStudyRewards() {
+    function syncStudyRewards() {
+      const latest = loadStudyRewards(studyRewards);
+      studyRewards = {
+        ...latest,
+        days: { ...studyRewards.days, ...latest.days },
+        earned: { ...studyRewards.earned, ...latest.earned },
+        readAt: Math.max(studyRewards.readAt, latest.readAt)
+      };
+    }
+
+    function saveStudyRewards(rewards = studyRewards) {
       try {
-        localStorage.setItem(REWARDS_KEY, JSON.stringify(studyRewards));
-      } catch (_) {}
+        localStorage.setItem(REWARDS_KEY, JSON.stringify(rewards));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
-    function studyStreak(date) {
+    function studiedOn(date) {
+      return Boolean(studyRewards.days[date]) || (state.dailyMinutes[date] || 0) >= 10;
+    }
+
+    function studyStreak(date, includeShield = false) {
       const day = new Date(`${date}T12:00:00`);
-      const active = key => Boolean(studyRewards.days[key]) || (state.dailyMinutes[key] || 0) >= 10;
-      if (!active(date)) day.setDate(day.getDate() - 1);
+      if (!studiedOn(date)) day.setDate(day.getDate() - 1);
       let streak = 0;
-      while (active(localDateKey(day))) {
-        streak++;
+      let key = localDateKey(day);
+      while (studiedOn(key) || (includeShield && key === studyRewards.rescuedDay)) {
+        if (studiedOn(key)) streak++;
         day.setDate(day.getDate() - 1);
+        key = localDateKey(day);
       }
       return streak;
+    }
+
+    function streakRescueDay(date) {
+      if (!studyRewards.earned["streak-seven"] || studyRewards.rescuedDay) return null;
+      const day = new Date(`${date}T12:00:00`);
+      day.setDate(day.getDate() - 1);
+      const yesterday = localDateKey(day);
+      day.setDate(day.getDate() - 1);
+      return !studiedOn(yesterday) && studiedOn(localDateKey(day)) ? yesterday : null;
     }
 
     function earnedStudyRewards() {
@@ -1524,10 +1635,7 @@
 
     function collectStudyRewards({ questionId, earCorrect } = {}) {
       const date = todayKey();
-      const latest = loadStudyRewards();
-      studyRewards.days = { ...studyRewards.days, ...latest.days };
-      studyRewards.earned = { ...studyRewards.earned, ...latest.earned };
-      studyRewards.readAt = Math.max(studyRewards.readAt, latest.readAt);
+      syncStudyRewards();
       if (questionId || earCorrect !== undefined) {
         const day = studyRewards.days[date] ||= { spoken: [], correct: 0 };
         if (questionId && !day.spoken.includes(questionId)) day.spoken.push(questionId);
@@ -1561,9 +1669,23 @@
       const challenges = getDailyChallenges(date);
       const completed = challenges.filter(challenge => challenge.done).length;
       document.getElementById("reward-daily-summary").textContent = `${completed} de ${challenges.length} hoy`;
-      const streak = studyStreak(date);
+      const streak = studyStreak(date, true);
       document.getElementById("reward-streak").textContent =
         `Racha de estudio: ${streak} ${streak === 1 ? "día" : "días"}. Cuenta desde 10 min, una respuesta oral o una ronda de oído.`;
+      const rescueDay = streakRescueDay(date);
+      document.getElementById("reward-use-shield").hidden = !rescueDay;
+      const shieldStatus = document.getElementById("reward-shield-status");
+      if (studyRewards.rescuedDay) {
+        const used = new Date(`${studyRewards.rescuedDay}T12:00:00`).toLocaleDateString("es-CL", { day: "numeric", month: "short" });
+        shieldStatus.textContent = `Comodín usado para el ${used}.`;
+      } else if (studyRewards.earned["streak-seven"]) {
+        shieldStatus.textContent = "Tienes un comodín. Úsalo tras perder un día de una racha.";
+      } else {
+        shieldStatus.textContent = "Estudia 7 días seguidos para ganar un comodín de racha.";
+      }
+      const oral = challenges[0];
+      document.getElementById("reward-oral-nudge").hidden = oral.done || oral.value !== oral.target - 1;
+      renderPersonalRewards(date);
 
       const list = document.getElementById("reward-challenges");
       list.replaceChildren();
@@ -1623,8 +1745,113 @@
       }
     }
 
+    function renderPersonalRewards(date) {
+      const claimed = studyRewards.claims[date];
+      const canClaim = !claimed && Boolean(studyRewards.earned[`${date}:${DAILY_BONUS.id}`]);
+      const status = document.getElementById("reward-personal-status");
+      if (claimed) status.textContent = `Tu recompensa de hoy: ${claimed}`;
+      else if (canClaim) status.textContent = studyRewards.personal.length ? "Elige tu recompensa de hoy." : "Ganaste una recompensa. Agrega una a tu lista para elegirla.";
+      else status.textContent = "Completa los tres retos de hoy para elegir una recompensa de tu lista.";
+      const list = document.getElementById("reward-personal-list");
+      list.replaceChildren();
+      for (const name of studyRewards.personal) {
+        const item = document.createElement("li");
+        item.className = "row-between";
+        const label = document.createElement("strong");
+        label.className = "reward-personal-name";
+        label.textContent = name;
+        const actions = document.createElement("div");
+        actions.className = "row";
+        if (canClaim) {
+          const choose = document.createElement("button");
+          choose.type = "button";
+          choose.className = "btn btn-sm btn-primary";
+          choose.textContent = "Elegir";
+          choose.setAttribute("aria-label", `Elegir ${name}`);
+          choose.addEventListener("click", () => editPersonalReward("claim", name));
+          actions.appendChild(choose);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn btn-sm";
+        remove.textContent = "Quitar";
+        remove.setAttribute("aria-label", `Quitar ${name}`);
+        remove.addEventListener("click", () => editPersonalReward("remove", name));
+        actions.appendChild(remove);
+        item.append(label, actions);
+        list.appendChild(item);
+      }
+    }
+
+    function editPersonalReward(action, name) {
+      syncStudyRewards();
+      const message = document.getElementById("reward-personal-message");
+      const date = todayKey();
+      const updated = { ...studyRewards };
+      if (action === "add") {
+        if (!name) return false;
+        if (studyRewards.personal.some(choice => choice.toLowerCase() === name.toLowerCase())) {
+          message.textContent = "Esta recompensa ya está en tu lista.";
+          return false;
+        }
+        updated.personal = [...studyRewards.personal, name];
+      } else if (action === "remove") {
+        updated.personal = studyRewards.personal.filter(choice => choice !== name);
+      } else {
+        const available = studyRewards.earned[`${date}:${DAILY_BONUS.id}`] && !studyRewards.claims[date] && studyRewards.personal.includes(name);
+        if (!available) {
+          renderPersonalRewards(date);
+          return false;
+        }
+        updated.claims = { ...studyRewards.claims, [date]: name };
+      }
+      if (!saveStudyRewards(updated)) {
+        message.textContent = "No se pudo guardar el cambio en este navegador.";
+        return false;
+      }
+      studyRewards = updated;
+      message.textContent = "";
+      renderPersonalRewards(date);
+      if (action === "claim") {
+        sfx.win();
+        showToast(`Recompensa elegida · ${name}`);
+        document.getElementById("reward-personal-status").focus();
+      }
+      if (action === "remove") document.getElementById("reward-personal-input").focus();
+      return true;
+    }
+
+    document.getElementById("reward-personal-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = document.getElementById("reward-personal-input");
+      if (editPersonalReward("add", input.value.trim())) input.value = "";
+    });
+
+    document.getElementById("reward-nudge-practice").addEventListener("click", () => {
+      selectTab(document.getElementById("tab-cup"), true);
+    });
+
+    document.getElementById("reward-use-shield").addEventListener("click", () => {
+      syncStudyRewards();
+      const rescuedDay = streakRescueDay(todayKey());
+      if (!rescuedDay) {
+        renderStudyRewards();
+        return;
+      }
+      const updated = { ...studyRewards, rescuedDay };
+      if (!saveStudyRewards(updated)) {
+        showToast("No se pudo guardar el comodín en este navegador.");
+        return;
+      }
+      studyRewards = updated;
+      renderStudyRewards();
+      sfx.win();
+      showToast("Racha recuperada · Un día cubierto");
+      document.getElementById("reward-streak").focus();
+    });
+
     document.getElementById("reward-mark-read").addEventListener("click", () => {
-      studyRewards = loadStudyRewards();
+      syncStudyRewards();
       studyRewards.readAt = Date.now();
       saveStudyRewards();
       renderStudyRewards();
@@ -2018,6 +2245,7 @@
     }
 
     function speak(text, rateOverride, onDone) {
+      if (activeCapture?.stopping) return;
       cancelCupCapture();
       if (!("speechSynthesis" in window)) return;
       const wasActive = speechSynthesis.speaking || speechSynthesis.pending;
@@ -2047,7 +2275,8 @@
       else start();
     }
 
-    function playQuestion(question, rateOverride) {
+    function playQuestion(question, rateOverride, onDone) {
+      if (activeCapture?.stopping) return;
       cancelCupCapture();
       stopSpeech();
       const id = String(question.id).padStart(2, "0");
@@ -2059,13 +2288,15 @@
         if (questionAudio === audio) setAudioStatus(true);
       });
       audio.addEventListener("ended", () => {
-        if (questionAudio === audio) stopSpeech();
+        if (questionAudio !== audio) return;
+        stopSpeech();
+        onDone?.();
       });
       const fallback = () => {
         if (questionAudio !== audio) return;
         stopSpeech();
         showToast("No se pudo reproducir el audio. Usando voz del navegador.");
-        speak(question.q, rateOverride);
+        speak(question.q, rateOverride, onDone);
       };
       audio.addEventListener("error", fallback);
       audio.play().catch(fallback);
@@ -2104,7 +2335,7 @@
     const panels = [...document.querySelectorAll('[role="tabpanel"]')];
 
     function selectTab(targetTab, moveFocus = false, silent = false) {
-      if (targetTab.id !== "tab-cup") cancelCupCapture();
+      if (targetTab.id !== "tab-cup" && !activeCapture?.stopping) cancelCupCapture();
       stopSpeech();
       if (!silent) sfx.pop();
       tabs.forEach((tab, idx) => {
@@ -2150,6 +2381,48 @@
     let cupRevealA = false;
     let cupResults = {};
     let cupCelebrated = false;
+    let practiceRun = null;
+    const CONFIDENCE_KEY = "brandon_ingles_confidence_v1";
+    const CONFIDENCE_STEPS = [
+      { name: "Guía", instruction: "Lee la respuesta de referencia mientras practicas." },
+      { name: "Claves", instruction: "Responde usando solo la pista de la pregunta." },
+      { name: "Memoria", instruction: "Escucha al profe y responde sin ayuda en pantalla." }
+    ];
+    let confidence = loadConfidence();
+
+    function loadConfidence() {
+      const steps = {};
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONFIDENCE_KEY) || "{}");
+        for (const { id } of QUESTIONS) {
+          if (Number.isInteger(saved?.[id]) && saved[id] > 0 && saved[id] <= CONFIDENCE_STEPS.length) {
+            steps[id] = saved[id];
+          }
+        }
+      } catch (_) {}
+      return steps;
+    }
+
+    function saveConfidenceStep(id, completed) {
+      const latest = loadConfidence();
+      for (const { id: questionId } of QUESTIONS) {
+        const step = Math.max(confidence[questionId] ?? 0, latest[questionId] ?? 0);
+        if (step) confidence[questionId] = step;
+      }
+      confidence[id] = Math.max(confidence[id] ?? 0, completed);
+      try {
+        localStorage.setItem(CONFIDENCE_KEY, JSON.stringify(confidence));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function topicStars(questions) {
+      const stars = questions.map(q => (state.oralBest[q.id] ?? -1) >= ORAL_TARGET);
+      const count = stars.filter(Boolean).length;
+      return `<span class="stars-row" role="img" aria-label="${count} de ${questions.length} estrellas orales">${stars.map(on => `<span class="${on ? "star-on" : "star-off"}" aria-hidden="true">${on ? "★" : "☆"}</span>`).join("")}</span>`;
+    }
 
     function renderOralProgress() {
       const { oralMet, oralPoints } = getPreparation();
@@ -2160,19 +2433,25 @@
       for (const topic of TOPICS) {
         const group = document.createElement("div");
         group.className = "oral-topic";
-        const label = document.createElement("strong");
-        label.textContent = topic.short;
-        const row = document.createElement("div");
-        row.className = "row";
-        for (const question of QUESTIONS.filter(q => q.topic === topic.id)) {
+        const questions = QUESTIONS.filter(q => q.topic === topic.id);
+        group.innerHTML = `<div class="row-between"><strong>${topic.short}</strong>${topicStars(questions)}</div>`;
+        for (const question of questions) {
           const score = state.oralBest[question.id];
-          const badge = document.createElement("span");
-          badge.className = score >= ORAL_TARGET ? "badge badge-solid" : "badge";
-          badge.textContent = `#${question.id} · ${score == null ? "—" : `${score}%`}`;
-          badge.setAttribute("aria-label", `Pregunta ${question.id}, ${score == null ? "sin intento" : `mejor resultado ${score}%`}`);
-          row.appendChild(badge);
+          const completed = confidence[question.id] ?? 0;
+          const next = CONFIDENCE_STEPS[completed];
+          const entry = document.createElement("div");
+          entry.className = "practice-question";
+          entry.innerHTML = `
+            <div class="row">
+              <span class="badge ${score >= ORAL_TARGET ? "badge-solid" : ""}">#${question.id} · ${score == null ? "Sin intento" : `${score}%`}</span>
+              ${next ? `<button type="button" class="btn btn-sm" aria-label="Pregunta ${question.id}: practicar ${next.name}">Practicar ${next.name}</button>` : '<span class="badge badge-solid">✓ Completa</span>'}
+            </div>
+            <p class="es-line">${question.keyword}</p>
+            <p class="es-line">${CONFIDENCE_STEPS.map((step, index) => `${index < completed ? "✓ " : ""}${step.name}`).join(" · ")}</p>
+          `;
+          entry.querySelector("button")?.addEventListener("click", () => startPracticeRun("confidence", [question], completed));
+          group.appendChild(entry);
         }
-        group.append(label, row);
         grid.appendChild(group);
       }
     }
@@ -2232,9 +2511,11 @@
     }
 
     function startNewCupDraw(withSound = false) {
+      if (activeCapture?.stopping) return;
       clearCupResponse();
       stopSpeech();
       if (withSound) sfx.draw();
+      practiceRun = null;
       cupSteps = [
         { type: "entrance", node: "IN", label: "Entrada" },
         ...[1, 2, 3, 4, 5].map(t => ({
@@ -2253,13 +2534,135 @@
       renderCup();
     }
 
+    function setCupQuestionHints() {
+      const memory = practiceRun?.kind === "exam" && practiceRun.aid === "memory";
+      const confidenceStep = practiceRun?.kind === "confidence" ? practiceRun.aid : null;
+      cupRevealQ = !memory && (confidenceStep === null ? !state.blindMode : confidenceStep === 0);
+      cupRevealA = practiceRun?.kind === "exam" && practiceRun.aid === "guide" || confidenceStep === 0;
+    }
+
+    function playCupQuestion(question) {
+      playQuestion(question, practiceRun?.kind === "exam" ? 1 : undefined);
+    }
+
+    function startPracticeRun(kind, questions, aid = null) {
+      if (activeCapture?.stopping) return;
+      clearCupResponse();
+      stopSpeech();
+      sfx.draw();
+      state.oralBest = mergeOralBest(state.oralBest, loadOralBest());
+      practiceRun = {
+        kind, aid, attempts: new Map(),
+        before: new Map(questions.map(q => [q.id, state.oralBest[q.id]])),
+        finished: false
+      };
+      cupIdx = 0;
+      cupResults = {};
+      cupSteps = [
+        ...questions.map(q => ({ type: "question", node: `T${q.topic}`, label: `#${q.id}`, data: q })),
+        { type: "summary", node: "✓", label: "Resumen" }
+      ];
+      setCupQuestionHints();
+      renderCup();
+      document.getElementById("cup-play-q").focus();
+      playCupQuestion(questions[0]);
+    }
+
+    function startCupRematch() {
+      const best = mergeOralBest(state.oralBest, loadOralBest());
+      const questions = [...QUESTIONS].sort((a, b) => (best[a.id] ?? -1) - (best[b.id] ?? -1) || a.id - b.id).slice(0, 3);
+      startPracticeRun("rematch", questions);
+    }
+
+    function startCupExam() {
+      const questions = TOPICS.map(topic => pickRandom(QUESTIONS.filter(q => q.topic === topic.id)));
+      startPracticeRun("exam", questions, document.getElementById("cup-exam-aid").value);
+    }
+
+    function personalRecord(draft) {
+      const { score } = draft.attempt;
+      if (draft.previousBest == null) return `Primer resultado · ${score}%`;
+      return score > draft.previousBest ? `${draft.previousBest}% → ${score}% · ¡Nuevo récord!` : "";
+    }
+
+    function renderPracticeSummary(stage) {
+      const { kind, aid, before, attempts } = practiceRun;
+      const questions = cupSteps.slice(0, -1).map(step => step.data);
+      const titles = { exam: "Resumen de la entrevista final", rematch: "Resultados de la revancha", confidence: "Resultado de la escalera" };
+      stage.innerHTML = `
+        <section class="answer-panel" aria-labelledby="practice-summary-title">
+          <h2 id="practice-summary-title" tabindex="-1">${titles[kind]}</h2>
+          <p class="es-line">${attempts.size} de ${questions.length} respuestas evaluadas.</p>
+          <ol class="practice-tally" id="practice-tally"></ol>
+          <div class="row" id="practice-summary-actions">
+            <button type="button" class="btn" id="practice-return-btn">Volver a Misión Vaso</button>
+          </div>
+        </section>
+      `;
+      const list = document.getElementById("practice-tally");
+      const historyStatus = document.createElement("p");
+      historyStatus.className = "es-line";
+      historyStatus.setAttribute("role", "status");
+      list.after(historyStatus);
+      for (const q of questions) {
+        const draft = attempts.get(q.id);
+        const result = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = `#${q.id} · ${q.q}`;
+        const score = document.createElement("p");
+        score.className = "es-line";
+        const beforeText = before.get(q.id) == null ? "sin intento" : `${before.get(q.id)}%`;
+        const now = draft ? `${draft.attempt.score}% de coincidencia` : "Sin respuesta";
+        score.textContent = kind === "rematch" ? `Antes: ${beforeText} · Ahora: ${now}` : now;
+        result.append(name, score);
+        if (draft) {
+          const record = personalRecord(draft);
+          if (record) result.append(createRecordBadge(record));
+          const details = document.createElement("details");
+          const reveal = document.createElement("summary");
+          reveal.textContent = "Leer lo que respondiste";
+          const transcript = document.createElement("p");
+          transcript.className = "mic-transcript";
+          appendMicWords(transcript, draft.feedback.spoken);
+          const save = createMicSaveButton(draft, message => { historyStatus.textContent = message; });
+          details.append(reveal, transcript, save);
+          result.appendChild(details);
+        }
+        list.appendChild(result);
+      }
+
+      if (kind === "confidence") {
+        const q = questions[0];
+        const completed = confidence[q.id] ?? 0;
+        const next = CONFIDENCE_STEPS[completed];
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "btn btn-sm btn-primary";
+        if (next) {
+          action.textContent = completed > aid ? `Practicar ${next.name}` : `Repetir ${next.name}`;
+          action.addEventListener("click", () => startPracticeRun("confidence", [q], completed));
+        } else {
+          action.textContent = "✓ Escalera completa";
+          action.disabled = true;
+        }
+        document.getElementById("practice-summary-actions").prepend(action);
+      }
+      document.getElementById("practice-return-btn").addEventListener("click", () => {
+        startNewCupDraw(true);
+        document.getElementById("new-draw-btn").focus();
+      });
+    }
+
     function renderCup() {
       const stepper = document.getElementById("cup-stepper");
       stepper.innerHTML = "";
+      stepper.style.setProperty("--quest-steps", cupSteps.length);
       cupSteps.forEach((s, i) => {
         const b = document.createElement("button");
         b.type = "button";
-        const isDone = cupResults[i] === "ok";
+        const isDone = practiceRun ? i < cupIdx : cupResults[i] === "ok";
+        b.disabled = Boolean(practiceRun);
+        if (i === cupIdx) b.setAttribute("aria-current", "step");
         b.className = "quest-node" + (i === cupIdx ? " active" : "") + (isDone ? " done" : "");
         b.innerHTML = `<span class="node-circle">${isDone ? "✓" : s.node}</span><span class="node-label">${s.label}</span>`;
         b.addEventListener("click", () => {
@@ -2271,9 +2674,22 @@
         stepper.appendChild(b);
       });
 
-      document.getElementById("cup-step-badge").textContent = `Estación ${cupIdx + 1} / ${cupSteps.length}`;
       const stage = document.getElementById("cup-stage");
       const step = cupSteps[cupIdx];
+      const badge = document.getElementById("cup-step-badge");
+      const mode = practiceRun?.kind;
+      const modeLabel = { exam: "Entrevista final", rematch: "Revancha", confidence: "Escalera" }[mode];
+      document.getElementById("oral-map-details").hidden = step.type === "question" &&
+        (mode === "exam" || mode === "confidence" && practiceRun.aid === 2);
+      document.getElementById("blind-mode").disabled = practiceRun?.kind === "exam" || practiceRun?.kind === "confidence";
+      badge.textContent = practiceRun
+        ? step.type === "summary" ? "Resumen" : `${modeLabel} · ${cupIdx + 1}/${cupSteps.length - 1}`
+        : `Estación ${cupIdx + 1} / ${cupSteps.length}`;
+
+      if (step.type === "summary") {
+        renderPracticeSummary(stage);
+        return;
+      }
 
       if (step.type === "entrance") {
         stage.innerHTML = `
@@ -2356,26 +2772,35 @@
       const q = step.data;
       const isMastered = mastered.has(q.id);
       const speechRecSupported = "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
+      const isExam = practiceRun?.kind === "exam";
+      const confidenceStep = practiceRun?.kind === "confidence" ? CONFIDENCE_STEPS[practiceRun.aid] : null;
+      const allowHints = !isExam && !confidenceStep;
+      const guideAllowed = allowHints || isExam && practiceRun.aid === "guide" || confidenceStep === CONFIDENCE_STEPS[0];
+      const heading = isExam ? "Entrevista final" : confidenceStep ? `Escalera · ${confidenceStep.name}`
+        : practiceRun?.kind === "rematch" ? "Revancha" : "Papelito del Vaso";
+      const clue = confidenceStep === CONFIDENCE_STEPS[1] ? `<p class="es-line"><strong>Claves:</strong> ${q.keyword}</p>` : "";
 
       stage.innerHTML = `
         <div class="paper-stage paper-pop">
           <div class="npc-header">
-            <span class="npc-tag"><span class="npc-avatar">#${q.id}</span> Papelito del Vaso · ${q.topicName}</span>
-            ${isMastered ? '<span class="badge badge-solid">★ Dominada</span>' : '<span class="badge">En entrenamiento</span>'}
+            <span class="npc-tag"><span class="npc-avatar">#${q.id}</span> ${heading} · ${q.topicName}</span>
+            ${practiceRun ? "" : isMastered ? '<span class="badge badge-solid">★ Dominada</span>' : '<span class="badge">En entrenamiento</span>'}
           </div>
+          ${confidenceStep ? `<p class="es-line">${confidenceStep.instruction} Meta de este paso: ${ORAL_TARGET}%.</p>` : ""}
+          ${clue}
           ${cupRevealQ ? `
             <div class="question-text">${q.q}</div>
             <div class="es-line"><strong>Clave:</strong> "${q.keyword}" · <strong>Suena:</strong> ${q.qPron} · <em>${q.qEs}</em></div>
-          ` : `
+          ` : allowHints ? `
             <div class="shield-cover" id="cup-q-shield" role="button" tabindex="0">
               <strong>Modo Oído Puro Activado</strong>
-              <span>Escucha la pregunta arriba o haz clic aquí para destapar el papelito</span>
+              <span>Escucha la pregunta o destapa el papelito.</span>
             </div>
-          `}
+          ` : ""}
           <div class="row" style="margin-top:14px;">
             <button type="button" class="btn btn-primary" id="cup-play-q">▶ Escuchar pregunta · voz del profe</button>
-            <button type="button" class="btn" id="cup-toggle-q">${cupRevealQ ? "Ocultar Pregunta" : "Destapar Pregunta"}</button>
-            <button type="button" class="btn btn-soft" id="cup-toggle-a" aria-expanded="${cupRevealA}" aria-controls="cup-answer-guide">${cupRevealA ? "Ocultar guía" : "Leer respuesta guía"}</button>
+            ${allowHints ? `<button type="button" class="btn" id="cup-toggle-q">${cupRevealQ ? "Ocultar Pregunta" : "Destapar Pregunta"}</button>` : ""}
+            ${guideAllowed && !confidenceStep ? `<button type="button" class="btn btn-soft" id="cup-toggle-a" aria-expanded="${cupRevealA}" aria-controls="cup-answer-guide">${cupRevealA ? "Ocultar guía" : "Leer respuesta guía"}</button>` : ""}
             ${speechRecSupported ? '<button type="button" class="btn" id="cup-mic-btn">● Probar micrófono</button>' : ""}
           </div>
           <p class="es-line" role="status" id="cup-mic-status"></p>
@@ -2388,49 +2813,51 @@
               <p class="mic-transcript" id="cup-mic-live"></p>
             </div>
             <div class="answer-panel" id="cup-answer-guide" hidden>
-              <div class="row-between">
-                <strong>Respuesta guía</strong>
-                <div class="row">
-                  <button type="button" class="btn btn-sm btn-primary" id="cup-play-a">▶ Escuchar</button>
-                  <button type="button" class="btn btn-sm" id="cup-shadow-a">↻ Repetir 3×</button>
+              ${guideAllowed ? `
+                <div class="row-between">
+                  <strong>Respuesta guía</strong>
+                  ${allowHints ? `<div class="row">
+                    <button type="button" class="btn btn-sm btn-primary" id="cup-play-a">▶ Escuchar</button>
+                    <button type="button" class="btn btn-sm" id="cup-shadow-a">↻ Repetir 3×</button>
+                  </div>` : ""}
                 </div>
-              </div>
-              <p class="answer-en mic-guide-words" id="cup-mic-guide-words"></p>
-              <div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>
-              <p class="es-line">${q.aEs}</p>
+                <p class="answer-en mic-guide-words" id="cup-mic-guide-words"></p>
+                <div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>
+                <p class="es-line">${q.aEs}</p>
+              ` : ""}
             </div>
           </div>
           <div class="mic-guide-words" id="cup-mic-comparison" hidden></div>
           <div id="cup-mic-out"></div>
         </div>
         <div class="row-between" style="margin-top:16px;">
-          <div class="row">
+          ${practiceRun ? "" : `<div class="row">
             <button type="button" class="btn btn-primary" id="cup-mark-ok">✓ ¡Me salió fluida! (+30 XP)</button>
             <button type="button" class="btn" id="cup-mark-review">↻ Repasar después (+10 XP)</button>
-          </div>
-          <button type="button" class="btn btn-deep" id="cup-next-q">Siguiente →</button>
+          </div>`}
+          <button type="button" class="btn btn-deep" id="cup-next-q">${practiceRun && cupIdx === cupSteps.length - 2 ? "Ver resumen" : "Siguiente →"}</button>
         </div>
       `;
 
-      document.getElementById("cup-play-q").addEventListener("click", () => playQuestion(q));
+      document.getElementById("cup-play-q").addEventListener("click", () => playCupQuestion(q));
       const shield = document.getElementById("cup-q-shield");
       if (shield) {
         const reveal = () => { sfx.pop(); cupRevealQ = true; renderCup(); };
         shield.addEventListener("click", reveal);
         shield.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } });
       }
-      document.getElementById("cup-toggle-q").addEventListener("click", () => { sfx.pop(); cupRevealQ = !cupRevealQ; renderCup(); });
-      document.getElementById("cup-toggle-a").addEventListener("click", () => {
+      document.getElementById("cup-toggle-q")?.addEventListener("click", () => { sfx.pop(); cupRevealQ = !cupRevealQ; renderCup(); });
+      document.getElementById("cup-toggle-a")?.addEventListener("click", () => {
         cupRevealA = !cupRevealA;
         renderMicFeedback();
       });
-      document.getElementById("cup-play-a").addEventListener("click", () => speak(q.a));
-      document.getElementById("cup-shadow-a").addEventListener("click", () => shadowRepeat(q.a, 3));
-      document.getElementById("cup-mark-ok").addEventListener("click", () => {
+      document.getElementById("cup-play-a")?.addEventListener("click", () => speak(q.a));
+      document.getElementById("cup-shadow-a")?.addEventListener("click", () => shadowRepeat(q.a, 3));
+      document.getElementById("cup-mark-ok")?.addEventListener("click", () => {
         cupResults[cupIdx] = "ok"; mastered.add(q.id); state.streak++;
         sfx.win(); addXP(30, "¡Respuesta fluida!"); advanceCup();
       });
-      document.getElementById("cup-mark-review").addEventListener("click", () => {
+      document.getElementById("cup-mark-review")?.addEventListener("click", () => {
         cupResults[cupIdx] = "review"; mastered.delete(q.id); state.streak = 0;
         sfx.soft(); addXP(10, "Práctica sumada"); advanceCup();
       });
@@ -2441,12 +2868,27 @@
     }
 
     function advanceCup() {
+      if (activeCapture?.stopping) return;
       clearCupResponse();
       stopSpeech();
       if (cupIdx < cupSteps.length - 1) {
-        cupIdx++; cupRevealQ = !state.blindMode; cupRevealA = false;
+        cupIdx++;
+        setCupQuestionHints();
+        const step = cupSteps[cupIdx];
+        if (step.type === "summary" && !practiceRun.finished) {
+          practiceRun.finished = true;
+          if (practiceRun.kind === "exam" && practiceRun.attempts.size) {
+            const { rewards, saved } = applySpokenResults([...practiceRun.attempts.values()]);
+            showToast(saved ? "Entrevista final evaluada" : "No se pudo guardar todo el progreso", rewards);
+          }
+          if (practiceRun.attempts.size) sfx.fanfare();
+        }
         renderCup();
-        if (cupSteps[cupIdx].type === "question") playQuestion(cupSteps[cupIdx].data);
+        if (step.type === "question") {
+          if (practiceRun) document.getElementById("cup-play-q").focus();
+          playCupQuestion(step.data);
+        }
+        if (step.type === "summary") document.getElementById("practice-summary-title").focus();
       }
     }
 
@@ -2479,11 +2921,19 @@
         return;
       }
 
-      button.disabled = Boolean(activeCapture?.stopping);
+      const isExam = practiceRun?.kind === "exam";
+      const stopping = Boolean(activeCapture?.stopping);
+      const pendingControls = "#new-draw-btn, #cup-rematch-btn, #cup-exam-btn, #cup-mark-ok, #cup-mark-review, #cup-play-q, #cup-play-a, #cup-shadow-a, #quick-emergency button";
+      for (const control of document.querySelectorAll(pendingControls)) {
+        control.disabled = stopping;
+      }
+      for (const step of document.querySelectorAll("#cup-stepper button")) step.disabled = stopping || Boolean(practiceRun);
+      document.getElementById("cup-next-q").disabled = stopping || Boolean(practiceRun && activeCapture);
+      button.disabled = stopping || Boolean(isExam && micDraft);
       button.textContent = activeCapture ? "■ Terminar y evaluar" : "● Probar micrófono";
       status.textContent = micNotice;
       output.replaceChildren();
-      if (!micDraft) return;
+      if (!micDraft || isExam) return;
 
       const result = document.createElement("div");
       result.className = "mic-box";
@@ -2491,12 +2941,12 @@
       scoreLine.textContent = `Coincidencia de palabras: ${micDraft.attempt.score}% · +${micDraft.xp} XP`;
       const actions = document.createElement("div");
       actions.className = "row mic-actions";
-      const save = document.createElement("button");
-      save.type = "button";
-      save.className = "btn btn-primary btn-sm";
-      save.textContent = micDraft.saved ? "✓ Registro guardado" : "Guardar registro";
-      save.disabled = micDraft.saved;
-      save.addEventListener("click", () => saveMicDraft(save));
+      const record = personalRecord(micDraft);
+      if (record) result.appendChild(createRecordBadge(record));
+      const save = createMicSaveButton(micDraft, message => {
+        status.textContent = message;
+        micNotice = message;
+      });
       actions.appendChild(save);
       result.append(scoreLine, actions);
       output.appendChild(result);
@@ -2507,11 +2957,15 @@
       if (!guide) return;
       const question = cupSteps[cupIdx].data;
       const transcript = micDraft?.attempt.transcript || activeCapture?.preview || "";
+      const isExam = practiceRun?.kind === "exam";
+      const confidencePreview = practiceRun?.kind === "confidence" && practiceRun.aid > 0 && !micDraft;
       const feedback = micDraft?.feedback || compareAnswer(question.a, transcript);
-      const hasTranscript = Boolean(activeCapture || micDraft);
+      const hasTranscript = !isExam && !confidencePreview && Boolean(activeCapture || micDraft);
       const toggle = document.getElementById("cup-toggle-a");
-      toggle.textContent = cupRevealA ? "Ocultar guía" : "Leer respuesta guía";
-      toggle.setAttribute("aria-expanded", String(cupRevealA));
+      if (toggle) {
+        toggle.textContent = cupRevealA ? "Ocultar guía" : "Leer respuesta guía";
+        toggle.setAttribute("aria-expanded", String(cupRevealA));
+      }
       guide.hidden = !cupRevealA;
       const reading = document.getElementById("cup-mic-reading");
       reading.classList.toggle("show-guide", cupRevealA);
@@ -2524,23 +2978,15 @@
         `${feedback.matches} / ${feedback.words.length} palabras de la guía`;
       const live = document.getElementById("cup-mic-live");
       live.replaceChildren();
-      for (const { text, matched } of feedback.spoken) {
-        if (matched) {
-          const word = document.createElement("mark");
-          word.textContent = text;
-          live.appendChild(word);
-        } else {
-          live.append(text);
-        }
-      }
-      if (activeCapture && !transcript) live.textContent = "Tu respuesta aparecerá aquí al hablar.";
+      if (hasTranscript) appendMicWords(live, feedback.spoken);
+      if (hasTranscript && activeCapture && !transcript) live.textContent = "Tu respuesta aparecerá aquí al hablar.";
 
       const comparison = document.getElementById("cup-mic-comparison");
-      comparison.hidden = !micDraft || cupRevealA;
+      comparison.hidden = isExam || !micDraft || cupRevealA;
       const wordsPanel = cupRevealA ? document.getElementById("cup-mic-guide-words") : comparison;
       wordsPanel.replaceChildren();
       if (!hasTranscript) {
-        wordsPanel.textContent = question.a;
+        wordsPanel.textContent = cupRevealA ? question.a : "";
         return;
       }
       for (const { text, matched } of feedback.words) {
@@ -2551,23 +2997,50 @@
       }
     }
 
-    function saveMicDraft(button) {
-      if (!micDraft || micDraft.saved) return;
-      const status = document.getElementById("cup-mic-status");
-      const next = [...loadMicHistory(), micDraft.attempt];
-      try {
-        localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(next));
-      } catch (_) {
-        status.textContent = "No se pudo guardar el registro. Puedes reintentar.";
-        return;
+    function appendMicWords(container, words) {
+      for (const { text, matched } of words) {
+        if (matched) {
+          const word = document.createElement("mark");
+          word.textContent = text;
+          container.appendChild(word);
+        } else {
+          container.append(text);
+        }
       }
-      micDraft.saved = true;
-      micHistory = next;
-      updateMicHistory();
-      micNotice = "Intento guardado en el historial.";
-      status.textContent = micNotice;
-      button.textContent = "✓ Registro guardado";
-      button.disabled = true;
+    }
+
+    function createRecordBadge(text) {
+      const badge = document.createElement("p");
+      badge.className = "practice-record badge badge-lime";
+      badge.textContent = text;
+      return badge;
+    }
+
+    function createMicSaveButton(draft, notify) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-primary btn-sm";
+      const update = () => {
+        button.textContent = draft.saved ? "✓ Registro guardado" : "Guardar registro";
+        button.disabled = draft.saved;
+      };
+      button.addEventListener("click", () => {
+        if (draft.saved) return;
+        const next = [...loadMicHistory(), draft.attempt];
+        try {
+          localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(next));
+        } catch (_) {
+          notify("No se pudo guardar el registro. Puedes reintentar.");
+          return;
+        }
+        draft.saved = true;
+        micHistory = next;
+        updateMicHistory();
+        update();
+        notify("Intento guardado en el historial.");
+      });
+      update();
+      return button;
     }
 
     function compareAnswer(reference, transcript) {
@@ -2618,24 +3091,45 @@
         saved: false
       };
 
-      const previousLevel = getPreparation().level;
-      state.oralBest = mergeOralBest(state.oralBest, loadOralBest(), { [question.id]: score });
-      state.xp += xp;
-      const oralSaved = saveOralBest();
-      const rewards = collectStudyRewards({ questionId: question.id });
-      const saved = persist() && oralSaved;
-      renderOralProgress();
-      const { level } = getPreparation();
-      micNotice = saved ? "Respuesta evaluada. Puedes guardar esta transcripción." :
-        "El navegador no pudo guardar todo el progreso.";
+      if (practiceRun) practiceRun.attempts.set(question.id, micDraft);
+      if (practiceRun?.kind === "exam") {
+        micNotice = "Respuesta capturada. La verás al terminar la entrevista.";
+        return;
+      }
+      const confidencePassed = practiceRun?.kind === "confidence" && score >= ORAL_TARGET;
+      const confidenceSaved = !confidencePassed || saveConfidenceStep(question.id, practiceRun.aid + 1);
+      const { previousLevel, level, saved, rewards } = applySpokenResults([micDraft]);
+      micNotice = !saved || !confidenceSaved ? "El navegador no pudo guardar todo el progreso."
+        : confidencePassed ? "Paso de confianza completado. Puedes guardar esta respuesta."
+        : "Respuesta evaluada. Puedes guardar esta transcripción.";
+      const record = personalRecord(micDraft);
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
-        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!`, rewards);
-      } else if (xp > 0 || rewards.length) {
+        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!${record ? ` · ${record}` : ""}`, rewards);
+      } else if (xp > 0 || rewards.length || record || confidencePassed) {
         sfx.win();
-        showToast(xp > 0 ? `Práctica oral +${xp} XP` : "Práctica oral registrada", rewards);
+        showToast(record || (confidencePassed ? "Paso de confianza completado" :
+          xp > 0 ? `Práctica oral +${xp} XP` : "Práctica oral registrada"), rewards);
       }
+    }
+
+    function applySpokenResults(drafts) {
+      const previousLevel = getPreparation().level;
+      state.oralBest = mergeOralBest(state.oralBest, loadOralBest());
+      const rewards = [];
+      for (const draft of drafts) {
+        const { questionId, score } = draft.attempt;
+        draft.previousBest = state.oralBest[questionId];
+        state.oralBest[questionId] = Math.max(draft.previousBest ?? 0, score);
+        state.xp += draft.xp;
+        rewards.push(...collectStudyRewards({ questionId }));
+      }
+      const oralSaved = saveOralBest();
+      const saved = persist() && oralSaved;
+      renderOralProgress();
+      renderTopicMap();
+      return { previousLevel, level: getPreparation().level, saved, rewards };
     }
 
     function runSpeechCheck(question) {
@@ -2716,6 +3210,11 @@
         state.oralBest = mergeOralBest(state.oralBest, loadOralBest());
         updateHUD();
         renderOralProgress();
+        renderTopicMap();
+      }
+      if (event.key === CONFIDENCE_KEY) {
+        confidence = loadConfidence();
+        renderOralProgress();
       }
       if (event.key === MIC_HISTORY_KEY || event.key === null) {
         micHistory = loadMicHistory();
@@ -2724,6 +3223,8 @@
     });
 
     document.getElementById("new-draw-btn").addEventListener("click", () => startNewCupDraw(true));
+    document.getElementById("cup-rematch-btn").addEventListener("click", startCupRematch);
+    document.getElementById("cup-exam-btn").addEventListener("click", startCupExam);
     const blindEl = document.getElementById("blind-mode");
     blindEl.checked = state.blindMode;
     blindEl.addEventListener("change", () => {
@@ -2752,12 +3253,10 @@
       map.innerHTML = "";
       TOPICS.forEach(t => {
         const qs = QUESTIONS.filter(q => q.topic === t.id);
-        const done = qs.filter(q => mastered.has(q.id)).length;
-        const starsHtml = [0, 1, 2].map(i => `<span class="${i < done ? "star-on" : "star-off"}">★</span>`).join("");
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "topic-tile";
         btn.setAttribute("aria-pressed", String(activeFilter === String(t.id)));
-        btn.innerHTML = `<div class="t-num">Tópico ${t.id}</div><div class="t-name">${t.short}</div><div class="stars-row" aria-label="${done} de 3 estrellas">${starsHtml}</div>`;
+        btn.innerHTML = `<div class="t-num">Tópico ${t.id}</div><div class="t-name">${t.short}</div>${topicStars(qs)}`;
         btn.addEventListener("click", () => { sfx.pop(); activeFilter = activeFilter === String(t.id) ? "all" : String(t.id); renderStudy(); });
         map.appendChild(btn);
       });
@@ -2872,6 +3371,11 @@
     // =========================================================================
     let earCurrent = null;
     let earAnswered = false;
+    const earExamMode = document.getElementById("ear-exam-mode");
+    earExamMode.addEventListener("change", () => {
+      stopSpeech();
+      nextEarQuestion(false);
+    });
 
     function updateEarHeader() {
       document.getElementById("ear-score").textContent = `Combo: ${state.earStreak}`;
@@ -2881,6 +3385,7 @@
     function nextEarQuestion(autoPlay = true) {
       earAnswered = false;
       earCurrent = pickRandom(QUESTIONS);
+      const isExam = earExamMode.checked;
       const distractors = QUESTIONS.filter(q => q.id !== earCurrent.id).sort(() => Math.random() - 0.5).slice(0, 3);
       const options = [earCurrent, ...distractors].sort(() => Math.random() - 0.5);
       const keys = ["A", "B", "C", "D"];
@@ -2891,22 +3396,35 @@
           <div style="font-size:0.84rem; font-weight:800; color:var(--lime-deep); text-transform:uppercase; letter-spacing:0.05em;">Pregunta Misteriosa del Vaso</div>
           <div class="row" style="justify-content:center; margin-top:12px;">
             <button type="button" class="btn btn-primary btn-lg" id="ear-play-btn">▶ Escuchar Pregunta</button>
-            <button type="button" class="btn btn-lg" id="ear-slow-btn">▶ Lento (0.72×)</button>
+            <button type="button" class="btn btn-lg" id="ear-slow-btn"${isExam ? " disabled" : ""}>▶ Lento (0.72×)</button>
+            ${isExam ? '<button type="button" class="btn" id="ear-reveal-options" disabled>Ya la identifiqué · Ver opciones</button>' : ""}
           </div>
+          ${isExam ? '<p class="es-line">Escucha a velocidad normal e identifica la pregunta antes de ver las opciones.</p>' : ""}
         </div>
-        <div class="quiz-grid" id="ear-options"></div>
+        <div class="quiz-grid" id="ear-options"${isExam ? ' style="display:none"' : ""}></div>
         <div id="ear-feedback"></div>
       `;
-      document.getElementById("ear-play-btn").addEventListener("click", () => playQuestion(earCurrent));
-      document.getElementById("ear-slow-btn").addEventListener("click", () => playQuestion(earCurrent, 0.72));
-
       const grid = document.getElementById("ear-options");
+      const reveal = document.getElementById("ear-reveal-options");
+      const listen = () => {
+        const afterListen = reveal ? () => { reveal.disabled = false; } : undefined;
+        playQuestion(earCurrent, isExam ? 1 : undefined, afterListen);
+      };
+      document.getElementById("ear-play-btn").addEventListener("click", listen);
+      const slow = document.getElementById("ear-slow-btn");
+      slow.addEventListener("click", () => playQuestion(earCurrent, 0.72));
+      reveal?.addEventListener("click", () => {
+        grid.style.display = "";
+        slow.disabled = false;
+        grid.querySelector("button").focus();
+        reveal.remove();
+      });
       options.forEach((opt, i) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "quiz-opt";
         b.innerHTML = `<span class="quiz-key">${keys[i]}</span><span>T${opt.topic} · ${opt.qEs}</span>`;
         b.addEventListener("click", () => {
-          if (earAnswered) return;
+          if (earAnswered || grid.style.display === "none") return;
           earAnswered = true;
           state.earTotal++;
           const ok = opt.id === earCurrent.id;
@@ -2941,7 +3459,7 @@
         });
         grid.appendChild(b);
       });
-      if (autoPlay) playQuestion(earCurrent);
+      if (autoPlay) listen();
     }
 
     // =========================================================================
