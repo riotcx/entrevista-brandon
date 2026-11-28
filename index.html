@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#65d400">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Entrevista Quest">
+  <meta name="apple-mobile-web-app-title" content="Brandon Quest">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Job Interview Quest — Brandon Burgos (INACAP)</title>
+  <title>Entrevista Inglés Quest — Brandon Burgos (INACAP)</title>
   <style>
     :root {
       color-scheme: light;
@@ -71,13 +71,13 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 18px 16px calc(72px + env(safe-area-inset-bottom, 0px));
+      padding: 14px 16px calc(76px + env(safe-area-inset-bottom, 0px));
       position: relative;
     }
 
-    button, select, label {
+    button, select, label, input {
       touch-action: manipulation;
     }
 
@@ -111,7 +111,74 @@
     }
 
     /* =====================================================================
-       GAME HUD (TOP BAR)
+       PORTAL SWITCHER (INGLÉS <-> PROYECTO DE TÍTULO)
+       ===================================================================== */
+    .portal-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .portal-links {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 16px;
+      padding: 4px;
+    }
+
+    .portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-decoration: none;
+      color: var(--ink-muted);
+      border: 2px solid transparent;
+    }
+
+    .portal-link:hover {
+      background: var(--lime-tint);
+      color: var(--ink);
+    }
+
+    .portal-link[aria-current="page"] {
+      background: var(--lime);
+      color: var(--on-lime);
+      border-color: var(--lime-ledge);
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--lime-deep);
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 1px solid var(--lime-deep);
+    }
+
+    /* =====================================================================
+       GAME HUD (HOURS LEVELING + XP + STREAK + MASTERY)
        ===================================================================== */
     .hud {
       background: var(--white);
@@ -131,13 +198,13 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      min-width: 240px;
+      min-width: 260px;
       flex: 1;
     }
 
     .level-crest {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 16px;
       background: var(--lime);
       border: 2px solid var(--lime-ledge);
@@ -153,30 +220,30 @@
 
     .level-crest small {
       display: block;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
     .level-crest span {
-      font-size: 1.35rem;
+      font-size: 1.28rem;
     }
 
     .player-info {
       flex: 1;
-      min-width: 170px;
+      min-width: 190px;
     }
 
     .player-title {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
     }
 
     .player-title h1 {
       margin: 0;
-      font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+      font-size: clamp(1.06rem, 2.2vw, 1.3rem);
       font-weight: 900;
       letter-spacing: -0.02em;
     }
@@ -187,8 +254,8 @@
       border: 1.5px solid var(--lime-border-strong);
       border-radius: 999px;
       padding: 2px 10px;
-      font-size: 0.74rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -202,7 +269,7 @@
 
     .xp-track {
       flex: 1;
-      height: 14px;
+      height: 16px;
       background: var(--lime-tint);
       border: 2px solid var(--lime-border);
       border-radius: 999px;
@@ -229,10 +296,20 @@
     }
 
     .xp-label {
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.8rem;
+      font-weight: 900;
       color: var(--lime-deep);
       white-space: nowrap;
+    }
+
+    .hud-submeta {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .hud-stats {
@@ -249,15 +326,15 @@
       background: var(--lime-tint);
       border: 2px solid var(--lime-border);
       border-radius: 14px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+      padding: 7px 11px;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--lime-deep);
     }
 
     .stat-chip strong {
       color: var(--ink);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
     }
 
     /* =====================================================================
@@ -284,25 +361,25 @@
     }
 
     .audio-group label {
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.76rem;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--ink-muted);
     }
 
-    select {
+    select, input[type="number"], input[type="text"] {
       font: inherit;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 10px;
       border: 2px solid var(--lime-border);
       background: var(--lime-tint);
       color: var(--ink);
-      max-width: 225px;
-      cursor: pointer;
     }
+
+    select { max-width: 225px; cursor: pointer; }
 
     .speed-group {
       display: inline-flex;
@@ -352,9 +429,7 @@
       text-decoration: none;
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--lime-tint);
-    }
+    .btn:hover:not(:disabled) { background: var(--lime-tint); }
 
     .btn:active:not(:disabled) {
       transform: translateY(2px);
@@ -362,10 +437,7 @@
       margin-bottom: 2px;
     }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--lime);
@@ -374,9 +446,7 @@
       border-bottom: 4px solid var(--lime-ledge);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--lime-bright);
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--lime-bright); }
 
     .btn-deep {
       background: var(--lime-deep);
@@ -385,9 +455,7 @@
       border-bottom: 4px solid var(--lime-deep-ledge);
     }
 
-    .btn-deep:hover:not(:disabled) {
-      background: var(--lime-ledge);
-    }
+    .btn-deep:hover:not(:disabled) { background: var(--lime-ledge); }
 
     .btn-soft {
       background: var(--lime-soft);
@@ -410,14 +478,13 @@
       border-bottom-width: 5px;
     }
 
-    /* Focus rings */
     :focus-visible {
       outline: 3px solid var(--lime-deep);
       outline-offset: 2px;
     }
 
     /* =====================================================================
-       GAME MODE TABS (ACCESSIBLE, SINGLE ROW)
+       ACCESSIBLE GAME MODE TABS
        ===================================================================== */
     .tablist {
       display: flex;
@@ -443,18 +510,15 @@
       background: var(--white);
       color: var(--ink-muted);
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      padding: 10px 16px;
+      padding: 10px 15px;
       border-radius: 15px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .tablist [role="tab"]:hover {
-      background: var(--lime-tint);
-      color: var(--ink);
-    }
+    .tablist [role="tab"]:hover { background: var(--lime-tint); color: var(--ink); }
 
     .tablist [role="tab"][aria-selected="true"] {
       background: var(--lime);
@@ -463,7 +527,6 @@
       border-bottom-color: var(--lime-ledge);
     }
 
-    /* Non-color shape indicator (WCAG 1.4.1 & Forced Colors safe) */
     .tablist [role="tab"][aria-selected="true"]::after {
       content: "";
       position: absolute;
@@ -472,16 +535,11 @@
       border-radius: 999px;
     }
 
-    .panels-wrap {
-      display: block;
-    }
-
-    [role="tabpanel"][hidden] {
-      pointer-events: none;
-    }
+    .panels-wrap { display: block; }
+    [role="tabpanel"][hidden] { pointer-events: none; }
 
     /* =====================================================================
-       CARDS & LAYOUT HELPERS
+       CARDS & HELPERS
        ===================================================================== */
     .card {
       background: var(--white);
@@ -492,20 +550,8 @@
       margin-bottom: 16px;
     }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .row-between {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
     .badge {
       display: inline-flex;
@@ -522,17 +568,8 @@
       border: 1.5px solid var(--lime-border);
     }
 
-    .badge-solid {
-      background: var(--lime-deep);
-      color: var(--white);
-      border-color: var(--lime-deep);
-    }
-
-    .badge-lime {
-      background: var(--lime);
-      color: var(--on-lime);
-      border-color: var(--lime-ledge);
-    }
+    .badge-solid { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep); }
+    .badge-lime { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
 
     .toggle-label {
       display: inline-flex;
@@ -545,17 +582,91 @@
       user-select: none;
     }
 
-    .toggle-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
+    .toggle-label input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+
+    /* =====================================================================
+       HOURS TRACKER & TIMER (20H GOAL -> MAX LEVEL)
+       ===================================================================== */
+    .timer-banner {
+      background: var(--lime-tint);
+      border: 2px solid var(--lime-border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
     }
+
+    .timer-digits {
+      font-size: clamp(2.1rem, 6vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 12px;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .level-tile {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-radius: 15px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .level-tile.reached {
+      background: var(--lime-soft);
+      border-color: var(--lime-border-strong);
+    }
+
+    .level-tile.current {
+      background: var(--lime);
+      border-color: var(--lime-ledge);
+      color: var(--on-lime);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .day-card {
+      background: var(--lime-tint);
+      border: 2px solid var(--lime-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .day-card.goal-met {
+      background: var(--lime-soft);
+      border-color: var(--lime-border-strong);
+    }
+
+    .session-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1.5px solid var(--lime-border);
+      font-size: 0.88rem;
+    }
+
+    .session-row:last-child { border-bottom: 0; }
 
     /* =====================================================================
        QUEST MAP STEPPER (7 STATIONS)
        ===================================================================== */
     .quest-map {
-      position: relative;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
@@ -608,19 +719,11 @@
       color: var(--white);
     }
 
-    .node-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-    }
-
-    .quest-node.active .node-label {
-      color: var(--lime-deep);
-    }
+    .node-label { font-size: 0.7rem; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; }
+    .quest-node.active .node-label { color: var(--lime-deep); }
 
     /* =====================================================================
-       CUP CARD / PAPER DRAW STAGE
+       CUP PAPER STAGE & ANSWERS
        ===================================================================== */
     .paper-stage {
       background: var(--lime-tint);
@@ -628,59 +731,20 @@
       border-radius: 18px;
       padding: 20px;
       margin: 12px 0;
-      position: relative;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .paper-pop {
-        animation: card-pop 0.18s cubic-bezier(0.2, 1.25, 0.4, 1);
-      }
+      .paper-pop { animation: card-pop 0.18s cubic-bezier(0.2, 1.25, 0.4, 1); }
       @keyframes card-pop {
         0% { transform: scale(0.97) translateY(5px); opacity: 0.88; }
         100% { transform: scale(1) translateY(0); opacity: 1; }
       }
     }
 
-    .npc-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .npc-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--lime-deep);
-    }
-
-    .npc-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: var(--white);
-      border: 2px solid var(--lime-border-strong);
-      display: grid;
-      place-items: center;
-      color: var(--lime-deep);
-      font-weight: 900;
-      font-size: 0.82rem;
-    }
-
-    .question-text {
-      font-size: clamp(1.18rem, 2.5vw, 1.48rem);
-      font-weight: 900;
-      color: var(--ink);
-      margin: 8px 0 6px;
-      line-height: 1.3;
-    }
+    .npc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .npc-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--lime-deep); }
+    .npc-avatar { width: 30px; height: 30px; border-radius: 10px; background: var(--white); border: 2px solid var(--lime-border-strong); display: grid; place-items: center; color: var(--lime-deep); font-weight: 900; font-size: 0.82rem; }
+    .question-text { font-size: clamp(1.15rem, 2.5vw, 1.46rem); font-weight: 900; color: var(--ink); margin: 8px 0 6px; line-height: 1.3; }
 
     .shield-cover {
       background: var(--white);
@@ -691,24 +755,10 @@
       cursor: pointer;
       margin: 10px 0;
     }
+    .shield-cover:hover { background: var(--lime-soft); }
+    .shield-cover strong { display: block; font-size: 1rem; color: var(--lime-deep); }
+    .shield-cover span { font-size: 0.85rem; color: var(--ink-muted); font-weight: 700; }
 
-    .shield-cover:hover {
-      background: var(--lime-soft);
-    }
-
-    .shield-cover strong {
-      display: block;
-      font-size: 1rem;
-      color: var(--lime-deep);
-    }
-
-    .shield-cover span {
-      font-size: 0.85rem;
-      color: var(--ink-muted);
-      font-weight: 700;
-    }
-
-    /* Answer card */
     .answer-panel {
       background: var(--white);
       border: 2.5px solid var(--lime-border-strong);
@@ -718,73 +768,17 @@
       margin-top: 14px;
     }
 
-    .answer-en {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--ink);
-      margin: 8px 0 12px;
-      line-height: 1.45;
-    }
+    .answer-en { font-size: 1.1rem; font-weight: 800; color: var(--ink); margin: 8px 0 12px; line-height: 1.45; }
+    .pron-strip { background: var(--lime-soft); border: 1.5px solid var(--lime-border-strong); border-radius: 12px; padding: 10px 14px; font-size: 0.94rem; color: var(--ink); margin-bottom: 8px; }
+    .pron-strip strong { color: var(--lime-deep); }
+    .es-line { font-size: 0.9rem; color: var(--ink-muted); font-weight: 600; margin: 4px 0 0; }
 
-    .pron-strip {
-      background: var(--lime-soft);
-      border: 1.5px solid var(--lime-border-strong);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.94rem;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
+    .mic-box { margin-top: 12px; background: var(--white); border: 2px dashed var(--lime-border-strong); border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; }
+    .word-hit { background: var(--lime-soft); color: var(--lime-deep); font-weight: 800; padding: 1px 5px; border-radius: 6px; display: inline-block; margin: 2px 1px; }
+    .word-miss { background: var(--white); color: var(--ink-muted); border: 1.5px dashed var(--lime-border-strong); padding: 1px 5px; border-radius: 6px; display: inline-block; margin: 2px 1px; }
 
-    .pron-strip strong {
-      color: var(--lime-deep);
-    }
-
-    .es-line {
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-      font-weight: 600;
-      margin: 4px 0 0;
-    }
-
-    /* Mic feedback */
-    .mic-box {
-      margin-top: 12px;
-      background: var(--white);
-      border: 2px dashed var(--lime-border-strong);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.9rem;
-    }
-
-    .word-hit {
-      background: var(--lime-soft);
-      color: var(--lime-deep);
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 6px;
-      display: inline-block;
-      margin: 2px 1px;
-    }
-
-    .word-miss {
-      background: var(--white);
-      color: var(--ink-muted);
-      border: 1.5px dashed var(--lime-border-strong);
-      padding: 1px 5px;
-      border-radius: 6px;
-      display: inline-block;
-      margin: 2px 1px;
-    }
-
-    /* Topic Star Map (Tab 2) */
-    .topic-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    /* Topic Star Map */
+    .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .topic-tile {
       background: var(--white);
       border: 2px solid var(--lime-border);
@@ -795,234 +789,59 @@
       cursor: pointer;
       font: inherit;
       color: var(--ink);
-      transition: transform 0.1s ease, background-color 0.12s ease;
     }
-
     .topic-tile:hover { background: var(--lime-tint); }
-
-    .topic-tile[aria-pressed="true"] {
-      background: var(--lime);
-      color: var(--on-lime);
-      border-color: var(--lime-ledge);
-      border-bottom-color: var(--lime-ledge);
-    }
-
-    .topic-tile .t-num {
-      font-size: 0.72rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      opacity: 0.85;
-    }
-
-    .topic-tile .t-name {
-      font-size: 0.92rem;
-      font-weight: 900;
-      margin: 2px 0 6px;
-    }
-
-    .stars-row {
-      display: flex;
-      gap: 4px;
-      font-size: 1rem;
-      line-height: 1;
-    }
-
+    .topic-tile[aria-pressed="true"] { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); border-bottom-color: var(--lime-ledge); }
+    .topic-tile .t-num { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; }
+    .topic-tile .t-name { font-size: 0.92rem; font-weight: 900; margin: 2px 0 6px; }
+    .stars-row { display: flex; gap: 4px; font-size: 1rem; line-height: 1; }
     .star-on { color: var(--lime-deep); }
     .topic-tile[aria-pressed="true"] .star-on { color: var(--on-lime); }
     .star-off { opacity: 0.25; }
 
-    /* RPG Dialogues (Tab 3) */
-    .dialogue-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    /* RPG Dialogues */
+    .dialogue-feed { display: flex; flex-direction: column; gap: 12px; }
+    .bubble { max-width: 88%; border-radius: 18px; padding: 14px 16px; border: 2px solid var(--lime-border); border-bottom: 4px solid var(--lime-border); background: var(--white); }
+    .bubble.me { align-self: flex-end; background: var(--lime-tint); border-color: var(--lime-border-strong); border-bottom-color: var(--lime-ledge); }
+    .bubble.teacher { align-self: flex-start; }
 
-    .bubble {
-      max-width: 88%;
-      border-radius: 18px;
-      padding: 14px 16px;
-      border: 2px solid var(--lime-border);
-      border-bottom: 4px solid var(--lime-border);
-      background: var(--white);
-    }
-
-    .bubble.me {
-      align-self: flex-end;
-      background: var(--lime-tint);
-      border-color: var(--lime-border-strong);
-      border-bottom-color: var(--lime-ledge);
-    }
-
-    .bubble.teacher {
-      align-self: flex-start;
-      background: var(--white);
-    }
-
-    /* Quiz Arcade (Tab 4) */
-    .quiz-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-
+    /* Quiz Arcade */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
     .quiz-opt {
-      text-align: left;
-      padding: 16px;
-      border-radius: 16px;
-      border: 2px solid var(--lime-border);
-      border-bottom: 5px solid var(--lime-border);
-      background: var(--white);
-      color: var(--ink);
-      font: inherit;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: background-color 0.12s ease, transform 0.08s ease;
+      text-align: left; padding: 16px; border-radius: 16px;
+      border: 2px solid var(--lime-border); border-bottom: 5px solid var(--lime-border);
+      background: var(--white); color: var(--ink); font: inherit; font-size: 0.96rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
     }
+    .quiz-opt:hover:not(:disabled) { background: var(--lime-tint); border-color: var(--lime-border-strong); }
+    .quiz-key { width: 30px; height: 30px; border-radius: 9px; background: var(--lime-soft); border: 1.5px solid var(--lime-border-strong); color: var(--lime-deep); display: grid; place-items: center; flex: none; font-size: 0.82rem; font-weight: 900; }
+    .quiz-opt.correct { background: var(--lime); border-color: var(--lime-ledge); border-bottom-color: var(--lime-ledge); color: var(--on-lime); }
+    .quiz-opt.correct .quiz-key { background: var(--white); color: var(--lime-deep); }
+    .quiz-opt.wrong { background: var(--lime-tint); border-style: dashed; border-color: var(--lime-deep); opacity: 0.65; }
 
-    .quiz-opt:hover:not(:disabled) {
-      background: var(--lime-tint);
-      border-color: var(--lime-border-strong);
-    }
+    .victory-box { text-align: center; padding: 24px 18px; background: var(--lime-tint); border: 2.5px solid var(--lime-border-strong); border-radius: 20px; margin-top: 14px; }
+    .trophy-circle { width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 50%; background: var(--lime); border: 3px solid var(--lime-ledge); border-bottom: 6px solid var(--lime-ledge); display: grid; place-items: center; color: var(--on-lime); }
 
-    .quiz-opt:active:not(:disabled) {
-      transform: translateY(2px);
-    }
+    .powerup-bar { background: var(--white); border: 2px solid var(--lime-border); border-bottom: 5px solid var(--lime-border); border-radius: var(--radius); padding: 14px 18px; }
+    .powerup-bar h3 { margin: 0 0 10px; font-size: 0.82rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--lime-deep); display: flex; align-items: center; gap: 6px; }
 
-    .quiz-key {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--lime-soft);
-      border: 1.5px solid var(--lime-border-strong);
-      color: var(--lime-deep);
-      display: grid;
-      place-items: center;
-      flex: none;
-      font-size: 0.82rem;
-      font-weight: 900;
-    }
-
-    .quiz-opt.correct {
-      background: var(--lime);
-      border-color: var(--lime-ledge);
-      border-bottom-color: var(--lime-ledge);
-      color: var(--on-lime);
-    }
-
-    .quiz-opt.correct .quiz-key {
-      background: var(--white);
-      color: var(--lime-deep);
-    }
-
-    .quiz-opt.wrong {
-      background: var(--lime-tint);
-      border-style: dashed;
-      border-color: var(--lime-deep);
-      opacity: 0.65;
-    }
-
-    /* Victory Banner */
-    .victory-box {
-      text-align: center;
-      padding: 24px 18px;
-      background: var(--lime-tint);
-      border: 2.5px solid var(--lime-border-strong);
-      border-radius: 20px;
-      margin-top: 14px;
-    }
-
-    .trophy-circle {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      background: var(--lime);
-      border: 3px solid var(--lime-ledge);
-      border-bottom: 6px solid var(--lime-ledge);
-      display: grid;
-      place-items: center;
-      color: var(--on-lime);
-    }
-
-    /* Emergency powerups */
-    .powerup-bar {
-      background: var(--white);
-      border: 2px solid var(--lime-border);
-      border-bottom: 5px solid var(--lime-border);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-    }
-
-    .powerup-bar h3 {
-      margin: 0 0 10px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--lime-deep);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Speaking dot */
-    .speaking-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--lime-deep);
-    }
-
+    .speaking-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lime-deep); }
     @media (prefers-reduced-motion: no-preference) {
-      .speaking-dot {
-        animation: pulse-dot 0.9s infinite;
-      }
-      @keyframes pulse-dot {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(0.65); opacity: 0.4; }
-      }
+      .speaking-dot { animation: pulse-dot 0.9s infinite; }
+      @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.65); opacity: 0.4; } }
     }
 
-    /* Toast XP popup */
     #xp-toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--lime-deep);
-      color: var(--white);
-      border: 2px solid var(--lime);
-      border-bottom: 5px solid var(--lime-deep-ledge);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 900;
-      font-size: 0.94rem;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 1000;
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--lime-deep); color: var(--white);
+      border: 2px solid var(--lime); border-bottom: 5px solid var(--lime-deep-ledge);
+      padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 0.92rem;
+      pointer-events: none; opacity: 0; transform: translateY(14px);
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1000;
     }
+    #xp-toast.show { opacity: 1; transform: translateY(0); }
 
-    #xp-toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .icon {
-      width: 18px;
-      height: 18px;
-      flex: none;
-      display: inline-block;
-      vertical-align: middle;
-    }
+    .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 
     @media (max-width: 620px) {
       .card { padding: 15px; }
@@ -1037,38 +856,52 @@
   <div id="xp-toast" role="status" aria-live="polite"></div>
 
   <div class="app">
-    <!-- GAME HUD -->
+    <!-- PORTAL SWITCHER -->
+    <nav class="portal-nav" aria-label="Cambiar de evaluación">
+      <div class="portal-links">
+        <a class="portal-link" href="./index.html" aria-current="page">Entrevista Inglés (Mié 2 dic)</a>
+        <a class="portal-link" href="./titulo.html">Proyecto de Título · FreezinTech</a>
+      </div>
+      <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
+    </nav>
+
+    <!-- GAME HUD (20H LEVELING) -->
     <header class="hud">
       <div class="player-block">
-        <div class="level-crest" aria-label="Nivel actual">
+        <div class="level-crest" aria-label="Nivel de preparación por horas">
           <small>NVL</small>
           <span id="hud-level">1</span>
         </div>
         <div class="player-info">
           <div class="player-title">
-            <h1>Brandon Burgos · Quest</h1>
+            <h1>Inglés · Meta 20 Horas</h1>
             <span class="rank-tag" id="hud-rank">Novato</span>
           </div>
           <div class="xp-wrap">
-            <div class="xp-track" role="progressbar" aria-label="Progreso de experiencia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-bar-wrap">
-              <div class="xp-fill" id="xp-fill"></div>
+            <div class="xp-track" role="progressbar" aria-label="Progreso hacia las 20 horas de estudio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hours-bar-wrap">
+              <div class="xp-fill" id="hours-fill"></div>
             </div>
-            <span class="xp-label" id="hud-xp">0 XP</span>
+            <span class="xp-label" id="hud-hours">0.0 / 20.0 h</span>
+          </div>
+          <div class="hud-submeta">
+            <span id="hud-today">Hoy: 0.0 / 4.0 h</span>
+            <span id="hud-xp-text">XP Práctica: 0</span>
+            <span id="hud-next-lv">Faltan 4.0 h para NVL 2</span>
           </div>
         </div>
       </div>
 
       <div class="hud-stats">
-        <div class="stat-chip" title="Racha actual">
+        <button type="button" class="btn btn-primary btn-sm" id="quick-add-30m" title="Sumar 30 minutos de estudio">+30 min</button>
+        <div class="stat-chip" title="Racha de aciertos">
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-          <span>Racha</span>
           <strong id="hud-streak">0</strong>
         </div>
         <div class="stat-chip" title="Preguntas dominadas">
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
           <strong id="mastery-text">0 / 15</strong>
         </div>
-        <button type="button" class="btn btn-sm" id="sfx-toggle-btn" aria-pressed="true" title="Sonidos de videojuego">SFX: ON</button>
+        <button type="button" class="btn btn-sm" id="sfx-toggle-btn" aria-pressed="true">SFX: ON</button>
       </div>
     </header>
 
@@ -1091,8 +924,12 @@
     </section>
 
     <!-- MODE TABS -->
-    <div class="tablist" role="tablist" aria-label="Modos de juego">
-      <button type="button" role="tab" id="tab-cup" aria-selected="true" tabindex="0">
+    <div class="tablist" role="tablist" aria-label="Modos de práctica de inglés">
+      <button type="button" role="tab" id="tab-hours" aria-selected="true" tabindex="0">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        Mis 20 Horas
+      </button>
+      <button type="button" role="tab" id="tab-cup" aria-selected="false" tabindex="-1">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/></svg>
         Misión Vaso
       </button>
@@ -1111,8 +948,73 @@
     </div>
 
     <main class="panels-wrap">
+      <!-- PANEL 0: 20H STUDY TRACKER & PERSISTENCE -->
+      <section role="tabpanel" id="panel-hours" aria-labelledby="tab-hours">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:1.2rem;">Ruta a Nivel Máximo · 20 Horas (4 h/día × 5 días)</h2>
+              <p class="es-line">Registra tus horas con el cronómetro o manualmente. Cada 4 horas subes de nivel hasta completar las 20 horas para el miércoles.</p>
+            </div>
+            <span class="badge badge-solid" id="goal-pct-badge">0% Meta</span>
+          </div>
+
+          <div class="timer-banner">
+            <span class="badge badge-lime" id="timer-status-badge">Cronómetro en pausa</span>
+            <div class="timer-digits" id="timer-display">00:00:00</div>
+            <div class="row" style="justify-content:center;">
+              <button type="button" class="btn btn-primary btn-lg" id="timer-toggle-btn">▶ Iniciar Cronómetro</button>
+              <button type="button" class="btn btn-deep" id="timer-save-btn" disabled>✓ Guardar Tiempo al Progreso</button>
+              <button type="button" class="btn btn-sm" id="timer-reset-btn">Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--lime-tint); margin-bottom:14px;">
+            <strong style="display:block; margin-bottom:10px; color:var(--lime-deep);">Agregar horas que ya estudiaste:</strong>
+            <div class="row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="15">+15 min</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="30">+30 min</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="60">+1 hora</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="120">+2 horas</button>
+              <button type="button" class="btn btn-deep btn-sm" data-add-min="240">+4 horas (Día completo)</button>
+            </div>
+            <div class="row">
+              <label for="manual-hours-input" style="font-size:0.84rem; font-weight:800;">Manual (horas):</label>
+              <input type="number" id="manual-hours-input" min="0.1" max="20" step="0.25" value="1" style="width:92px;">
+              <input type="text" id="manual-note-input" placeholder="¿Qué repasaste? (ej: Tópico 1 y 2)" style="flex:1; min-width:180px;">
+              <button type="button" class="btn btn-soft btn-sm" id="manual-add-btn">+ Sumar</button>
+            </div>
+          </div>
+
+          <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--lime-deep);">Escalera de Niveles (0 h → 20 h MAX)</h3>
+          <div class="levels-grid" id="levels-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3 style="margin:0; font-size:1.05rem;">Progreso Diario (Meta: 4.0 horas/día)</h3>
+            <span class="badge" id="stats-summary-badge">Simulacros: 0 · Oído: 0/0</span>
+          </div>
+          <div class="days-grid" id="days-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h3 style="margin:0; font-size:1.05rem;">Historial de Sesiones Guardadas</h3>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="export-btn">⬇ Exportar Respaldo</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ⬆ Importar Respaldo
+                <input type="file" id="import-input" accept=".json" style="display:none;">
+              </label>
+            </div>
+          </div>
+          <div id="sessions-list"></div>
+        </div>
+      </section>
+
       <!-- PANEL 1: CUP QUEST -->
-      <section role="tabpanel" id="panel-cup" aria-labelledby="tab-cup">
+      <section role="tabpanel" id="panel-cup" aria-labelledby="tab-cup" hidden="until-found">
         <div class="card">
           <div class="row-between">
             <div class="row">
@@ -1191,7 +1093,7 @@
           <div class="row-between">
             <div>
               <h2 style="margin:0; font-size:1.2rem;">Duelo de Oído · 15 Preguntas del Vaso</h2>
-              <p class="es-line">Escucha la pregunta sin texto y elige cuál sacó el profe. ¡Cada acierto suma +20 XP!</p>
+              <p class="es-line">Escucha la pregunta sin texto y elige cuál sacó el profe. ¡Cada acierto suma +20 XP y se guarda automáticamente!</p>
             </div>
             <div class="row">
               <span class="badge badge-lime" id="ear-score">Combo: 0</span>
@@ -1208,6 +1110,18 @@
     // =========================================================================
     // OFFICIAL DATA — BRANDON BURGOS (COMPACT VERSION)
     // =========================================================================
+    const GOAL_HOURS = 20;
+    const DAILY_GOAL_HOURS = 4;
+
+    const HOUR_LEVELS = [
+      { lv: 1, minH: 0, maxH: 4, name: "Novato" },
+      { lv: 2, minH: 4, maxH: 8, name: "Calentando" },
+      { lv: 3, minH: 8, maxH: 12, name: "Fluido" },
+      { lv: 4, minH: 12, maxH: 16, name: "Seguro" },
+      { lv: 5, minH: 16, maxH: 20, name: "Entrevistado Pro" },
+      { lv: "MAX", minH: 20, maxH: 20, name: "¡Listo para el 7.0!" }
+    ];
+
     const TOPICS = [
       { id: 1, short: "Personal", full: "Topic 1 — Personal Background" },
       { id: 2, short: "Educación", full: "Topic 2 — Education and Training" },
@@ -1217,156 +1131,21 @@
     ];
 
     const QUESTIONS = [
-      {
-        id: 1, topic: 1, topicName: "Topic 1 — Personal Background",
-        keyword: "yourself",
-        q: "Tell me about yourself.",
-        qPron: "Tel mi abáut yorsélf.",
-        qEs: "Háblame de ti.",
-        a: "My name is Brandon Burgos. I am 22 years old. I study Computer Engineering at INACAP La Serena. I am organized and creative.",
-        aPron: "Mai neim is Brándon Búrgos. Ai am tuénti-tu yirs ould. Ai stádi Compiúter Enyiníring at INACAP La Serena. Ai am órganaizd and criéitiv.",
-        aEs: "Me llamo Brandon Burgos. Tengo 22 años. Estudio Ingeniería en Informática en INACAP La Serena. Soy organizado y creativo."
-      },
-      {
-        id: 2, topic: 1, topicName: "Topic 1 — Personal Background",
-        keyword: "choose / career",
-        q: "Why did you choose your career?",
-        qPron: "Uai did yu chus yor karír?",
-        qEs: "¿Por qué elegiste tu carrera?",
-        a: "I chose this career because I like software development. I enjoy creating applications that help people.",
-        aPron: "Ai chous dis karír bikós ai laik sóftuer divélopment. Ai enyói criéiting aplikéishons dat jelp pípol.",
-        aEs: "Elegí esta carrera porque me gusta el desarrollo de software. Disfruto crear aplicaciones que ayuden a las personas."
-      },
-      {
-        id: 3, topic: 1, topicName: "Topic 1 — Personal Background",
-        keyword: "free time / interests",
-        q: "What do you do in your free time? What are your main interests?",
-        qPron: "Uat du yu du in yor fri taim? Uat ar yor mein íntrests?",
-        qEs: "¿Qué haces en tu tiempo libre? ¿Cuáles son tus principales intereses?",
-        a: "In my free time, I practice MMA, make videos, and learn about technology.",
-        aPron: "In mai fri taim, ai práctis em-em-ei, meik vídios, and lern abáut tecnóloyi.",
-        aEs: "En mi tiempo libre, practico MMA, hago videos y aprendo sobre tecnología."
-      },
-      {
-        id: 4, topic: 2, topicName: "Topic 2 — Education and Training",
-        keyword: "skills / learned / studies",
-        q: "What skills have you learned during your studies?",
-        qPron: "Uat skils jav yu lernd dúring yor stádis?",
-        qEs: "¿Qué habilidades has aprendido durante tus estudios?",
-        a: "I am in my last semester at INACAP. I have developed problem-solving, teamwork, and software development skills.",
-        aPron: "Ai am in mai last seméster at INACAP. Ai jav divélopt próblem-sólving, tímwork, and sóftuer divélopment skils.",
-        aEs: "Estoy en mi último semestre en INACAP. He desarrollado habilidades de resolución de problemas, trabajo en equipo y desarrollo de software."
-      },
-      {
-        id: 5, topic: 2, topicName: "Topic 2 — Education and Training",
-        keyword: "prepare / job",
-        q: "How does your career prepare you for this job?",
-        qPron: "Jau das yor karír pripér yu for dis yob?",
-        qEs: "¿Cómo te prepara tu carrera para este trabajo?",
-        a: "My studies prepare me to build real applications, work in a team, and organize projects.",
-        aPron: "Mai stádis pripér mi tu bild ríal aplikéishons, work in a tim, and órganaiz próyects.",
-        aEs: "Mis estudios me preparan para construir aplicaciones reales, trabajar en equipo y organizar proyectos."
-      },
-      {
-        id: 6, topic: 2, topicName: "Topic 2 — Education and Training",
-        keyword: "favorite subject",
-        q: "What is your favorite subject and why?",
-        qPron: "Uat is yor féivorit sábdyect and uai?",
-        qEs: "¿Cuál es tu asignatura favorita y por qué?",
-        a: "My favorite subject is my degree project because I develop real applications.",
-        aPron: "Mai féivorit sábdyect is mai digrí próyect bikós ai divélop ríal aplikéishons.",
-        aEs: "Mi asignatura favorita es mi proyecto de título porque desarrollo aplicaciones reales."
-      },
-      {
-        id: 7, topic: 3, topicName: "Topic 3 — Work Experience and Skills",
-        keyword: "work experience",
-        q: "Do you have any work experience?",
-        qPron: "Du yu jav éni work ikspíriens?",
-        qEs: "¿Tienes experiencia laboral?",
-        a: "Yes, I do. I did my internship with Falabella Seller Center. I uploaded products and managed stock.",
-        aPron: "Yes, ai du. Ai did mai ínternship uid Falabella Séler Sénter. Ai aplóudid próducts and mánachd stok.",
-        aEs: "Sí, tengo. Hice mi práctica con Falabella Seller Center. Subí productos y gestioné stock."
-      },
-      {
-        id: 8, topic: 3, topicName: "Topic 3 — Work Experience and Skills",
-        keyword: "skills / offer",
-        q: "What skills can you offer?",
-        qPron: "Uat skils kan yu ófer?",
-        qEs: "¿Qué habilidades puedes aportar?",
-        a: "I can offer teamwork, problem-solving, and adaptability. I am also proficient in Flutter, Firebase, and React.",
-        aPron: "Ai kan ófer tímwork, próblem-sólving, and adaptabíliti. Ai am ólso profíshent in Fláter, Fáierbeis, and Riáct.",
-        aEs: "Puedo aportar trabajo en equipo, resolución de problemas y adaptabilidad. También domino Flutter, Firebase y React."
-      },
-      {
-        id: 9, topic: 3, topicName: "Topic 3 — Work Experience and Skills",
-        keyword: "under pressure",
-        q: "Can you work under pressure?",
-        qPron: "Kan yu work ánder présher?",
-        qEs: "¿Puedes trabajar bajo presión?",
-        a: "Yes, I can. I stay calm, organize my tasks, and follow a clear plan.",
-        aPron: "Yes, ai kan. Ai stei kam, órganaiz mai tasks, and fólou a klir plan.",
-        aEs: "Sí, puedo. Mantengo la calma, organizo mis tareas y sigo un plan claro."
-      },
-      {
-        id: 10, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses",
-        keyword: "strengths",
-        q: "What are your strengths?",
-        qPron: "Uat ar yor strengzs?",
-        qEs: "¿Cuáles son tus fortalezas?",
-        a: "I consider myself creative, organized, and adaptable. I can also stay focused for a long time.",
-        aPron: "Ai consíder maisélf criéitiv, órganaizd, and adáptabol. Ai kan ólso stei fókusd for a long taim.",
-        aEs: "Me considero creativo, organizado y adaptable. También puedo mantenerme enfocado por mucho tiempo."
-      },
-      {
-        id: 11, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses",
-        keyword: "weakness / cope",
-        q: "What is your main weakness? How do you cope with it?",
-        qPron: "Uat is yor mein uíknes? Jau du yu koup uid it?",
-        qEs: "¿Cuál es tu principal debilidad? ¿Cómo la manejas?",
-        a: "I get nervous when I speak in public. I improve by preparing my answers well.",
-        aPron: "Ai get nérvos uen ai spik in páblik. Ai imprúv bai pripéring mai ánsers uel.",
-        aEs: "Me pongo nervioso cuando hablo en público. Mejoro preparando bien mis respuestas."
-      },
-      {
-        id: 12, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses",
-        keyword: "alone / team",
-        q: "Do you prefer working alone or in a team?",
-        qPron: "Du yu prifér wórking alóun or in a tim?",
-        qEs: "¿Prefieres trabajar solo o en equipo?",
-        a: "I prefer working in a team because we get better results. But I can also work alone.",
-        aPron: "Ai prifér wórking in a tim bikós ui get bérer risólts. Bat ai kan ólso work alóun.",
-        aEs: "Prefiero trabajar en equipo porque obtenemos mejores resultados. Pero también puedo trabajar solo."
-      },
-      {
-        id: 13, topic: 5, topicName: "Topic 5 — Job Motivation",
-        keyword: "want this job",
-        q: "Why do you want this job?",
-        qPron: "Uai du yu uánt dis yob?",
-        qEs: "¿Por qué quieres este trabajo?",
-        a: "I want this job because it offers stability and I want to grow professionally.",
-        aPron: "Ai uánt dis yob bikós it ófers stabíliti and ai uánt tu grou proféshonali.",
-        aEs: "Quiero este trabajo porque ofrece estabilidad y quiero crecer profesionalmente."
-      },
-      {
-        id: 14, topic: 5, topicName: "Topic 5 — Job Motivation",
-        keyword: "hire you",
-        q: "Why should we hire you?",
-        qPron: "Uai shud ui jáier yu?",
-        qEs: "¿Por qué deberíamos contratarte?",
-        a: "Because I am creative, organized, and adaptable. I have software development skills and I always want to learn.",
-        aPron: "Bikós ai am criéitiv, órganaizd, and adáptabol. Ai jav sóftuer divélopment skils and ai ólueis uánt tu lern.",
-        aEs: "Porque soy creativo, organizado y adaptable. Tengo habilidades de desarrollo de software y siempre quiero aprender."
-      },
-      {
-        id: 15, topic: 5, topicName: "Topic 5 — Job Motivation",
-        keyword: "five years",
-        q: "Where do you see yourself in five years?",
-        qPron: "Uer du yu si yorsélf in faiv yirs?",
-        qEs: "¿Dónde te ves en cinco años?",
-        a: "In five years, I see myself with a family and a stable job as a software developer.",
-        aPron: "In faiv yirs, ai si maisélf uid a fámili and a stéibol yob as a sóftuer divéloper.",
-        aEs: "En cinco años, me veo con una familia y un trabajo estable como desarrollador de software."
-      }
+      { id: 1, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "yourself", q: "Tell me about yourself.", qPron: "Tel mi abáut yorsélf.", qEs: "Háblame de ti.", a: "My name is Brandon Burgos. I am 22 years old. I study Computer Engineering at INACAP La Serena. I am organized and creative.", aPron: "Mai neim is Brándon Búrgos. Ai am tuénti-tu yirs ould. Ai stádi Compiúter Enyiníring at INACAP La Serena. Ai am órganaizd and criéitiv.", aEs: "Me llamo Brandon Burgos. Tengo 22 años. Estudio Ingeniería en Informática en INACAP La Serena. Soy organizado y creativo." },
+      { id: 2, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "choose / career", q: "Why did you choose your career?", qPron: "Uai did yu chus yor karír?", qEs: "¿Por qué elegiste tu carrera?", a: "I chose this career because I like software development. I enjoy creating applications that help people.", aPron: "Ai chous dis karír bikós ai laik sóftuer divélopment. Ai enyói criéiting aplikéishons dat jelp pípol.", aEs: "Elegí esta carrera porque me gusta el desarrollo de software. Disfruto crear aplicaciones que ayuden a las personas." },
+      { id: 3, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "free time / interests", q: "What do you do in your free time? What are your main interests?", qPron: "Uat du yu du in yor fri taim? Uat ar yor mein íntrests?", qEs: "¿Qué haces en tu tiempo libre? ¿Cuáles son tus principales intereses?", a: "In my free time, I practice MMA, make videos, and learn about technology.", aPron: "In mai fri taim, ai práctis em-em-ei, meik vídios, and lern abáut tecnóloyi.", aEs: "En mi tiempo libre, practico MMA, hago videos y aprendo sobre tecnología." },
+      { id: 4, topic: 2, topicName: "Topic 2 — Education and Training", keyword: "skills / learned / studies", q: "What skills have you learned during your studies?", qPron: "Uat skils jav yu lernd dúring yor stádis?", qEs: "¿Qué habilidades has aprendido durante tus estudios?", a: "I am in my last semester at INACAP. I have developed problem-solving, teamwork, and software development skills.", aPron: "Ai am in mai last seméster at INACAP. Ai jav divélopt próblem-sólving, tímwork, and sóftuer divélopment skils.", aEs: "Estoy en mi último semestre en INACAP. He desarrollado habilidades de resolución de problemas, trabajo en equipo y desarrollo de software." },
+      { id: 5, topic: 2, topicName: "Topic 2 — Education and Training", keyword: "prepare / job", q: "How does your career prepare you for this job?", qPron: "Jau das yor karír pripér yu for dis yob?", qEs: "¿Cómo te prepara tu carrera para este trabajo?", a: "My studies prepare me to build real applications, work in a team, and organize projects.", aPron: "Mai stádis pripér mi tu bild ríal aplikéishons, work in a tim, and órganaiz próyects.", aEs: "Mis estudios me preparan para construir aplicaciones reales, trabajar en equipo y organizar proyectos." },
+      { id: 6, topic: 2, topicName: "Topic 2 — Education and Training", keyword: "favorite subject", q: "What is your favorite subject and why?", qPron: "Uat is yor féivorit sábdyect and uai?", qEs: "¿Cuál es tu asignatura favorita y por qué?", a: "My favorite subject is my degree project because I develop real applications.", aPron: "Mai féivorit sábdyect is mai digrí próyect bikós ai divélop ríal aplikéishons.", aEs: "Mi asignatura favorita es mi proyecto de título porque desarrollo aplicaciones reales." },
+      { id: 7, topic: 3, topicName: "Topic 3 — Work Experience and Skills", keyword: "work experience", q: "Do you have any work experience?", qPron: "Du yu jav éni work ikspíriens?", qEs: "¿Tienes experiencia laboral?", a: "Yes, I do. I did my internship with Falabella Seller Center. I uploaded products and managed stock.", aPron: "Yes, ai du. Ai did mai ínternship uid Falabella Séler Sénter. Ai aplóudid próducts and mánachd stok.", aEs: "Sí, tengo. Hice mi práctica con Falabella Seller Center. Subí productos y gestioné stock." },
+      { id: 8, topic: 3, topicName: "Topic 3 — Work Experience and Skills", keyword: "skills / offer", q: "What skills can you offer?", qPron: "Uat skils kan yu ófer?", qEs: "¿Qué habilidades puedes aportar?", a: "I can offer teamwork, problem-solving, and adaptability. I am also proficient in Flutter, Firebase, and React.", aPron: "Ai kan ófer tímwork, próblem-sólving, and adaptabíliti. Ai am ólso profíshent in Fláter, Fáierbeis, and Riáct.", aEs: "Puedo aportar trabajo en equipo, resolución de problemas y adaptabilidad. También domino Flutter, Firebase y React." },
+      { id: 9, topic: 3, topicName: "Topic 3 — Work Experience and Skills", keyword: "under pressure", q: "Can you work under pressure?", qPron: "Kan yu work ánder présher?", qEs: "¿Puedes trabajar bajo presión?", a: "Yes, I can. I stay calm, organize my tasks, and follow a clear plan.", aPron: "Yes, ai kan. Ai stei kam, órganaiz mai tasks, and fólou a klir plan.", aEs: "Sí, puedo. Mantengo la calma, organizo mis tareas y sigo un plan claro." },
+      { id: 10, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses", keyword: "strengths", q: "What are your strengths?", qPron: "Uat ar yor strengzs?", qEs: "¿Cuáles son tus fortalezas?", a: "I consider myself creative, organized, and adaptable. I can also stay focused for a long time.", aPron: "Ai consíder maisélf criéitiv, órganaizd, and adáptabol. Ai kan ólso stei fókusd for a long taim.", aEs: "Me considero creativo, organizado y adaptable. También puedo mantenerme enfocado por mucho tiempo." },
+      { id: 11, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses", keyword: "weakness / cope", q: "What is your main weakness? How do you cope with it?", qPron: "Uat is yor mein uíknes? Jau du yu koup uid it?", qEs: "¿Cuál es tu principal debilidad? ¿Cómo la manejas?", a: "I get nervous when I speak in public. I improve by preparing my answers well.", aPron: "Ai get nérvos uen ai spik in páblik. Ai imprúv bai pripéring mai ánsers uel.", aEs: "Me pongo nervioso cuando hablo en público. Mejoro preparando bien mis respuestas." },
+      { id: 12, topic: 4, topicName: "Topic 4 — Strengths and Weaknesses", keyword: "alone / team", q: "Do you prefer working alone or in a team?", qPron: "Du yu prifér wórking alóun or in a tim?", qEs: "¿Prefieres trabajar solo o en equipo?", a: "I prefer working in a team because we get better results. But I can also work alone.", aPron: "Ai prifér wórking in a tim bikós ui get bérer risólts. Bat ai kan ólso work alóun.", aEs: "Prefiero trabajar en equipo porque obtenemos mejores resultados. Pero también puedo trabajar solo." },
+      { id: 13, topic: 5, topicName: "Topic 5 — Job Motivation", keyword: "want this job", q: "Why do you want this job?", qPron: "Uai du yu uánt dis yob?", qEs: "¿Por qué quieres este trabajo?", a: "I want this job because it offers stability and I want to grow professionally.", aPron: "Ai uánt dis yob bikós it ófers stabíliti and ai uánt tu grou proféshonali.", aEs: "Quiero este trabajo porque ofrece estabilidad y quiero crecer profesionalmente." },
+      { id: 14, topic: 5, topicName: "Topic 5 — Job Motivation", keyword: "hire you", q: "Why should we hire you?", qPron: "Uai shud ui jáier yu?", qEs: "¿Por qué deberíamos contratarte?", a: "Because I am creative, organized, and adaptable. I have software development skills and I always want to learn.", aPron: "Bikós ai am criéitiv, órganaizd, and adáptabol. Ai jav sóftuer divélopment skils and ai ólueis uánt tu lern.", aEs: "Porque soy creativo, organizado y adaptable. Tengo habilidades de desarrollo de software y siempre quiero aprender." },
+      { id: 15, topic: 5, topicName: "Topic 5 — Job Motivation", keyword: "five years", q: "Where do you see yourself in five years?", qPron: "Uer du yu si yorsélf in faiv yirs?", qEs: "¿Dónde te ves en cinco años?", a: "In five years, I see myself with a family and a stable job as a software developer.", aPron: "In faiv yirs, ai si maisélf uid a fámili and a stéibol yob as a sóftuer divéloper.", aEs: "En cinco años, me veo con una familia y un trabajo estable como desarrollador de software." }
     ];
 
     const ENTRANCE = [
@@ -1394,24 +1173,62 @@
       { label: "Sacar papelito", en: "Should I pick one now?", pron: "Shud ai pik uan nau?", es: "¿Debo sacar uno ahora?" }
     ];
 
-    const RANKS = [
-      { minXp: 0, lv: 1, name: "Novato" },
-      { minXp: 120, lv: 2, name: "Aprendiz" },
-      { minXp: 280, lv: 3, name: "Preparado" },
-      { minXp: 480, lv: 4, name: "Entrevistado Pro" },
-      { minXp: 720, lv: 5, name: "¡Contratado!" }
-    ];
-
     // =========================================================================
-    // GAME STATE & PERSISTENCE
+    // FULL PERSISTENT STATE (localStorage + JSON Backup)
     // =========================================================================
-    const STORAGE_MASTERED = "brandon_interview_mastered_v1";
-    const STORAGE_GAME = "brandon_interview_game_v1";
+    const STORE_KEY = "brandon_ingles_quest_v2";
+    const LEGACY_MASTERED = "brandon_interview_mastered_v1";
+    const LEGACY_GAME = "brandon_interview_game_v1";
 
-    let mastered = new Set(JSON.parse(localStorage.getItem(STORAGE_MASTERED) || "[]"));
-    let gameState = Object.assign({ xp: 0, streak: 0, sfx: true }, JSON.parse(localStorage.getItem(STORAGE_GAME) || "{}"));
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
 
-    let speechRate = 0.92;
+    function defaultState() {
+      return {
+        mastered: [],
+        xp: 0,
+        streak: 0,
+        bestStreak: 0,
+        sfx: true,
+        speechRate: 0.92,
+        voiceName: "",
+        blindMode: true,
+        showPron: true,
+        showEs: true,
+        studyMinutesTotal: 0,
+        dailyMinutes: {},
+        sessions: [],
+        timerAccumSec: 0,
+        timerStartedAt: null,
+        cupCompletedRuns: 0,
+        cupBestScore: 0,
+        earCorrect: 0,
+        earTotal: 0,
+        earStreak: 0,
+        activeTab: "tab-hours"
+      };
+    }
+
+    function loadState() {
+      const base = defaultState();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (saved) return Object.assign(base, saved);
+        // Migrate v1 progress seamlessly if present
+        const oldM = JSON.parse(localStorage.getItem(LEGACY_MASTERED) || "[]");
+        const oldG = JSON.parse(localStorage.getItem(LEGACY_GAME) || "{}");
+        if (Array.isArray(oldM)) base.mastered = oldM;
+        if (oldG.xp) base.xp = oldG.xp;
+        if (oldG.streak) base.streak = oldG.streak;
+        if (typeof oldG.sfx === "boolean") base.sfx = oldG.sfx;
+      } catch (_) {}
+      return base;
+    }
+
+    let state = loadState();
+    let mastered = new Set(state.mastered);
     let voices = [];
     let selectedVoice = null;
     let shadowTimer = null;
@@ -1419,8 +1236,18 @@
     let toastTimer = null;
     window._currentUtterance = null;
 
+    function persist() {
+      state.mastered = [...mastered];
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        const pill = document.getElementById("save-indicator");
+        if (pill) pill.innerHTML = `<span class="save-dot"></span> Guardado · ${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (_) {}
+      updateHUD();
+    }
+
     // =========================================================================
-    // GAME SOUND EFFECTS (WEB AUDIO API — ZERO EXTERNAL FILES)
+    // WEB AUDIO GAME SFX
     // =========================================================================
     let audioCtx = null;
     function getAudioCtx() {
@@ -1431,23 +1258,23 @@
       return audioCtx;
     }
 
-    function playTone(freq, startOffset, duration, type = "triangle", gainPeak = 0.08) {
-      if (!gameState.sfx) return;
+    function playTone(freq, offset, dur, type = "triangle", gainPeak = 0.08) {
+      if (!state.sfx) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
       try {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        const now = ctx.currentTime + startOffset;
+        const now = ctx.currentTime + offset;
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + duration + 0.02);
+        osc.stop(now + dur + 0.02);
       } catch (_) {}
     }
 
@@ -1455,12 +1282,7 @@
       pop: () => playTone(520, 0, 0.07, "sine", 0.05),
       draw: () => { playTone(380, 0, 0.07, "triangle", 0.06); playTone(580, 0.06, 0.09, "triangle", 0.07); },
       win: () => { playTone(523.25, 0, 0.11); playTone(659.25, 0.09, 0.11); playTone(783.99, 0.18, 0.18); },
-      fanfare: () => {
-        playTone(523.25, 0, 0.12);
-        playTone(659.25, 0.1, 0.12);
-        playTone(783.99, 0.2, 0.12);
-        playTone(1046.5, 0.32, 0.32);
-      },
+      fanfare: () => { playTone(523.25, 0, 0.12); playTone(659.25, 0.1, 0.12); playTone(783.99, 0.2, 0.12); playTone(1046.5, 0.32, 0.32); },
       soft: () => playTone(310, 0, 0.12, "sine", 0.05)
     };
 
@@ -1486,65 +1308,307 @@
       t.textContent = msg;
       t.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2100);
     }
 
-    function saveAll() {
-      localStorage.setItem(STORAGE_MASTERED, JSON.stringify([...mastered]));
-      localStorage.setItem(STORAGE_GAME, JSON.stringify(gameState));
-      updateHUD();
-    }
-
-    function addXP(amount, label) {
-      const oldRank = getRank(gameState.xp);
-      gameState.xp += amount;
-      const newRank = getRank(gameState.xp);
-      saveAll();
-      if (newRank.lv > oldRank.lv) {
-        sfx.fanfare();
-        spawnConfetti();
-        showToast(`¡SUBISTE A NIVEL ${newRank.lv}: ${newRank.name}! (+${amount} XP)`);
-      } else {
-        showToast(`${label || "Progreso"} +${amount} XP`);
-      }
-    }
-
-    function getRank(xp) {
-      let current = RANKS[0];
-      for (const r of RANKS) {
-        if (xp >= r.minXp) current = r;
+    // =========================================================================
+    // HOURS LEVELING & HUD
+    // =========================================================================
+    function getLevelForHours(hours) {
+      let current = HOUR_LEVELS[0];
+      for (const lv of HOUR_LEVELS) {
+        if (hours >= lv.minH) current = lv;
       }
       return current;
     }
 
-    function updateHUD() {
-      const rank = getRank(gameState.xp);
-      const nextRank = RANKS.find(r => r.lv === rank.lv + 1);
-      const pct = nextRank
-        ? Math.min(100, Math.round(((gameState.xp - rank.minXp) / (nextRank.minXp - rank.minXp)) * 100))
-        : 100;
+    function addStudyMinutes(minutes, note = "Sesión de estudio") {
+      if (!minutes || minutes <= 0) return;
+      const prevLv = getLevelForHours(state.studyMinutesTotal / 60);
+      state.studyMinutesTotal = Math.round((state.studyMinutesTotal + minutes) * 10) / 10;
+      const tk = todayKey();
+      state.dailyMinutes[tk] = Math.round(((state.dailyMinutes[tk] || 0) + minutes) * 10) / 10;
+      state.sessions.unshift({
+        id: Date.now(),
+        date: tk,
+        time: new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }),
+        minutes: Math.round(minutes * 10) / 10,
+        note: note.trim() || "Estudio de entrevista"
+      });
+      if (state.sessions.length > 60) state.sessions = state.sessions.slice(0, 60);
 
-      document.getElementById("hud-level").textContent = rank.lv;
-      document.getElementById("hud-rank").textContent = rank.name;
-      document.getElementById("hud-xp").textContent = nextRank ? `${gameState.xp} / ${nextRank.minXp} XP` : `${gameState.xp} XP MAX`;
-      document.getElementById("xp-fill").style.width = `${pct}%`;
-      document.getElementById("xp-bar-wrap").setAttribute("aria-valuenow", String(pct));
-      document.getElementById("hud-streak").textContent = gameState.streak;
+      const nextLv = getLevelForHours(state.studyMinutesTotal / 60);
+      persist();
+      renderHoursPanel();
+
+      if (nextLv.lv !== prevLv.lv) {
+        sfx.fanfare();
+        spawnConfetti();
+        showToast(`¡SUBISTE A NVL ${nextLv.lv}: ${nextLv.name}!`);
+      } else {
+        sfx.win();
+        const hStr = minutes >= 60 ? `${(minutes / 60).toFixed(minutes % 60 === 0 ? 0 : 1)} h` : `${Math.round(minutes)} min`;
+        showToast(`+${hStr} guardadas (${(state.studyMinutesTotal / 60).toFixed(1)} / ${GOAL_HOURS} h)`);
+      }
+    }
+
+    function removeSession(sessionId) {
+      const idx = state.sessions.findIndex(s => s.id === sessionId);
+      if (idx === -1) return;
+      const s = state.sessions[idx];
+      state.sessions.splice(idx, 1);
+      state.studyMinutesTotal = Math.max(0, Math.round((state.studyMinutesTotal - s.minutes) * 10) / 10);
+      if (state.dailyMinutes[s.date]) {
+        state.dailyMinutes[s.date] = Math.max(0, Math.round((state.dailyMinutes[s.date] - s.minutes) * 10) / 10);
+      }
+      sfx.soft();
+      persist();
+      renderHoursPanel();
+      showToast("Registro eliminado");
+    }
+
+    function addXP(amount, label) {
+      state.xp += amount;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      persist();
+      showToast(`${label} +${amount} XP`);
+    }
+
+    function updateHUD() {
+      const totalH = state.studyMinutesTotal / 60;
+      const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
+      const lv = getLevelForHours(totalH);
+      const pct = Math.min(100, Math.round((totalH / GOAL_HOURS) * 100));
+
+      document.getElementById("hud-level").textContent = lv.lv;
+      document.getElementById("hud-rank").textContent = lv.name;
+      document.getElementById("hud-hours").textContent = `${totalH.toFixed(1)} / ${GOAL_HOURS.toFixed(1)} h`;
+      document.getElementById("hours-fill").style.width = `${pct}%`;
+      document.getElementById("hours-bar-wrap").setAttribute("aria-valuenow", String(pct));
+      document.getElementById("hud-today").textContent = `Hoy: ${todayH.toFixed(1)} / ${DAILY_GOAL_HOURS.toFixed(1)} h${todayH >= DAILY_GOAL_HOURS ? " ✓" : ""}`;
+      document.getElementById("hud-xp-text").textContent = `XP Práctica: ${state.xp}`;
+
+      const nextLv = HOUR_LEVELS.find(x => x.minH > totalH);
+      document.getElementById("hud-next-lv").textContent = nextLv
+        ? `Faltan ${(nextLv.minH - totalH).toFixed(1)} h para NVL ${nextLv.lv}`
+        : "¡NIVEL MÁXIMO ALCANZADO!";
+
+      document.getElementById("hud-streak").textContent = state.streak;
       document.getElementById("mastery-text").textContent = `${mastered.size} / 15`;
 
       const sfxBtn = document.getElementById("sfx-toggle-btn");
-      sfxBtn.textContent = gameState.sfx ? "SFX: ON" : "SFX: OFF";
-      sfxBtn.setAttribute("aria-pressed", String(gameState.sfx));
+      sfxBtn.textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
+      sfxBtn.setAttribute("aria-pressed", String(state.sfx));
     }
 
+    // =========================================================================
+    // LIVE PERSISTENT STUDY TIMER + HOURS PANEL
+    // =========================================================================
+    function getElapsedTimerSec() {
+      let sec = state.timerAccumSec || 0;
+      if (state.timerStartedAt) {
+        sec += Math.floor((Date.now() - state.timerStartedAt) / 1000);
+      }
+      return Math.max(0, sec);
+    }
+
+    function formatClock(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+    }
+
+    function updateTimerUI() {
+      const sec = getElapsedTimerSec();
+      const running = Boolean(state.timerStartedAt);
+      document.getElementById("timer-display").textContent = formatClock(sec);
+      document.getElementById("timer-status-badge").textContent = running ? "Estudiando en vivo..." : (sec > 0 ? "Pausado (listo para guardar)" : "Cronómetro en pausa");
+      document.getElementById("timer-toggle-btn").textContent = running ? "⏸ Pausar" : (sec > 0 ? "▶ Continuar" : "▶ Iniciar Cronómetro");
+      document.getElementById("timer-save-btn").disabled = sec < 60;
+    }
+
+    setInterval(updateTimerUI, 1000);
+
+    document.getElementById("timer-toggle-btn").addEventListener("click", () => {
+      sfx.pop();
+      if (state.timerStartedAt) {
+        state.timerAccumSec = getElapsedTimerSec();
+        state.timerStartedAt = null;
+      } else {
+        state.timerStartedAt = Date.now();
+      }
+      persist();
+      updateTimerUI();
+    });
+
+    document.getElementById("timer-save-btn").addEventListener("click", () => {
+      const sec = getElapsedTimerSec();
+      const mins = Math.max(1, Math.round(sec / 60));
+      state.timerAccumSec = 0;
+      state.timerStartedAt = null;
+      addStudyMinutes(mins, "Cronómetro en vivo");
+      updateTimerUI();
+    });
+
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      sfx.soft();
+      state.timerAccumSec = 0;
+      state.timerStartedAt = null;
+      persist();
+      updateTimerUI();
+    });
+
+    document.getElementById("quick-add-30m").addEventListener("click", () => addStudyMinutes(30, "Bloque rápido 30m"));
+
+    document.querySelectorAll("[data-add-min]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mins = Number(btn.dataset.addMin);
+        addStudyMinutes(mins, `Bloque rápido (${btn.textContent.trim()})`);
+      });
+    });
+
+    document.getElementById("manual-add-btn").addEventListener("click", () => {
+      const h = parseFloat(document.getElementById("manual-hours-input").value);
+      const note = document.getElementById("manual-note-input").value;
+      if (!h || h <= 0) return;
+      addStudyMinutes(Math.round(h * 60), note || `Registro manual (${h} h)`);
+      document.getElementById("manual-note-input").value = "";
+    });
+
+    function renderHoursPanel() {
+      const totalH = state.studyMinutesTotal / 60;
+      const pct = Math.min(100, Math.round((totalH / GOAL_HOURS) * 100));
+      document.getElementById("goal-pct-badge").textContent = `${pct}% Meta (${totalH.toFixed(1)} h)`;
+      document.getElementById("stats-summary-badge").textContent = `Simulacros: ${state.cupCompletedRuns} · Oído: ${state.earCorrect}/${state.earTotal}`;
+
+      const curLv = getLevelForHours(totalH);
+      const lGrid = document.getElementById("levels-grid");
+      lGrid.innerHTML = "";
+      HOUR_LEVELS.forEach(lv => {
+        const reached = totalH >= lv.minH;
+        const isCurrent = lv.lv === curLv.lv;
+        const tile = document.createElement("div");
+        tile.className = "level-tile" + (isCurrent ? " current" : reached ? " reached" : "");
+        tile.innerHTML = `
+          <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase;">NVL ${lv.lv}</div>
+          <div style="font-size:0.95rem; font-weight:900; margin:2px 0;">${lv.name}</div>
+          <div style="font-size:0.78rem; font-weight:800;">${lv.lv === "MAX" ? "20.0 h ★" : `${lv.minH}h – ${lv.maxH}h`}</div>
+        `;
+        lGrid.appendChild(tile);
+      });
+
+      // 5-day countdown cards (Nov 28 -> Dec 2)
+      const planDays = [
+        { key: "2026-11-28", label: "Sáb 28 nov", focus: "T1 + Entrada/Salida" },
+        { key: "2026-11-29", label: "Dom 29 nov", focus: "T2 + T3 (Práctica)" },
+        { key: "2026-11-30", label: "Lun 30 nov", focus: "T4 + T5 (Motivación)" },
+        { key: "2026-12-01", label: "Mar 1 dic", focus: "Vaso + Oído Puro" },
+        { key: "2026-12-02", label: "Mié 2 dic", focus: "Repaso final + Examen" }
+      ];
+      // Include today if different
+      const tk = todayKey();
+      if (!planDays.some(d => d.key === tk)) {
+        planDays.unshift({ key: tk, label: `Hoy (${tk})`, focus: "Sesión extra" });
+      }
+
+      const dGrid = document.getElementById("days-grid");
+      dGrid.innerHTML = "";
+      planDays.forEach(d => {
+        const hrs = (state.dailyMinutes[d.key] || 0) / 60;
+        const dpct = Math.min(100, Math.round((hrs / DAILY_GOAL_HOURS) * 100));
+        const card = document.createElement("div");
+        card.className = "day-card" + (hrs >= DAILY_GOAL_HOURS ? " goal-met" : "");
+        card.innerHTML = `
+          <div class="row-between">
+            <strong style="font-size:0.86rem;">${d.label}</strong>
+            <span class="badge ${hrs >= DAILY_GOAL_HOURS ? "badge-solid" : ""}">${hrs.toFixed(1)}/4h</span>
+          </div>
+          <div class="es-line" style="font-size:0.78rem; margin:4px 0 8px;">${d.focus}</div>
+          <div class="xp-track" style="height:10px;"><div class="xp-fill" style="width:${dpct}%;"></div></div>
+        `;
+        dGrid.appendChild(card);
+      });
+
+      // Sessions history
+      const sList = document.getElementById("sessions-list");
+      if (!state.sessions.length) {
+        sList.innerHTML = '<p class="es-line">Aún no registras sesiones. Presiona <strong>+30 min</strong> o inicia el cronómetro para empezar a subir de nivel.</p>';
+      } else {
+        sList.innerHTML = "";
+        state.sessions.slice(0, 15).forEach(s => {
+          const row = document.createElement("div");
+          row.className = "session-row";
+          const hLabel = s.minutes >= 60 ? `${(s.minutes / 60).toFixed(s.minutes % 60 === 0 ? 0 : 1)} h` : `${s.minutes} min`;
+          row.innerHTML = `
+            <div>
+              <span class="badge badge-lime">+${hLabel}</span>
+              <strong style="margin-left:6px;">${s.note}</strong>
+              <span class="es-line" style="margin-left:6px;">${s.date} · ${s.time}</span>
+            </div>
+            <button type="button" class="btn btn-sm" data-del="${s.id}">Quitar</button>
+          `;
+          row.querySelector(`[data-del="${s.id}"]`).addEventListener("click", () => removeSession(s.id));
+          sList.appendChild(row);
+        });
+      }
+    }
+
+    // Export / Import JSON Backup
+    document.getElementById("export-btn").addEventListener("click", () => {
+      sfx.pop();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        ingles: state,
+        titulo: JSON.parse(localStorage.getItem("brandon_titulo_quest_v1") || "null")
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `brandon-quest-respaldo-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Respaldo JSON descargado");
+    });
+
+    document.getElementById("import-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.ingles) {
+            state = Object.assign(defaultState(), data.ingles);
+            mastered = new Set(state.mastered || []);
+            localStorage.setItem(STORE_KEY, JSON.stringify(state));
+          }
+          if (data.titulo) {
+            localStorage.setItem("brandon_titulo_quest_v1", JSON.stringify(data.titulo));
+          }
+          sfx.fanfare();
+          updateHUD();
+          renderHoursPanel();
+          renderStudy();
+          renderCup();
+          showToast("¡Progreso restaurado con éxito!");
+        } catch (_) {
+          alert("El archivo seleccionado no es un respaldo válido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
     document.getElementById("sfx-toggle-btn").addEventListener("click", () => {
-      gameState.sfx = !gameState.sfx;
-      saveAll();
-      if (gameState.sfx) sfx.pop();
+      state.sfx = !state.sfx;
+      persist();
+      if (state.sfx) sfx.pop();
     });
 
     // =========================================================================
-    // SPEECH SYNTHESIS (ENGLISH AUDIO — CHROME & SAFARI SAFE)
+    // SPEECH SYNTHESIS
     // =========================================================================
     function setAudioStatus(active) {
       const el = document.getElementById("audio-status");
@@ -1564,11 +1628,14 @@
         sel.appendChild(opt);
         return;
       }
-      const preferred = ["Samantha", "Daniel", "Karen", "Alex", "Moira", "Tessa", "Google US English"];
-      let bestIdx = 0;
-      for (const name of preferred) {
-        const idx = voices.findIndex(v => v.name.includes(name));
-        if (idx !== -1) { bestIdx = idx; break; }
+      let bestIdx = state.voiceName ? voices.findIndex(v => v.name === state.voiceName) : -1;
+      if (bestIdx === -1) {
+        const preferred = ["Samantha", "Daniel", "Karen", "Alex", "Moira", "Tessa", "Google US English"];
+        bestIdx = 0;
+        for (const name of preferred) {
+          const idx = voices.findIndex(v => v.name.includes(name));
+          if (idx !== -1) { bestIdx = idx; break; }
+        }
       }
       voices.forEach((v, i) => {
         const opt = document.createElement("option");
@@ -1587,6 +1654,8 @@
 
     document.getElementById("voice-select").addEventListener("change", e => {
       selectedVoice = voices[Number(e.target.value)] || null;
+      state.voiceName = selectedVoice ? selectedVoice.name : "";
+      persist();
       sfx.pop();
     });
 
@@ -1601,10 +1670,7 @@
     }
 
     function speak(text, rateOverride, onDone) {
-      if (!("speechSynthesis" in window)) {
-        alert("Tu navegador no soporta síntesis de voz.");
-        return;
-      }
+      if (!("speechSynthesis" in window)) return;
       const wasActive = speechSynthesis.speaking || speechSynthesis.pending;
       stopSpeech();
       const start = () => {
@@ -1612,17 +1678,10 @@
         const u = new SpeechSynthesisUtterance(text);
         u.lang = selectedVoice ? selectedVoice.lang : "en-US";
         if (selectedVoice) u.voice = selectedVoice;
-        u.rate = rateOverride || speechRate;
+        u.rate = rateOverride || state.speechRate;
         u.onstart = () => setAudioStatus(true);
-        u.onend = () => {
-          setAudioStatus(false);
-          window._currentUtterance = null;
-          if (onDone) onDone();
-        };
-        u.onerror = () => {
-          setAudioStatus(false);
-          window._currentUtterance = null;
-        };
+        u.onend = () => { setAudioStatus(false); window._currentUtterance = null; if (onDone) onDone(); };
+        u.onerror = () => { setAudioStatus(false); window._currentUtterance = null; };
         window._currentUtterance = u;
         speechSynthesis.speak(u);
       };
@@ -1636,7 +1695,7 @@
       function next() {
         if (count >= times) return;
         count++;
-        speak(text, speechRate, () => {
+        speak(text, state.speechRate, () => {
           if (count < times) shadowTimer = setTimeout(next, 1800);
         });
       }
@@ -1646,9 +1705,12 @@
     document.getElementById("stop-audio-btn").addEventListener("click", () => { sfx.pop(); stopSpeech(); });
 
     document.querySelectorAll(".speed-btn").forEach(btn => {
+      if (Number(btn.dataset.rate) === state.speechRate) btn.setAttribute("aria-pressed", "true");
+      else btn.setAttribute("aria-pressed", "false");
       btn.addEventListener("click", () => {
         sfx.pop();
-        speechRate = Number(btn.dataset.rate);
+        state.speechRate = Number(btn.dataset.rate);
+        persist();
         document.querySelectorAll(".speed-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       });
     });
@@ -1659,9 +1721,9 @@
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const panels = [...document.querySelectorAll('[role="tabpanel"]')];
 
-    function selectTab(targetTab, moveFocus = false) {
+    function selectTab(targetTab, moveFocus = false, silent = false) {
       stopSpeech();
-      sfx.pop();
+      if (!silent) sfx.pop();
       tabs.forEach((tab, idx) => {
         const isSel = tab === targetTab;
         tab.setAttribute("aria-selected", String(isSel));
@@ -1670,9 +1732,12 @@
         if (isSel) panel.removeAttribute("hidden");
         else panel.hidden = "until-found";
       });
+      state.activeTab = targetTab.id;
+      if (!silent) persist();
       targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
       if (moveFocus) targetTab.focus();
       if (targetTab.id === "tab-study") renderStudy();
+      if (targetTab.id === "tab-hours") renderHoursPanel();
     }
 
     tabs.forEach((tab, idx) => {
@@ -1694,7 +1759,7 @@
     });
 
     // =========================================================================
-    // TAB 1: CUP QUEST (7-STATION INTERVIEW GAME)
+    // TAB 1: CUP QUEST
     // =========================================================================
     let cupSteps = [];
     let cupIdx = 0;
@@ -1721,7 +1786,7 @@
       cupIdx = 0;
       cupResults = {};
       cupCelebrated = false;
-      cupRevealQ = !document.getElementById("blind-mode").checked;
+      cupRevealQ = !state.blindMode;
       cupRevealA = false;
       renderCup();
     }
@@ -1734,16 +1799,10 @@
         b.type = "button";
         const isDone = cupResults[i] === "ok";
         b.className = "quest-node" + (i === cupIdx ? " active" : "") + (isDone ? " done" : "");
-        b.innerHTML = `
-          <span class="node-circle">${isDone ? "✓" : s.node}</span>
-          <span class="node-label">${s.label}</span>
-        `;
+        b.innerHTML = `<span class="node-circle">${isDone ? "✓" : s.node}</span><span class="node-label">${s.label}</span>`;
         b.addEventListener("click", () => {
-          stopSpeech();
-          sfx.pop();
-          cupIdx = i;
-          cupRevealQ = !document.getElementById("blind-mode").checked;
-          cupRevealA = false;
+          stopSpeech(); sfx.pop(); cupIdx = i;
+          cupRevealQ = !state.blindMode; cupRevealA = false;
           renderCup();
         });
         stepper.appendChild(b);
@@ -1767,18 +1826,11 @@
               <button type="button" class="btn" id="ent-play-me">▶ Escuchar Mi Entrada</button>
             </div>
           </div>
-
           <div class="answer-panel">
             <span class="badge badge-solid">Tu diálogo de entrada</span>
-            <p class="answer-en">
-              1. Good afternoon, sir. May I come in?<br>
-              2. Thank you.<br>
-              3. I am fine, thank you. Yes, I am ready.<br>
-              4. Yes, of course.
-            </p>
+            <p class="answer-en">1. Good afternoon, sir. May I come in?<br>2. Thank you.<br>3. I am fine, thank you. Yes, I am ready.<br>4. Yes, of course.</p>
             <div class="pron-strip"><strong>Suena:</strong> Gud áfternun, ser. Mei ai kam in? · Zénkiu. · Ai am fain, zénkiu. Yes, ai am rédi. · Yes, of kors.</div>
           </div>
-
           <div class="row-between" style="margin-top:16px;">
             <span class="es-line">Siguiente: sacar 1er papelito del vaso</span>
             <button type="button" class="btn btn-primary btn-lg" id="cup-next-btn">Sacar Papelito T1 →</button>
@@ -1787,13 +1839,9 @@
         document.getElementById("ent-play-teacher").addEventListener("click", () => speak("Good afternoon. Yes, please. Have a seat. How are you today? Are you ready?"));
         document.getElementById("ent-play-me").addEventListener("click", () => speak("Good afternoon, sir. May I come in? Thank you. I am fine, thank you. Yes, I am ready. Yes, of course."));
         document.getElementById("cup-next-btn").addEventListener("click", () => {
-          cupResults[0] = "ok";
-          sfx.draw();
-          cupIdx = 1;
-          cupRevealQ = !document.getElementById("blind-mode").checked;
-          cupRevealA = false;
-          renderCup();
-          speak(cupSteps[1].data.q);
+          cupResults[0] = "ok"; sfx.draw(); cupIdx = 1;
+          cupRevealQ = !state.blindMode; cupRevealA = false;
+          renderCup(); speak(cupSteps[1].data.q);
         });
         return;
       }
@@ -1803,6 +1851,9 @@
         const stars = "★".repeat(passed) + "☆".repeat(5 - passed);
         if (!cupCelebrated) {
           cupCelebrated = true;
+          state.cupCompletedRuns++;
+          if (passed > state.cupBestScore) state.cupBestScore = passed;
+          persist();
           sfx.fanfare();
           if (passed >= 4) spawnConfetti();
         }
@@ -1818,23 +1869,18 @@
               <button type="button" class="btn" id="end-play-me">▶ Escuchar Mi Despedida</button>
             </div>
           </div>
-
           <div class="answer-panel">
             <span class="badge badge-solid">Tu despedida 100% inglés</span>
-            <p class="answer-en">
-              1. No, thank you. Everything is clear.<br>
-              2. Thank you for your time, sir. Have a nice day. Goodbye!
-            </p>
+            <p class="answer-en">1. No, thank you. Everything is clear.<br>2. Thank you for your time, sir. Have a nice day. Goodbye!</p>
             <div class="pron-strip"><strong>Suena:</strong> Nou, zénkiu. Évrizing is klir. · Zénkiu for yor taim, ser. Jav a nais dei. Gudbái!</div>
           </div>
-
           <div class="victory-box">
             <div class="trophy-circle" aria-hidden="true">
               <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
             </div>
             <h2 style="margin:0 0 4px;">¡Simulacro Completado!</h2>
             <div style="font-size:1.8rem; color:var(--lime-deep); letter-spacing:4px; margin:4px 0;">${stars}</div>
-            <p class="es-line" style="margin-bottom:16px;">Lograste <strong>${passed} de 5</strong> respuestas fluidas en esta partida.</p>
+            <p class="es-line" style="margin-bottom:16px;">Lograste <strong>${passed} de 5</strong> respuestas fluidas · Simulacros totales: <strong>${state.cupCompletedRuns}</strong> (Récord: ${state.cupBestScore}/5).</p>
             <button type="button" class="btn btn-primary btn-lg" id="cup-replay-btn">↻ Jugar Otro Sorteo del Vaso</button>
           </div>
         `;
@@ -1844,7 +1890,6 @@
         return;
       }
 
-      // Question station (T1..T5)
       const q = step.data;
       const isMastered = mastered.has(q.id);
       const speechRecSupported = "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
@@ -1855,7 +1900,6 @@
             <span class="npc-tag"><span class="npc-avatar">#${q.id}</span> Papelito del Vaso · ${q.topicName}</span>
             ${isMastered ? '<span class="badge badge-solid">★ Dominada</span>' : '<span class="badge">En entrenamiento</span>'}
           </div>
-
           ${cupRevealQ ? `
             <div class="question-text">${q.q}</div>
             <div class="es-line"><strong>Clave:</strong> "${q.keyword}" · <strong>Suena:</strong> ${q.qPron} · <em>${q.qEs}</em></div>
@@ -1865,7 +1909,6 @@
               <span>Escucha la pregunta arriba o haz clic aquí para destapar el papelito</span>
             </div>
           `}
-
           <div class="row" style="margin-top:14px;">
             <button type="button" class="btn btn-primary" id="cup-play-q">▶ Escuchar Pregunta</button>
             <button type="button" class="btn" id="cup-toggle-q">${cupRevealQ ? "Ocultar Pregunta" : "Destapar Pregunta"}</button>
@@ -1874,7 +1917,6 @@
           </div>
           <div id="cup-mic-out"></div>
         </div>
-
         ${cupRevealA ? `
           <div class="answer-panel paper-pop">
             <div class="row-between">
@@ -1889,7 +1931,6 @@
             <p class="es-line">${q.aEs}</p>
           </div>
         ` : ""}
-
         <div class="row-between" style="margin-top:16px;">
           <div class="row">
             <button type="button" class="btn btn-primary" id="cup-mark-ok">✓ ¡Me salió fluida! (+30 XP)</button>
@@ -1908,69 +1949,42 @@
       }
       document.getElementById("cup-toggle-q").addEventListener("click", () => { sfx.pop(); cupRevealQ = !cupRevealQ; renderCup(); });
       document.getElementById("cup-toggle-a").addEventListener("click", () => { sfx.pop(); cupRevealA = !cupRevealA; renderCup(); });
-
       if (cupRevealA) {
         document.getElementById("cup-play-a").addEventListener("click", () => speak(q.a));
         document.getElementById("cup-shadow-a").addEventListener("click", () => shadowRepeat(q.a, 3));
       }
-
       document.getElementById("cup-mark-ok").addEventListener("click", () => {
-        cupResults[cupIdx] = "ok";
-        mastered.add(q.id);
-        gameState.streak++;
-        sfx.win();
-        addXP(30, "¡Respuesta fluida!");
-        advanceCup();
+        cupResults[cupIdx] = "ok"; mastered.add(q.id); state.streak++;
+        sfx.win(); addXP(30, "¡Respuesta fluida!"); advanceCup();
       });
-
       document.getElementById("cup-mark-review").addEventListener("click", () => {
-        cupResults[cupIdx] = "review";
-        mastered.delete(q.id);
-        gameState.streak = 0;
-        sfx.soft();
-        addXP(10, "Práctica sumada");
-        advanceCup();
+        cupResults[cupIdx] = "review"; mastered.delete(q.id); state.streak = 0;
+        sfx.soft(); addXP(10, "Práctica sumada"); advanceCup();
       });
-
       document.getElementById("cup-next-q").addEventListener("click", () => { sfx.draw(); advanceCup(); });
-
       const micBtn = document.getElementById("cup-mic-btn");
-      if (micBtn) {
-        micBtn.addEventListener("click", () => runSpeechCheck(q.a, document.getElementById("cup-mic-out"), micBtn));
-      }
+      if (micBtn) micBtn.addEventListener("click", () => runSpeechCheck(q.a, document.getElementById("cup-mic-out"), micBtn));
     }
 
     function advanceCup() {
       stopSpeech();
       if (cupIdx < cupSteps.length - 1) {
-        cupIdx++;
-        cupRevealQ = !document.getElementById("blind-mode").checked;
-        cupRevealA = false;
+        cupIdx++; cupRevealQ = !state.blindMode; cupRevealA = false;
         renderCup();
-        if (cupSteps[cupIdx].type === "question") {
-          speak(cupSteps[cupIdx].data.q);
-        }
+        if (cupSteps[cupIdx].type === "question") speak(cupSteps[cupIdx].data.q);
       }
     }
 
-    // =========================================================================
-    // MICROPHONE CHECKER (CONTINUOUS + LIVE MATCH)
-    // =========================================================================
     let activeRec = null;
-
     function runSpeechCheck(expected, outEl, btn) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return;
       if (activeRec) { activeRec.stop(); return; }
-      stopSpeech();
-      sfx.pop();
+      stopSpeech(); sfx.pop();
       const rec = new SR();
       activeRec = rec;
-      rec.lang = "en-US";
-      rec.continuous = true;
-      rec.interimResults = true;
+      rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true;
       let finalTranscript = "";
-
       btn.innerHTML = '<span class="speaking-dot"></span> ■ Terminar y evaluar';
       outEl.innerHTML = '<div class="mic-box">Habla tu respuesta en inglés ahora. Al terminar presiona <strong>Terminar y evaluar</strong>.</div>';
 
@@ -1985,59 +1999,45 @@
           return `<span class="word-miss">${w}</span>`;
         }).join(" ");
         const pct = Math.round((hits / expectedWords.length) * 100);
-        outEl.innerHTML = `
-          <div class="mic-box">
-            <div><strong>${isFinal ? "Puntaje de pronunciación" : "Escuchando"}: ${pct}%</strong></div>
-            <div class="es-line" style="margin-bottom:6px;">Escuchado: <em>"${spoken || "..."}"</em></div>
-            <div>${html}</div>
-          </div>
-        `;
+        outEl.innerHTML = `<div class="mic-box"><div><strong>${isFinal ? "Puntaje de pronunciación" : "Escuchando"}: ${pct}%</strong></div><div class="es-line" style="margin-bottom:6px;">Escuchado: <em>"${spoken || "..."}"</em></div><div>${html}</div></div>`;
         if (isFinal && pct >= 70) { sfx.win(); addXP(20, `Pronunciación ${pct}%`); }
       }
-
       rec.onresult = e => {
-        let interim = "";
-        finalTranscript = "";
+        let interim = ""; finalTranscript = "";
         for (let i = 0; i < e.results.length; i++) {
           if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + " ";
           else interim += e.results[i][0].transcript;
         }
         renderEval((finalTranscript + interim).trim(), false);
       };
-      rec.onerror = e => {
-        outEl.innerHTML = `<div class="mic-box">No se pudo usar el micrófono (${e.error}). Revisa los permisos del navegador.</div>`;
-      };
-      rec.onend = () => {
-        activeRec = null;
-        btn.textContent = "● Probar Micrófono";
-        if (finalTranscript.trim()) renderEval(finalTranscript.trim(), true);
-      };
+      rec.onerror = e => { outEl.innerHTML = `<div class="mic-box">No se pudo usar el micrófono (${e.error}).</div>`; };
+      rec.onend = () => { activeRec = null; btn.textContent = "● Probar Micrófono"; if (finalTranscript.trim()) renderEval(finalTranscript.trim(), true); };
       rec.start();
     }
 
     document.getElementById("new-draw-btn").addEventListener("click", () => startNewCupDraw(true));
-    document.getElementById("blind-mode").addEventListener("change", () => {
-      sfx.pop();
-      cupRevealQ = !document.getElementById("blind-mode").checked;
-      renderCup();
+    const blindEl = document.getElementById("blind-mode");
+    blindEl.checked = state.blindMode;
+    blindEl.addEventListener("change", () => {
+      sfx.pop(); state.blindMode = blindEl.checked; persist();
+      cupRevealQ = !state.blindMode; renderCup();
     });
 
-    // Quick Emergency Powerups
     const quickEm = document.getElementById("quick-emergency");
     EMERGENCIES.forEach(item => {
       const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-sm";
-      b.textContent = `▶ ${item.label}`;
+      b.type = "button"; b.className = "btn btn-sm"; b.textContent = `▶ ${item.label}`;
       b.title = `${item.en} (${item.pron})`;
       b.addEventListener("click", () => speak(item.en));
       quickEm.appendChild(b);
     });
 
     // =========================================================================
-    // TAB 2: TOPIC STAR MAP & ALL 15 CARDS
+    // TAB 2: TOPIC STAR MAP & ALL 15
     // =========================================================================
     let activeFilter = "all";
+    document.getElementById("show-pron").checked = state.showPron;
+    document.getElementById("show-es").checked = state.showEs;
 
     function renderTopicMap() {
       const map = document.getElementById("topic-map");
@@ -2047,22 +2047,12 @@
         const done = qs.filter(q => mastered.has(q.id)).length;
         const starsHtml = [0, 1, 2].map(i => `<span class="${i < done ? "star-on" : "star-off"}">★</span>`).join("");
         const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "topic-tile";
+        btn.type = "button"; btn.className = "topic-tile";
         btn.setAttribute("aria-pressed", String(activeFilter === String(t.id)));
-        btn.innerHTML = `
-          <div class="t-num">Tópico ${t.id}</div>
-          <div class="t-name">${t.short}</div>
-          <div class="stars-row" aria-label="${done} de 3 estrellas">${starsHtml}</div>
-        `;
-        btn.addEventListener("click", () => {
-          sfx.pop();
-          activeFilter = activeFilter === String(t.id) ? "all" : String(t.id);
-          renderStudy();
-        });
+        btn.innerHTML = `<div class="t-num">Tópico ${t.id}</div><div class="t-name">${t.short}</div><div class="stars-row" aria-label="${done} de 3 estrellas">${starsHtml}</div>`;
+        btn.addEventListener("click", () => { sfx.pop(); activeFilter = activeFilter === String(t.id) ? "all" : String(t.id); renderStudy(); });
         map.appendChild(btn);
       });
-
       document.getElementById("filter-all-btn").className = "btn btn-sm " + (activeFilter === "all" ? "btn-primary" : "");
       document.getElementById("filter-pending-btn").className = "btn btn-sm " + (activeFilter === "pending" ? "btn-primary" : "");
     }
@@ -2080,12 +2070,10 @@
         if (activeFilter === "pending") return !mastered.has(q.id);
         return String(q.topic) === activeFilter;
       });
-
       if (!filtered.length) {
         list.innerHTML = '<div class="card" style="text-align:center;"><strong>★ ¡Todas las preguntas de este filtro están dominadas!</strong></div>';
         return;
       }
-
       filtered.forEach(q => {
         const isDone = mastered.has(q.id);
         const card = document.createElement("article");
@@ -2096,27 +2084,18 @@
               <span class="badge badge-solid">#${q.id} · T${q.topic}</span>
               <span class="badge badge-lime">Clave: ${q.keyword}</span>
             </div>
-            <button type="button" class="btn btn-sm ${isDone ? "btn-deep" : ""}" data-master="${q.id}">
-              ${isDone ? "★ Dominada" : "☆ Marcar Dominada (+25 XP)"}
-            </button>
+            <button type="button" class="btn btn-sm ${isDone ? "btn-deep" : ""}" data-master="${q.id}">${isDone ? "★ Dominada" : "☆ Marcar Dominada (+25 XP)"}</button>
           </div>
           <div class="question-text" style="font-size:1.12rem;">${q.q}</div>
           ${showPron ? `<div class="es-line"><strong>Pregunta suena:</strong> ${q.qPron}</div>` : ""}
           ${showEs ? `<div class="es-line">${q.qEs}</div>` : ""}
-
           <div class="row" style="margin:12px 0;">
             <button type="button" class="btn btn-sm btn-primary" data-say-q="${q.id}">▶ Pregunta</button>
             <button type="button" class="btn btn-sm" data-say-a="${q.id}">▶ Mi Respuesta</button>
             <button type="button" class="btn btn-sm btn-soft" data-shadow-a="${q.id}">↻ Repetir 3×</button>
           </div>
-
           <div class="study-ans-wrap">
-            ${memMode ? `
-              <div class="shield-cover" data-unmask="${q.id}" role="button" tabindex="0">
-                <strong>Respuesta oculta (Modo Memoria)</strong>
-                <span>Dila en voz alta primero y haz clic aquí para verificar</span>
-              </div>
-            ` : `
+            ${memMode ? `<div class="shield-cover" data-unmask="${q.id}" role="button" tabindex="0"><strong>Respuesta oculta (Modo Memoria)</strong><span>Dila en voz alta primero y haz clic aquí para verificar</span></div>` : `
               <div class="answer-panel" style="margin-top:4px;">
                 <p class="answer-en" style="margin-top:0;">${q.a}</p>
                 ${showPron ? `<div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>` : ""}
@@ -2125,48 +2104,32 @@
             `}
           </div>
         `;
-
         card.querySelector(`[data-say-q="${q.id}"]`).addEventListener("click", () => speak(q.q));
         card.querySelector(`[data-say-a="${q.id}"]`).addEventListener("click", () => speak(q.a));
         card.querySelector(`[data-shadow-a="${q.id}"]`).addEventListener("click", () => shadowRepeat(q.a, 3));
         card.querySelector(`[data-master="${q.id}"]`).addEventListener("click", () => {
-          if (mastered.has(q.id)) {
-            mastered.delete(q.id);
-            sfx.soft();
-            saveAll();
-          } else {
-            mastered.add(q.id);
-            sfx.win();
-            addXP(25, `Pregunta #${q.id} dominada`);
-          }
+          if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
+          else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
           renderStudy();
         });
-
         const unmask = card.querySelector(`[data-unmask="${q.id}"]`);
         if (unmask) {
           const show = () => {
             sfx.pop();
-            card.querySelector(".study-ans-wrap").innerHTML = `
-              <div class="answer-panel paper-pop" style="margin-top:4px;">
-                <p class="answer-en" style="margin-top:0;">${q.a}</p>
-                ${showPron ? `<div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>` : ""}
-                ${showEs ? `<p class="es-line">${q.aEs}</p>` : ""}
-              </div>
-            `;
+            card.querySelector(".study-ans-wrap").innerHTML = `<div class="answer-panel paper-pop" style="margin-top:4px;"><p class="answer-en" style="margin-top:0;">${q.a}</p>${showPron ? `<div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>` : ""}${showEs ? `<p class="es-line">${q.aEs}</p>` : ""}</div>`;
           };
           unmask.addEventListener("click", show);
           unmask.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
         }
-
         list.appendChild(card);
       });
     }
 
     document.getElementById("filter-all-btn").addEventListener("click", () => { sfx.pop(); activeFilter = "all"; renderStudy(); });
     document.getElementById("filter-pending-btn").addEventListener("click", () => { sfx.pop(); activeFilter = "pending"; renderStudy(); });
-    ["show-pron", "show-es", "memory-mode"].forEach(id => {
-      document.getElementById(id).addEventListener("change", () => { sfx.pop(); renderStudy(); });
-    });
+    document.getElementById("show-pron").addEventListener("change", e => { sfx.pop(); state.showPron = e.target.checked; persist(); renderStudy(); });
+    document.getElementById("show-es").addEventListener("change", e => { sfx.pop(); state.showEs = e.target.checked; persist(); renderStudy(); });
+    document.getElementById("memory-mode").addEventListener("change", () => { sfx.pop(); renderStudy(); });
 
     // =========================================================================
     // TAB 3: RPG DIALOGUE SCENARIOS
@@ -2192,26 +2155,25 @@
         container.appendChild(div);
       });
     }
-
     renderDialogue("entrance-list", ENTRANCE);
     renderDialogue("ending-list", ENDING);
     renderDialogue("emergency-list", EMERGENCIES);
 
     // =========================================================================
-    // TAB 4: EAR DUEL ARCADE
+    // TAB 4: EAR DUEL ARCADE (PERSISTED SCORES)
     // =========================================================================
-    let earStreak = 0;
-    let earCorrect = 0;
-    let earTotal = 0;
     let earCurrent = null;
     let earAnswered = false;
+
+    function updateEarHeader() {
+      document.getElementById("ear-score").textContent = `Combo: ${state.earStreak}`;
+      document.getElementById("ear-total").textContent = `Aciertos: ${state.earCorrect} / ${state.earTotal}`;
+    }
 
     function nextEarQuestion(autoPlay = true) {
       earAnswered = false;
       earCurrent = pickRandom(QUESTIONS);
-      const distractors = QUESTIONS.filter(q => q.id !== earCurrent.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
+      const distractors = QUESTIONS.filter(q => q.id !== earCurrent.id).sort(() => Math.random() - 0.5).slice(0, 3);
       const options = [earCurrent, ...distractors].sort(() => Math.random() - 0.5);
       const keys = ["A", "B", "C", "D"];
 
@@ -2227,40 +2189,28 @@
         <div class="quiz-grid" id="ear-options"></div>
         <div id="ear-feedback"></div>
       `;
-
       document.getElementById("ear-play-btn").addEventListener("click", () => speak(earCurrent.q));
       document.getElementById("ear-slow-btn").addEventListener("click", () => speak(earCurrent.q, 0.72));
 
       const grid = document.getElementById("ear-options");
       options.forEach((opt, i) => {
         const b = document.createElement("button");
-        b.type = "button";
-        b.className = "quiz-opt";
+        b.type = "button"; b.className = "quiz-opt";
         b.innerHTML = `<span class="quiz-key">${keys[i]}</span><span>T${opt.topic} · ${opt.qEs}</span>`;
         b.addEventListener("click", () => {
           if (earAnswered) return;
           earAnswered = true;
-          earTotal++;
+          state.earTotal++;
           const ok = opt.id === earCurrent.id;
           if (ok) {
-            earCorrect++;
-            earStreak++;
-            gameState.streak++;
-            b.classList.add("correct");
-            sfx.win();
-            addXP(20, "¡Oído afilado!");
+            state.earCorrect++; state.earStreak++; state.streak++;
+            b.classList.add("correct"); sfx.win(); addXP(20, "¡Oído afilado!");
           } else {
-            earStreak = 0;
-            gameState.streak = 0;
-            b.classList.add("wrong");
-            sfx.soft();
-            saveAll();
-            [...grid.children].forEach((child, idx) => {
-              if (options[idx].id === earCurrent.id) child.classList.add("correct");
-            });
+            state.earStreak = 0; state.streak = 0;
+            b.classList.add("wrong"); sfx.soft(); persist();
+            [...grid.children].forEach((child, idx) => { if (options[idx].id === earCurrent.id) child.classList.add("correct"); });
           }
-          document.getElementById("ear-score").textContent = `Combo: ${earStreak}`;
-          document.getElementById("ear-total").textContent = `Aciertos: ${earCorrect} / ${earTotal}`;
+          updateEarHeader();
           document.getElementById("ear-feedback").innerHTML = `
             <div class="answer-panel paper-pop" style="margin-top:16px;">
               <div class="row-between">
@@ -2281,17 +2231,22 @@
         });
         grid.appendChild(b);
       });
-
       if (autoPlay) speak(earCurrent.q);
     }
 
     // =========================================================================
-    // INIT
+    // INIT (RESTORE LAST TAB + ALL PERSISTED DATA)
     // =========================================================================
     updateHUD();
+    updateTimerUI();
+    updateEarHeader();
+    renderHoursPanel();
     startNewCupDraw(false);
     renderStudy();
     nextEarQuestion(false);
+
+    const savedTab = document.getElementById(state.activeTab);
+    if (savedTab) selectTab(savedTab, false, true);
   </script>
 </body>
 </html>

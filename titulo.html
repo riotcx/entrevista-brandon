@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#65d400">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Brandon Quest">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Defensa FreezinTech Quest — Proyecto de Título (INACAP)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --white: #ffffff;
+      --canvas: #f6fce9;
+      --lime-tint: #f1fbe0;
+      --lime-soft: #e4f8c1;
+      --lime-border: #bce87a;
+      --lime-border-strong: #68c800;
+      --lime: #65d400;
+      --lime-bright: #7ee814;
+      --lime-ledge: #469c00;
+      --lime-deep: #2d6a00;
+      --lime-deep-ledge: #1f4b00;
+      --ink: #142605;
+      --ink-muted: #3b5820;
+      --on-lime: #102400;
+
+      accent-color: var(--lime-deep);
+      --radius: 20px;
+      --radius-md: 14px;
+      --font: "Nunito", "Quicksand", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (forced-colors: active) {
+      :root {
+        --white: Canvas; --canvas: Canvas; --lime-tint: Canvas; --lime-soft: Canvas;
+        --lime-border: CanvasText; --lime-border-strong: Highlight; --lime: Highlight;
+        --lime-ledge: Highlight; --lime-deep: Highlight; --ink: CanvasText;
+        --ink-muted: CanvasText; --on-lime: HighlightText;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background-color: var(--canvas);
+      background-image: radial-gradient(circle at 18px 18px, rgba(101, 212, 0, 0.08) 2px, transparent 0);
+      background-size: 36px 36px;
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+    }
+
+    button, select, label, input { touch-action: manipulation; }
+
+    #confetti-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 999; }
+    .confetti-piece { position: absolute; top: -16px; width: 12px; height: 12px; border-radius: 3px; opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .confetti-piece { animation: confetti-fall 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+      @keyframes confetti-fall {
+        0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+        85% { opacity: 1; }
+        100% { transform: translateY(100vh) rotate(540deg) scale(0.8); opacity: 0; }
+      }
+    }
+
+    /* Portal Switcher */
+    .portal-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .portal-links { display: inline-flex; gap: 6px; background: var(--white); border: 2px solid var(--lime-border); border-bottom: 4px solid var(--lime-border); border-radius: 16px; padding: 4px; }
+    .portal-link { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 12px; font-size: 0.86rem; font-weight: 900; text-decoration: none; color: var(--ink-muted); border: 2px solid transparent; }
+    .portal-link:hover { background: var(--lime-tint); color: var(--ink); }
+    .portal-link[aria-current="page"] { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
+    .save-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: var(--lime-deep); background: var(--white); border: 2px solid var(--lime-border); border-radius: 999px; padding: 5px 12px; }
+    .save-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1px solid var(--lime-deep); }
+
+    /* HUD */
+    .hud { background: var(--white); border: 2px solid var(--lime-border); border-bottom: 5px solid var(--lime-border); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .player-block { display: flex; align-items: center; gap: 14px; min-width: 260px; flex: 1; }
+    .level-crest { width: 60px; height: 60px; border-radius: 16px; background: var(--lime); border: 2px solid var(--lime-ledge); border-bottom: 5px solid var(--lime-ledge); color: var(--on-lime); display: grid; place-items: center; flex: none; font-weight: 900; line-height: 1.05; text-align: center; }
+    .level-crest small { display: block; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .level-crest span { font-size: 1.28rem; }
+    .player-info { flex: 1; min-width: 190px; }
+    .player-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .player-title h1 { margin: 0; font-size: clamp(1.06rem, 2.2vw, 1.3rem); font-weight: 900; letter-spacing: -0.02em; }
+    .rank-tag { background: var(--lime-soft); color: var(--lime-deep); border: 1.5px solid var(--lime-border-strong); border-radius: 999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+    .xp-wrap { margin-top: 6px; display: flex; align-items: center; gap: 10px; }
+    .xp-track { flex: 1; height: 16px; background: var(--lime-tint); border: 2px solid var(--lime-border); border-radius: 999px; overflow: hidden; position: relative; }
+    .xp-fill { height: 100%; width: 0%; background: var(--lime); border-radius: 999px; position: relative; transition: width 0.35s ease; }
+    .xp-fill::after { content: ""; position: absolute; inset: 2px 6px auto 6px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.55); }
+    .xp-label { font-size: 0.8rem; font-weight: 900; color: var(--lime-deep); white-space: nowrap; }
+    .hud-submeta { margin-top: 4px; font-size: 0.76rem; font-weight: 800; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 12px; }
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .stat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--lime-tint); border: 2px solid var(--lime-border); border-radius: 14px; padding: 7px 11px; font-size: 0.82rem; font-weight: 800; color: var(--lime-deep); }
+    .stat-chip strong { color: var(--ink); font-size: 0.94rem; }
+
+    /* Audio Bar */
+    .audio-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--white); border: 2px solid var(--lime-border); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 14px; }
+    .audio-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .audio-group label { font-size: 0.76rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    select, input[type="number"], input[type="text"] { font: inherit; font-size: 0.86rem; font-weight: 700; padding: 7px 11px; border-radius: 10px; border: 2px solid var(--lime-border); background: var(--lime-tint); color: var(--ink); }
+    select { max-width: 225px; cursor: pointer; }
+    .speed-group { display: inline-flex; background: var(--lime-tint); border: 2px solid var(--lime-border); border-radius: 12px; padding: 2px; gap: 2px; }
+    .speed-btn { border: 0; background: transparent; color: var(--ink-muted); font: inherit; font-size: 0.78rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+    .speed-btn[aria-pressed="true"] { background: var(--lime); color: var(--on-lime); }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 2px solid var(--lime-border-strong); border-bottom: 4px solid var(--lime-ledge); background: var(--white); color: var(--lime-deep); font: inherit; font-size: 0.9rem; font-weight: 800; padding: 10px 16px; border-radius: 14px; cursor: pointer; transition: background-color 0.12s ease, transform 0.08s ease; text-decoration: none; }
+    .btn:hover:not(:disabled) { background: var(--lime-tint); }
+    .btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); border-bottom: 4px solid var(--lime-ledge); }
+    .btn-primary:hover:not(:disabled) { background: var(--lime-bright); }
+    .btn-deep { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep-ledge); border-bottom: 4px solid var(--lime-deep-ledge); }
+    .btn-deep:hover:not(:disabled) { background: var(--lime-ledge); }
+    .btn-soft { background: var(--lime-soft); color: var(--lime-deep); border-color: var(--lime-border-strong); border-bottom: 4px solid var(--lime-border-strong); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 11px; border-bottom-width: 3px; }
+    .btn-lg { padding: 13px 22px; font-size: 1rem; border-radius: 16px; border-bottom-width: 5px; }
+    :focus-visible { outline: 3px solid var(--lime-deep); outline-offset: 2px; }
+
+    /* Tabs */
+    .tablist { display: flex; overflow-x: auto; gap: 8px; padding: 4px 2px 10px; margin-bottom: 12px; scroll-snap-type: inline proximity; scrollbar-width: none; }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tablist [role="tab"] { position: relative; flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 7px; border: 2px solid var(--lime-border); border-bottom: 4px solid var(--lime-border); background: var(--white); color: var(--ink-muted); font: inherit; font-size: 0.88rem; font-weight: 800; padding: 10px 15px; border-radius: 15px; cursor: pointer; white-space: nowrap; }
+    .tablist [role="tab"]:hover { background: var(--lime-tint); color: var(--ink); }
+    .tablist [role="tab"][aria-selected="true"] { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); border-bottom-color: var(--lime-ledge); }
+    .tablist [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 18% -9px; border-block-end: 4px solid var(--lime-deep); border-radius: 999px; }
+    .panels-wrap { display: block; }
+    [role="tabpanel"][hidden] { pointer-events: none; }
+
+    /* Cards & Badges */
+    .card { background: var(--white); border: 2px solid var(--lime-border); border-bottom: 5px solid var(--lime-border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; background: var(--lime-tint); color: var(--lime-deep); border: 1.5px solid var(--lime-border); }
+    .badge-solid { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep); }
+    .badge-lime { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
+
+    /* Thesis Summary Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi-box { background: var(--white); border: 2px solid var(--lime-border); border-bottom: 4px solid var(--lime-border); border-radius: 16px; padding: 12px 14px; }
+    .kpi-val { font-size: 1.25rem; font-weight: 900; color: var(--lime-deep); line-height: 1.2; }
+    .kpi-lbl { font-size: 0.76rem; font-weight: 800; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Pitch Blocks */
+    .pitch-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .pitch-node { background: var(--white); border: 2px solid var(--lime-border); border-bottom: 4px solid var(--lime-border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); }
+    .pitch-node:hover { background: var(--lime-tint); }
+    .pitch-node.active { background: var(--lime); border-color: var(--lime-ledge); color: var(--on-lime); }
+    .pitch-node.done { background: var(--lime-soft); border-color: var(--lime-border-strong); }
+    .pitch-node.done.active { background: var(--lime); }
+
+    .paper-stage { background: var(--lime-tint); border: 2px solid var(--lime-border); border-radius: 18px; padding: 20px; margin: 12px 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .paper-pop { animation: card-pop 0.18s cubic-bezier(0.2, 1.25, 0.4, 1); }
+      @keyframes card-pop { 0% { transform: scale(0.97) translateY(5px); opacity: 0.88; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    }
+
+    .question-text { font-size: clamp(1.12rem, 2.3vw, 1.38rem); font-weight: 900; color: var(--ink); margin: 8px 0 6px; line-height: 1.32; }
+    .answer-panel { background: var(--white); border: 2.5px solid var(--lime-border-strong); border-bottom: 5px solid var(--lime-ledge); border-radius: 18px; padding: 18px; margin-top: 12px; }
+    .pitch-speech { font-size: 1.04rem; font-weight: 700; color: var(--ink); margin: 8px 0 12px; line-height: 1.6; }
+    .fact-box { background: var(--lime-soft); border: 1.5px solid var(--lime-border-strong); border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; margin-top: 10px; }
+    .fact-box strong { color: var(--lime-deep); }
+    .es-line { font-size: 0.9rem; color: var(--ink-muted); font-weight: 600; margin: 4px 0 0; }
+
+    .shield-cover { background: var(--white); border: 2.5px dashed var(--lime-border-strong); border-radius: 14px; padding: 18px 16px; text-align: center; cursor: pointer; margin-top: 10px; }
+    .shield-cover:hover { background: var(--lime-soft); }
+    .shield-cover strong { display: block; color: var(--lime-deep); }
+    .shield-cover span { font-size: 0.84rem; color: var(--ink-muted); font-weight: 700; }
+
+    /* Checklist & Invariants */
+    .check-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lime-border); background: var(--white); margin-bottom: 10px; cursor: pointer; }
+    .check-item.checked { background: var(--lime-soft); border-color: var(--lime-border-strong); }
+    .check-item input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+    /* Quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
+    .quiz-opt { text-align: left; padding: 16px; border-radius: 16px; border: 2px solid var(--lime-border); border-bottom: 5px solid var(--lime-border); background: var(--white); color: var(--ink); font: inherit; font-size: 0.94rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .quiz-opt:hover:not(:disabled) { background: var(--lime-tint); border-color: var(--lime-border-strong); }
+    .quiz-key { width: 30px; height: 30px; border-radius: 9px; background: var(--lime-soft); border: 1.5px solid var(--lime-border-strong); color: var(--lime-deep); display: grid; place-items: center; flex: none; font-size: 0.82rem; font-weight: 900; }
+    .quiz-opt.correct { background: var(--lime); border-color: var(--lime-ledge); border-bottom-color: var(--lime-ledge); color: var(--on-lime); }
+    .quiz-opt.correct .quiz-key { background: var(--white); color: var(--lime-deep); }
+    .quiz-opt.wrong { background: var(--lime-tint); border-style: dashed; border-color: var(--lime-deep); opacity: 0.65; }
+
+    /* Timer & Hours */
+    .timer-banner { background: var(--lime-tint); border: 2px solid var(--lime-border-strong); border-radius: 18px; padding: 20px; text-align: center; margin-bottom: 16px; }
+    .timer-digits { font-size: clamp(2.1rem, 6vw, 3rem); font-weight: 900; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; margin: 6px 0 12px; }
+    .levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+    .level-tile { background: var(--white); border: 2px solid var(--lime-border); border-radius: 15px; padding: 12px; text-align: center; }
+    .level-tile.reached { background: var(--lime-soft); border-color: var(--lime-border-strong); }
+    .level-tile.current { background: var(--lime); border-color: var(--lime-ledge); color: var(--on-lime); }
+    .session-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1.5px solid var(--lime-border); font-size: 0.88rem; }
+    .session-row:last-child { border-bottom: 0; }
+
+    .speaking-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lime-deep); }
+    @media (prefers-reduced-motion: no-preference) {
+      .speaking-dot { animation: pulse-dot 0.9s infinite; }
+      @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.65); opacity: 0.4; } }
+    }
+
+    #xp-toast { position: fixed; bottom: 24px; right: 24px; background: var(--lime-deep); color: var(--white); border: 2px solid var(--lime); border-bottom: 5px solid var(--lime-deep-ledge); padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 0.92rem; pointer-events: none; opacity: 0; transform: translateY(14px); transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1000; }
+    #xp-toast.show { opacity: 1; transform: translateY(0); }
+
+    .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
+    @media (max-width: 620px) { .card { padding: 15px; } }
+  </style>
+</head>
+<body>
+  <div id="confetti-layer" aria-hidden="true"></div>
+  <div id="xp-toast" role="status" aria-live="polite"></div>
+
+  <div class="app">
+    <!-- PORTAL SWITCHER -->
+    <nav class="portal-nav" aria-label="Cambiar de evaluación">
+      <div class="portal-links">
+        <a class="portal-link" href="./index.html">Entrevista Inglés (Mié 2 dic)</a>
+        <a class="portal-link" href="./titulo.html" aria-current="page">Proyecto de Título · FreezinTech</a>
+      </div>
+      <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
+    </nav>
+
+    <!-- GAME HUD -->
+    <header class="hud">
+      <div class="player-block">
+        <div class="level-crest" aria-label="Nivel de preparación defensa">
+          <small>NVL</small>
+          <span id="hud-level">1</span>
+        </div>
+        <div class="player-info">
+          <div class="player-title">
+            <h1>FreezinTech · Defensa Título</h1>
+            <span class="rank-tag" id="hud-rank">Iniciando</span>
+          </div>
+          <div class="xp-wrap">
+            <div class="xp-track" role="progressbar" aria-label="Horas de preparación para la defensa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hours-bar-wrap">
+              <div class="xp-fill" id="hours-fill"></div>
+            </div>
+            <span class="xp-label" id="hud-hours">0.0 / 20.0 h</span>
+          </div>
+          <div class="hud-submeta">
+            <span id="hud-today">Hoy: 0.0 / 2.0 h</span>
+            <span id="hud-xp-text">XP Defensa: 0</span>
+            <span id="hud-blocks">Bloques: 0/8 · Comisión: 0/18</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <button type="button" class="btn btn-primary btn-sm" id="quick-add-30m">+30 min</button>
+        <div class="stat-chip" title="Racha trivia">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <strong id="hud-streak">0</strong>
+        </div>
+        <button type="button" class="btn btn-sm" id="sfx-toggle-btn" aria-pressed="true">SFX: ON</button>
+      </div>
+    </header>
+
+    <!-- AUDIO BAR (SPANISH TTS FOR COMMUTE / REHEARSAL) -->
+    <section class="audio-bar" aria-label="Audio en español para repasar el guion">
+      <div class="audio-group">
+        <label for="voice-select">Voz español</label>
+        <select id="voice-select" aria-label="Seleccionar voz en español"></select>
+        <button type="button" class="btn btn-sm" id="stop-audio-btn">■ Detener</button>
+        <span id="audio-status" class="badge badge-lime" style="display:none;"><span class="speaking-dot"></span> Leyendo</span>
+      </div>
+      <div class="audio-group">
+        <label>Velocidad</label>
+        <div class="speed-group" role="group" aria-label="Velocidad de lectura">
+          <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="false">0.9× Calma</button>
+          <button type="button" class="speed-btn" data-rate="1.05" aria-pressed="true">1.05× Normal</button>
+          <button type="button" class="speed-btn" data-rate="1.2" aria-pressed="false">1.2× Repaso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK REAL THESIS KPI STRIP -->
+    <section class="kpi-strip" aria-label="Cifras clave oficiales de FreezinTech">
+      <div class="kpi-box"><div class="kpi-val">99,74%</div><div class="kpi-lbl">1.529 / 1.533 pruebas PASS</div></div>
+      <div class="kpi-box"><div class="kpi-val">17 ítems · 82 SP</div><div class="kpi-lbl">Alcance Firme Autorizado</div></div>
+      <div class="kpi-box"><div class="kpi-val">876 / año</div><div class="kpi-lbl">73 locales/mes · 2 h/día</div></div>
+      <div class="kpi-box"><div class="kpi-val">Drift v5 + 60 CF</div><div class="kpi-lbl">Offline 72h · 4 roles RBAC</div></div>
+    </section>
+
+    <!-- MODE TABS -->
+    <div class="tablist" role="tablist" aria-label="Secciones de preparación de Proyecto de Título">
+      <button type="button" role="tab" id="tab-pitch" aria-selected="true" tabindex="0">Guion Defensa (8)</button>
+      <button type="button" role="tab" id="tab-commission" aria-selected="false" tabindex="-1">Comisión (18 Preg.)</button>
+      <button type="button" role="tab" id="tab-trivia" aria-selected="false" tabindex="-1">Trivia Cifras</button>
+      <button type="button" role="tab" id="tab-demo" aria-selected="false" tabindex="-1">Demo & Invariantes</button>
+      <button type="button" role="tab" id="tab-hours" aria-selected="false" tabindex="-1">Mis 20 Horas</button>
+    </div>
+
+    <main class="panels-wrap">
+      <!-- TAB 1: DEFENSE SCRIPT (8 BLOCKS) -->
+      <section role="tabpanel" id="panel-pitch" aria-labelledby="tab-pitch">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:1.18rem;">Guion de Exposición · FreezinTech (TIHI84)</h2>
+              <p class="es-line">Equipo: Claudio Albanez, Brandon Burgos, Alex Cerón · Guía: Carlos Covarrubias · Cliente: Coldmaster S.A. / Walmart Chile</p>
+            </div>
+            <span class="badge badge-solid" id="pitch-progress-badge">0 / 8 Dominados</span>
+          </div>
+          <div class="pitch-map" id="pitch-map"></div>
+          <div id="pitch-stage"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COMMISSION INTERROGATION (18 HARD QUESTIONS) -->
+      <section role="tabpanel" id="panel-commission" aria-labelledby="tab-commission" hidden="until-found">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:1.18rem;">Simulador de Comisión Evaluadora (18 Preguntas Reales)</h2>
+              <p class="es-line">Respuestas blindadas 100% respaldadas por tu informe del 22/11/2026 y el código real en producción (`freezintech1`).</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="random-comm-btn">↻ Pregunta Sorpresa</button>
+          </div>
+          <div class="row" id="comm-filters" style="margin-bottom:12px;"></div>
+          <div id="comm-spotlight"></div>
+          <div id="comm-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TECHNICAL NUMBERS TRIVIA -->
+      <section role="tabpanel" id="panel-trivia" aria-labelledby="tab-trivia" hidden="until-found">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0; font-size:1.18rem;">Trivia Rápida de Cifras y Arquitectura</h2>
+              <p class="es-line">Domina cada número, norma y componente para responder sin titubear frente a la comisión.</p>
+            </div>
+            <div class="row">
+              <span class="badge badge-lime" id="trivia-streak">Combo: 0</span>
+              <span class="badge badge-solid" id="trivia-score">Aciertos: 0 / 0</span>
+            </div>
+          </div>
+          <div id="trivia-stage" style="margin-top:16px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DEMO END-TO-END & INVARIANTS -->
+      <section role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" hidden="until-found">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 style="margin:0; font-size:1.15rem;">Flujo Demostrable End-to-End (7 Etapas en Vivo)</h2>
+            <span class="badge badge-solid" id="demo-count-badge">0 / 7 ensayados</span>
+          </div>
+          <p class="es-line" style="margin-bottom:14px;">Marca cada paso a medida que lo ensayas en tu Android + Web Portal (`freezintech1`) para que el día de la defensa salga perfecto.</p>
+          <div id="demo-steps-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:1.15rem;">5 Invariantes No Negociables de FreezinTech</h2>
+          <div id="invariants-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 10px; font-size:1.15rem;">8 Criterios Oficiales de Aceptación (Defensa)</h2>
+          <div id="criteria-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: HOURS & BACKUP -->
+      <section role="tabpanel" id="panel-hours" aria-labelledby="tab-hours" hidden="until-found">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:1.2rem;">Preparación Defensa · Meta 20 Horas (2 Semanas)</h2>
+              <p class="es-line">Registra tus sesiones de ensayo, estudio de arquitectura y práctica de preguntas. Todo se guarda localmente.</p>
+            </div>
+            <span class="badge badge-solid" id="goal-pct-badge">0% Meta</span>
+          </div>
+
+          <div class="timer-banner">
+            <span class="badge badge-lime" id="timer-status-badge">Cronómetro en pausa</span>
+            <div class="timer-digits" id="timer-display">00:00:00</div>
+            <div class="row" style="justify-content:center;">
+              <button type="button" class="btn btn-primary btn-lg" id="timer-toggle-btn">▶ Iniciar Cronómetro</button>
+              <button type="button" class="btn btn-deep" id="timer-save-btn" disabled>✓ Guardar Tiempo</button>
+              <button type="button" class="btn btn-sm" id="timer-reset-btn">Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--lime-tint); margin-bottom:14px;">
+            <strong style="display:block; margin-bottom:10px; color:var(--lime-deep);">Sumar horas estudiadas para la defensa:</strong>
+            <div class="row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="15">+15 min</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="30">+30 min</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="60">+1 hora</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add-min="120">+2 horas</button>
+            </div>
+            <div class="row">
+              <label for="manual-hours-input" style="font-size:0.84rem; font-weight:800;">Manual (h):</label>
+              <input type="number" id="manual-hours-input" min="0.1" max="20" step="0.25" value="1" style="width:92px;">
+              <input type="text" id="manual-note-input" placeholder="Ej: Ensayo demo offline + preguntas arquitectura" style="flex:1; min-width:180px;">
+              <button type="button" class="btn btn-soft btn-sm" id="manual-add-btn">+ Sumar</button>
+            </div>
+          </div>
+
+          <div class="levels-grid" id="levels-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h3 style="margin:0; font-size:1.05rem;">Historial y Respaldo (Inglés + Título juntos)</h3>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="export-btn">⬇ Exportar Respaldo</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ⬆ Importar Respaldo
+                <input type="file" id="import-input" accept=".json" style="display:none;">
+              </label>
+            </div>
+          </div>
+          <div id="sessions-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // VERIFIED THESIS DATA — FREEZINTECH (INFORME FINAL 22/11/2026 + CÓDIGO)
+    // =========================================================================
+    const GOAL_HOURS = 20;
+    const HOUR_LEVELS = [
+      { lv: 1, minH: 0, maxH: 4, name: "Iniciando" },
+      { lv: 2, minH: 4, maxH: 8, name: "Arquitecto" },
+      { lv: 3, minH: 8, maxH: 12, name: "Expositor Sólido" },
+      { lv: 4, minH: 12, maxH: 16, name: "Blindado" },
+      { lv: 5, minH: 16, maxH: 20, name: "Maestro FreezinTech" },
+      { lv: "MAX", minH: 20, maxH: 20, name: "¡Titulado con 7.0!" }
+    ];
+
+    const PITCH_BLOCKS = [
+      {
+        id: 1, short: "1. Problema", mins: "2 min",
+        title: "Contexto Organizacional y Problema Real",
+        speech: "Refrigeración Industrial Coldmaster S.A., fundada en 2008 por técnicos de INACAP, opera en 13 regiones y mantiene sistemas de refrigeración en supermercados de Walmart Chile (Líder, Express y aCuenta). En nuestro levantamiento detectamos un problema concreto: la fragmentación de la información. Las mantenciones preventivas se coordinan entre planillas Excel, grupos de WhatsApp, fotos sueltas y pautas en papel. Con 73 mantenciones mensuales —unas 876 al año— y 106 personas en Servicio Técnico, el Backoffice Nacional pierde aproximadamente 2 horas diarias buscando estados y documentos dispersos.",
+        facts: ["Coldmaster S.A. · 13 regiones · Walmart Chile", "73 mantenciones/mes (~876/año) · 8 zonas · 5 supervisores", "~2 horas diarias perdidas en Backoffice filtrando WhatsApp y Excel", "Stakeholder oficial: Claudio Gamboa (Backoffice Nacional)"]
+      },
+      {
+        id: 2, short: "2. Objetivos", mins: "1.5 min",
+        title: "Objetivo General y 5 Objetivos Específicos",
+        speech: "Nuestro objetivo general es desarrollar y validar mediante un piloto la plataforma móvil y web FreezinTech para centralizar la planificación, asignación, ejecución en terreno sin conexión, respaldo documental, solicitudes de materiales y control básico de cumplimiento y valor económico en CLP. Para lograrlo definimos cinco objetivos específicos: especificar requerimientos trazables, diseñar la arquitectura de seis módulos con RBAC y operación offline, implementar el registro en terreno, integrar Backoffice-Supervisor-Bodega y evaluar resultados con KPIs y SLAs.",
+        facts: ["Objetivo: Trazabilidad de punta a punta + reducir carga administrativa", "6 módulos funcionales + 2 ejes transversales (Seguridad y Offline)", "Enfoque multiplataforma: Android Terreno + Portal Web gestión"]
+      },
+      {
+        id: 3, short: "3. Alcance", mins: "2 min",
+        title: "Reducción de Alcance Autorizada (Core vs. Futuro)",
+        speech: "Un punto clave de madurez en ingeniería fue la Reducción de Alcance formalizada el 3 de octubre de 2026 junto al profesor guía Carlos Covarrubias y el stakeholder. Del backlog original de 28 historias (123 SP), fijamos un Alcance Firme de 15 historias oficiales más 2 capacidades críticas pedidas por el patrocinador —conciliación masiva de IDs Walmart y exportación Excel—, sumando 17 ítems y 82 Story Points. Las 13 historias restantes (47 SP), como el Centro de Conocimiento y reportes PDF avanzados, quedaron como trabajo futuro autorizado aunque varias ya están implementadas como valor agregado.",
+        facts: ["Alcance Firme: 15 HUs + 2 capacidades = 17 ítems (82 SP)", "Trabajo Futuro autorizado: 13 HUs (47 SP)", "Distinción clave: Software Construido ≠ Alcance Mínimo Evaluable"]
+      },
+      {
+        id: 4, short: "4. Metodología", mins: "1.5 min",
+        title: "Metodología AUP y Gestión del Equipo",
+        speech: "Trabajamos con AUP (Agile Unified Process), serial en lo grande a través de sus cuatro fases —Inception, Elaboration, Construction y Transition— e iterativa en lo pequeño. Elegimos AUP sobre Scrum puro porque el proyecto exigía trazabilidad documental formal, validaciones arquitectónicas tempranas por las salas sin señal y gestión formal de cambios cuando reorientamos el alcance. La coordinación entre Claudio Albanez, Alex Cerón y Brandon Burgos se respaldó con EDT/WBS, Carta Gantt y matriz RACI.",
+        facts: ["AUP: Inception → Elaboration → Construction → Transition", "Serial en lo grande, iterativa en lo pequeño (Ambler, 2005)", "Trazabilidad completa: EDT/WBS + Carta Gantt + Matriz RACI"]
+      },
+      {
+        id: 5, short: "5. Arquitectura", mins: "3 min",
+        title: "Arquitectura Clean + Offline-First + Firebase",
+        speech: "FreezinTech usa Clean Architecture por módulos (Presentation, Application con Riverpod, Domain y Data) sobre Flutter Android y Flutter Web. Como las salas de compresores actúan como jaulas de Faraday sin señal, el núcleo móvil opera Offline-First con Drift SQLite Schema v5 (9 tablas y 7 DAOs), una cola durable UploadQueueWorker con integridad SHA-256, Android WorkManager en segundo plano y un SyncEngine indivisible de 7 fases bajo Single-Flight Sync. En la nube opera sobre Firebase (`freezintech1`, plan Blaze) con 60 Cloud Functions v2 en Node.js 22, Firestore con 32 índices compuestos, Cloud Storage privado y RBAC estricto de 4 roles mediante Custom Claims.",
+        facts: ["Flutter + Riverpod + Clean Architecture · Drift SQLite v5 (9 tablas, 7 DAOs)", "SyncEngine 7 fases + ResilienceCoordinator (Single-Flight) + WorkManager", "Backend autoritativo: 60 Cloud Functions v2 + 32 índices Firestore + SHA-256", "RBAC 4 roles exactos: technician, supervisor (zoneId), backoffice, warehouse"]
+      },
+      {
+        id: 6, short: "6. Invariantes", mins: "2.5 min",
+        title: "5 Restricciones Reales del Negocio Resueltas",
+        speech: "El diseño técnico responde a cinco restricciones no negociables del negocio: primero, Walmart exige firma manuscrita y timbre húmedo en papel, por lo que prohibimos firma en pantalla y exigimos foto de la pauta timbrada sellada con SHA-256. Segundo, por la Ord. DT 2273/2021 y los subterráneos, el check-in es temporal puro Zero GPS. Tercero, Walmart demora hasta 48 horas en emitir su Task ID, por lo que desacoplamos el ID interno y creamos la conciliación masiva. Cuarto, los 135 ítems del checklist se filtran por periodicidad y se marcan en 0%, 50% o 100%. Quinto, los repuestos usan catálogo offline de ~1.470 códigos (<50 ms) con flujo jerárquico obligatorio: Técnico → Supervisor → Bodega.",
+        facts: ["Zero GPS (Ord. DT 2273/2021) · Firma física + timbre + SHA-256", "ID Interno ≠ ID Walmart (resuelve atraso 48h) + Conciliación Masiva", "Checklist 135 ítems (0%/50%/100%) · Catálogo ~1.470 repuestos (<50ms)", "Flujo materiales: Técnico → Supervisor Zonal → Bodega (sin saltos)"]
+      },
+      {
+        id: 7, short: "7. Calidad QA", mins: "2.5 min",
+        title: "Pruebas, KPIs, SLAs y 99,74% de Aprobación",
+        speech: "En la corrida oficial del 20 de noviembre sobre la versión 1.0.6+14 ejecutamos 1.533 de 1.547 casos planificados (99,10% cobertura) con 1.529 aprobados, logrando un 99,74% de éxito. Esto incluye 867 pruebas Flutter (unitarias y offline), 274 de Cloud Functions, 252 de Security Rules, 113 E2E positivos y negativos sin fallas y 27 no funcionales con carga web en 1,34 a 1,75 segundos (bajo el umbral de 3 s). Además segregamos los montos CLP en la colección `maintenance_financials` bajo el permiso `view_financials`, y separamos estados internos de carga en cliente (`completed ≠ CARGADO`) para no distorsionar KPIs.",
+        facts: ["1.529 PASS / 1.533 ejecutados = 99,74% aprobación (v1.0.6+14)", "867 Flutter · 274 Functions · 252 Security Rules · 113 E2E (0 fallas)", "Carga web: 1,34–1,75 s (< 3 s) · flutter analyze limpio", "Segregación financiera CLP (`maintenance_financials` + `view_financials`)"]
+      },
+      {
+        id: 8, short: "8. Cierre", mins: "2 min",
+        title: "Honestidad Académica, Piloto y Conclusiones",
+        speech: "Con total rigor de ingeniería, distinguimos lo verificado técnicamente de la validación operacional en terreno: los 14 casos pendientes corresponden principalmente a las pruebas UAT del piloto en la IV Región, que no alcanzaron a ejecutarse antes del cierre por disponibilidad laboral del stakeholder. Sin embargo, el software está desplegado en `freezintech1`, probado al 99,74% y listo para iniciar el piloto apenas Coldmaster habilite su ventana operacional, dejando además una base modular lista para el trabajo futuro 2027 como integración EDI con TRIRIGA de Walmart.",
+        facts: ["14 casos pendientes = UAT terreno / piloto IV Región (honestidad total)", "4 condiciones finales go-live: versión 1.0.6+14, foto prod, APK firmado + App Check Enforce, monitoreo piloto", "Trabajo futuro 2027: Centro de Conocimiento, FCM, PDFs masivos, EDI TRIRIGA"]
+      }
+    ];
+
+    const COMMISSION_QA = [
+      { id: 1, cat: "Negocio y Alcance", q: "¿Por qué redujeron el alcance del proyecto y qué pasó con los otros módulos?", a: "El 3 de octubre de 2026 formalizamos con el profesor guía (Carlos Covarrubias) y el stakeholder (Claudio Gamboa) una Reducción de Alcance Autorizada para concentrar la entrega en el flujo end-to-end de mayor valor operacional: 15 HUs + 2 capacidades críticas (conciliación masiva y exportación Excel) = 17 ítems (82 SP). Las 13 HUs diferidas (47 SP) quedaron como trabajo futuro autorizado, y varias ya implementadas (como Centro de Conocimiento y PDF) se conservan como valor agregado sin constituir deuda técnica.", killer: "17 ítems (82 SP) Core · 13 HUs (47 SP) Trabajo Futuro autorizado por escrito." },
+      { id: 2, cat: "Negocio y Alcance", q: "¿Por qué NO implementaron firma digital en la pantalla del celular si sería más moderno?", a: "Porque es una restricción contractual no negociable de Walmart Chile: para cursar pagos y auditorías exigen la pauta física firmada a mano y con timbre húmedo del encargado del local. Implementar firma en pantalla violaría el contrato real de Coldmaster. Por eso prohibimos firma en pantalla y exigimos fotografía obligatoria de la pauta física firmada y timbrada, sellada con hash SHA-256.", killer: "Restricción contractual Walmart: firma física + timbre húmedo + foto con SHA-256." },
+      { id: 3, cat: "Negocio y Alcance", q: "¿Por qué no capturan ubicación GPS cuando el técnico hace check-in?", a: "Por dos razones sólidas: legalmente, el dictamen laboral Ord. DT N.° 2273/2021 restringe la geolocalización invasiva de trabajadores; y técnicamente, las salas de máquinas y subterráneos de supermercados bloquean la señal GPS (jaula de Faraday). Por eso diseñamos un Check-in temporal puro (Zero GPS) que registra la marca de tiempo fidedigna sin pedir permisos satelitales.", killer: "Ord. DT 2273/2021 (privacidad laboral) + subterráneos sin señal GPS." },
+      { id: 4, cat: "Negocio y Alcance", q: "¿Cómo resuelven el retraso de 48 horas en el ID de mantención de Walmart?", a: "Aplicamos el principio arquitectónico `FreezinTech Internal ID ≠ Walmart External Task ID`. El Backoffice y los técnicos crean, ejecutan y cierran la mantención en terreno sin quedar bloqueados. Al cerrar sin ID externo, pasa al estado `pending_external_id`. Cuando Walmart emite sus IDs, Backoffice usa `BulkReconciliationDialog` para conciliarlos masivamente y llevar la orden a `completed`.", killer: "ID Interno independiente + estado `pending_external_id` + Conciliación Masiva." },
+      { id: 5, cat: "Negocio y Alcance", q: "¿Cómo funciona el flujo de solicitud de materiales y por qué no va directo a bodega?", a: "Por requerimiento expreso del patrocinador del 25/09/2026: el técnico detecta una falla, busca repuestos en el catálogo offline local (~1.470 códigos en <50 ms) y crea la solicitud. El Supervisor Zonal debe aprobarla o rechazarla obligatoriamente antes de que Bodega (Pañol) la prepare y despache (`in_preparation → ready_for_pickup → delivered`). El backend bloquea saltos de estado.", killer: "Flujo jerárquico obligatorio: Técnico → Supervisor Zonal → Bodega (Pañol)." },
+      { id: 6, cat: "Offline y Arquitectura", q: "¿Cómo garantizan que la app funcione 24 a 72 horas sin internet sin perder fotos ni datos?", a: "Usamos arquitectura Offline-First sobre SQLite administrada con Drift (Schema Version 5, 9 tablas y 7 DAOs). Checklist, mediciones, solicitudes y metadatos se persisten localmente en el teléfono. Las fotos se guardan en almacenamiento privado de la app y entran a `upload_queue` con su checksum SHA-256. La política `LocalRetentionPolicy` garantiza que registros no sincronizados (Categoría A) y pautas firmadas (Categoría B / DEC-RET-001) NUNCA se auto-eliminan.", killer: "Drift SQLite v5 (9 tablas) + UploadQueue durable + Categoría A nunca se borra." },
+      { id: 7, cat: "Offline y Arquitectura", q: "¿Qué pasa si el técnico cierra la app o se apaga el celular mientras se están subiendo las fotos?", a: "La cola `upload_queue` es transaccional y durable en SQLite. Si el proceso se interrumpe, los ítems quedan pendientes y al recuperar red se reactivan mediante `ResilienceCoordinator` (patrón Single-Flight Sync que impide ejecuciones duplicadas concurrentes) y `Android WorkManager` en un isolate aislado en segundo plano. Usa backoff exponencial y tokens de idempotencia (`OperationId`) para que nunca se dupliquen registros.", killer: "Single-Flight Sync + Android WorkManager + Backoff exponencial + `OperationId`." },
+      { id: 8, cat: "Offline y Arquitectura", q: "Expliquen cómo funciona el SyncEngine y por qué tiene 7 fases secuenciales.", a: "El `SyncEngine` ejecuta una secuencia indivisible en orden estricto: 1) Checklist, 2) Mediciones, 3) Solicitudes de materiales, 4) Subida streaming de multimedia (`UploadQueueWorker` con verificación SHA-256), 5) Escritura de metadatos de evidencia, 6) Invocación de la Cloud Function autoritativa `finalizeFieldClosure`, y 7) Actualización del estado local en Drift según la respuesta del servidor. Así nunca se cierra una OT sin que sus evidencias existan primero en la nube.", killer: "7 fases ordenadas: Datos → Fotos SHA-256 → Metadatos → `finalizeFieldClosure` → Drift." },
+      { id: 9, cat: "Offline y Arquitectura", q: "¿Por qué eligieron Flutter + Firebase en lugar de desarrollo nativo separado + SQL tradicional?", a: "Flutter permitió construir con una sola base de código y Clean Architecture tanto la app móvil Android de terreno (con acceso nativo a Drift SQLite y WorkManager) como el Portal Web (CanvasKit) para Backoffice, Supervisores y Bodega. Firebase aportó Auth con Custom Claims, Firestore en tiempo real, Cloud Functions v2 autoritativas y Hosting sin administrar servidores dedicados, reduciendo tiempos y costos para Coldmaster.", killer: "1 código base (Android + Web) + Backend serverless autoritativo sin sysadmin." },
+      { id: 10, cat: "Offline y Arquitectura", q: "¿Cómo modelaron los estados de una mantención para no distorsionar los KPIs?", a: "Implementamos `MaintenanceStateMachine` de 9 estados (`draft`, `scheduled`, `assigned`, `in_progress`, `pending_signature`, `field_closure_pending_upload`, `pending_external_id`, `completed`, `cancelled`) y desacoplamos tres dimensiones: estado interno, realización en origen (`REALIZADA`) y carga en sistema del cliente (`CARGADA`). Como `completed ≠ CARGADO`, una orden sin cierre validado o sin ID Walmart jamás infla los KPIs de facturación.", killer: "9 estados + 3 dimensiones desacopladas (`completed ≠ CARGADO`)." },
+      { id: 11, cat: "Seguridad y Datos", q: "¿Cómo aseguran que un Supervisor de la Zona Norte no vea ni edite mantenciones de otra zona?", a: "El control de acceso RBAC se aplica en dos capas del backend: los Custom Claims criptográficos de Firebase Auth almacenan el rol y el `zoneId` del supervisor, y las 252 pruebas de Firestore Security Rules + las 60 Cloud Functions v2 validan en servidor que cada lectura y mutación coincida con su `zoneId`. Los clientes no pueden auto-asignarse roles ni escribir cierres directamente.", killer: "Custom Claims (`role` + `zoneId`) + Firestore Rules + Backend autoritativo (fail-closed)." },
+      { id: 12, cat: "Seguridad y Datos", q: "¿Por qué existen 4 roles y no un quinto rol de 'COO Zonal' o 'Administrador' separado?", a: "En el código canónico (`UserRole`) operan exactamente 4 roles: `technician`, `supervisor` (que ya es zonal mediante `zoneId`), `backoffice` (alcance nacional) y `warehouse` (bodega/pañol). La matriz de seguridad rechaza fail-closed cualquier rol fuera de esos cuatro para evitar ambigüedad de privilegios, complementada con permisos granulares como `view_financials`.", killer: "4 roles canónicos fail-closed: `technician`, `supervisor`, `backoffice`, `warehouse`." },
+      { id: 13, cat: "Seguridad y Datos", q: "¿Cómo protegen los precios/montos en CLP para que técnicos o supervisores no los vean?", a: "Desde la estabilización del 20/11/2026 segregamos las tarifas en una colección separada (`maintenance_financials`) protegida por reglas y el permiso explícito `view_financials`. Ningún técnico, supervisor o usuario Backoffice sin ese permiso recibe montos en pantalla, Excel ni PDF, validado por casos negativos E2E (N-T5a, N-S-CLP, N-B-CLP1 a 4).", killer: "Colección separada `maintenance_financials` + permiso `view_financials` + tests negativos." },
+      { id: 14, cat: "Seguridad y Datos", q: "¿Cómo garantizan que una fotografía de la pauta timbrada no fue alterada o corrupta al subir?", a: "Antes de encolar la fotografía en `upload_queue`, el módulo `evidence` calcula su huella criptográfica SHA-256 en el dispositivo. Cuando `UploadQueueWorker` sube el archivo por streaming a Cloud Storage (`freezintech1.firebasestorage.app`, que rechaza acceso anónimo con HTTP 403), valida que el checksum coincida exactamente; si falla, reintenta o lo aísla en cuarentena.", killer: "Hash SHA-256 calculado en origen y validado en subida + Storage privado (HTTP 403)." },
+      { id: 15, cat: "Pruebas y Honestidad", q: "¿Por qué usaron AUP (Agile Unified Process) en lugar de Scrum puro o cascada?", a: "Porque Scrum por sí solo no estructura los artefactos formales de arquitectura, trazabilidad y pruebas exigidos por la titulación e industria, mientras que cascada habría fallado al cambiar los stakeholders y prioridades. AUP combina cuatro fases macro (Inception, Elaboration, Construction, Transition) con iteraciones cortas, permitiendo formalizar la reducción de alcance sin perder coherencia entre informe, WBS, Gantt y código.", killer: "AUP = orden documental/arquitectónico + adaptabilidad iterativa." },
+      { id: 16, cat: "Pruebas y Honestidad", q: "¿Qué evidencia concreta respalda la calidad técnica del sistema entregado?", a: "El Reporte Técnico de Ejecución de Pruebas del 20/11/2026 sobre la versión 1.0.6+14 documenta 1.529 casos aprobados de 1.533 ejecutados (99,74% de aprobación y 99,10% de cobertura sobre 1.547 planificados): 867 pruebas Flutter, 274 de Cloud Functions, 252 de Security Rules, 113 E2E positivos y negativos (0 fallas), 27 no funcionales (carga web 1,34–1,75 s < 3 s) y `flutter analyze` con 0 errores.", killer: "1.529/1.533 PASS (99,74%) · 113 E2E (0 fallas) · Carga web 1,34–1,75 s." },
+      { id: 17, cat: "Pruebas y Honestidad", q: "Si faltaron las pruebas UAT con usuarios reales en Coldmaster, ¿está incompleto el proyecto?", a: "No está incompleto en ingeniería de software; somos rigurosos en separar verificación técnica (ya cumplida al 99,74% en emuladores y producción `freezintech1`) de validación operacional en terreno. Las UAT del piloto en IV Región quedaron pendientes por la carga laboral del stakeholder para coordinar la ventana en tienda, pero los protocolos UAT por perfil (Tabla 17), las 60 Cloud Functions en Blaze y el bucket privado ya están listos para ejecutar el piloto sin retrabajo.", killer: "Rigor profesional: 99,74% verificado en ingeniería; piloto UAT listo para agenda Coldmaster." },
+      { id: 18, cat: "Pruebas y Honestidad", q: "¿Qué pasa después de la titulación? ¿Cuál es el Roadmap y sostenibilidad?", a: "El proyecto queda en Firebase Blaze (`freezintech1`) con arquitectura modular Clean Architecture lista para escalar a las 13 regiones. El Roadmap 2027 autorizado incluye: activar el gobierno del Centro de Conocimiento Técnico ya construido, notificaciones push FCM segmentadas, reportes gerenciales PDF masivos asíncronos, firma corporativa de APK con App Check en modo Enforce, y futura integración EDI/Webhooks con TRIRIGA de Walmart Chile.", killer: "Roadmap 2027: Piloto IV Región → App Check Enforce → Conocimiento/FCM → EDI TRIRIGA." }
+    ];
+
+    const TRIVIA = [
+      { q: "¿Cuántas mantenciones preventivas mensuales y anuales reflejó el diagnóstico de Coldmaster (sept 2026)?", opts: ["73/mes (~876/año)", "30/mes (~360/año)", "150/mes (~1.800/año)", "12/mes (~144/año)"], ans: 0, why: "Septiembre 2026 registró 73 mantenciones en 73 locales (8 zonas, 5 supervisores) → ~876 anuales." },
+      { q: "¿Cuánto tiempo diario estimó Backoffice que pierde filtrando WhatsApp, Excel y documentos?", opts: ["15 minutos/día", "Aproximadamente 2 horas/día", "6 horas/día", "30 minutos/semana"], ans: 1, why: "Claudio Gamboa (Backoffice Nacional) estimó ~2 horas diarias dedicadas a filtrar, revisar y controlar información dispersa." },
+      { q: "¿Qué norma laboral chilena respalda el Check-in temporal puro (Zero GPS)?", opts: ["Ley 19.628", "Ord. DT N.° 2273/2021", "ISO 9001", "Código Tributario Art. 14"], ans: 1, why: "El dictamen Ord. DT 2273/2021 resguarda la privacidad laboral; además las salas subterráneas no tienen señal GPS." },
+      { q: "¿Cuál es el Alcance Firme Autorizado (Core) tras la reducción del 03/10/2026?", opts: ["28 HUs (123 SP)", "15 HUs + 2 capacidades = 17 ítems (82 SP)", "8 HUs (40 SP)", "20 HUs (100 SP)"], ans: 1, why: "15 HUs oficiales (76 SP) + Conciliación Masiva (3 SP) + Exportación Excel (3 SP) = 17 ítems (82 SP)." },
+      { q: "¿Qué tasa de aprobación obtuvo la corrida oficial de pruebas del 20/11/2026 (v1.0.6+14)?", opts: ["85,0% (400/470)", "92,5% (925/1.000)", "99,74% (1.529 / 1.533 ejecutados)", "100% incluyendo UAT en terreno"], ans: 2, why: "1.529 PASS de 1.533 ejecutados (99,74%), con 14 casos pendientes (principalmente UAT en terreno)." },
+      { q: "¿Qué base de datos local sustenta la operación Offline-First de 24 a 72 horas?", opts: ["MongoDB Realm", "Drift SQLite (Schema Version 5 · 9 tablas, 7 DAOs)", "SharedPreferences puro", "IndexedDB exclusivamente"], ans: 1, why: "AppDatabase usa Drift sobre SQLite Schema v5 con 9 tablas operativas y 7 DAOs." },
+      { q: "¿Cuántas fases secuenciales indivisibles ejecuta el SyncEngine?", opts: ["3 fases", "5 fases", "7 fases secuenciales", "12 fases paralelas"], ans: 2, why: "1) Checklist → 2) Mediciones → 3) Materiales → 4) Multimedia SHA-256 → 5) Metadatos → 6) finalizeFieldClosure → 7) Estado Drift." },
+      { q: "¿Cuántos roles canónicos tiene el RBAC de FreezinTech?", opts: ["4 roles: technician, supervisor, backoffice, warehouse", "5 roles incluyendo COO Zonal", "2 roles: admin y usuario", "6 roles con cliente Walmart"], ans: 0, why: "Exactamente 4 roles fail-closed; el alcance zonal del supervisor se controla con el Custom Claim `zoneId`." },
+      { q: "¿Cuántas tareas tiene el checklist industrial de Walmart y bajo qué estándar se marcan?", opts: ["50 tareas (Sí / No)", "135 tareas (0% / 50% / 100%)", "200 tareas (1 a 5 estrellas)", "80 tareas (texto libre)"], ans: 1, why: "135 tareas filtradas por periodicidad (mensual, bimestral, trimestral, semestral, anual) marcadas en 0%, 50% y 100%." },
+      { q: "¿Cómo se protegen los montos económicos en CLP de las mantenciones?", opts: ["Se ocultan solo con CSS en la pantalla", "En colección separada `maintenance_financials` con permiso `view_financials`", "Todos los roles pueden verlos", "No se guardan precios en el sistema"], ans: 1, why: "Segregados desde el 20/11 en `maintenance_financials`; ni técnicos ni supervisores sin permiso los ven en UI, Excel ni PDF." },
+      { q: "¿Aproximadamente cuántos códigos tiene el catálogo offline de repuestos y en cuánto responde?", opts: ["100 códigos (< 2 s)", "~1.470 códigos (< 50 ms)", "10.000 códigos (solo con internet)", "350 códigos (< 500 ms)"], ans: 1, why: "Catálogo local en `material_cache` de ~1.470 códigos con búsqueda reactiva normalizada en menos de 50 ms." },
+      { q: "¿Qué algoritmo asegura la integridad de la foto de la pauta física firmada y timbrada?", opts: ["MD5 simple", "SHA-256 verificado en origen y subida", "Base64 sin verificación", "Firma digital en pantalla"], ans: 1, why: "Se calcula checksum SHA-256 en el teléfono y `UploadQueueWorker` lo valida al subir por streaming a Cloud Storage." },
+      { q: "¿Cuántas Cloud Functions v2 e índices Firestore tiene desplegados `freezintech1`?", opts: ["5 Cloud Functions y 4 índices", "60 Cloud Functions v2 (Node 22) y 32 índices compuestos", "10 Cloud Functions v1 y 0 índices", "100 Cloud Functions en Python"], ans: 1, why: "Verificado el 20/11 en `freezintech1` (plan Blaze): 60 Cloud Functions v2 (57 invocables + 3 triggers) y 32 índices." },
+      { q: "¿Cuál fue el tiempo de carga del paquete web principal medido el 20/11/2026?", opts: ["6,5 segundos", "1,34 – 1,75 segundos (meta < 3 s)", "4,2 segundos", "0,1 segundos"], ans: 1, why: "El paquete web (1,96 MB comprimido) cargó en 1,34–1,75 s, superando el SLA objetivo de 3 segundos." }
+    ];
+
+    const DEMO_STEPS = [
+      { id: 1, role: "Backoffice (Web)", title: "Crear/importar mantención con ID interno", desc: "Crear orden mensual (o importar Excel .xlsx) sin ID Walmart aún + asignar valor CLP. Demuestra desacoplamiento del atraso de 48h." },
+      { id: 2, role: "Supervisor Zonal (Web)", title: "Asignar técnico desde calendario zonal", desc: "Filtrar por su zona (`zoneId`) en el calendario mensual y asignar la mantención al técnico de su cuadrilla." },
+      { id: 3, role: "Técnico (Android · Modo Avión)", title: "Ejecución 100% Offline-First", desc: "Activar Modo Avión → abrir agenda → Check-in temporal puro (Zero GPS) → checklist 135 ítems (0/50/100%) → fotos antes/después → foto pauta física firmada y timbrada (SHA-256)." },
+      { id: 4, role: "SyncEngine (Al reconectar)", title: "Sincronización automática de 7 fases", desc: "Desactivar Modo Avión → `UploadQueueWorker` sube fotos con SHA-256 → `finalizeFieldClosure` cierra en servidor → estado pasa a `pending_external_id`." },
+      { id: 5, role: "Backoffice (Web)", title: "Conciliación Masiva de ID Walmart", desc: "Abrir `BulkReconciliationDialog`, vincular el ID oficial tardío de Walmart → la mantención cambia a `completed`." },
+      { id: 6, role: "Técnico → Supervisor → Bodega", title: "Flujo jerárquico de materiales", desc: "Técnico busca en catálogo offline (~1.470 códigos, <50ms) y solicita repuesto → Supervisor Zonal aprueba → Bodega (Pañol) ve y despacha." },
+      { id: 7, role: "Backoffice / Jefatura (Web)", title: "Panel de KPIs, CLP y Exportación Excel", desc: "Mostrar conteo por estados, valor económico mensual/zonal protegido por `view_financials` y descarga de planilla Excel `.xlsx`." }
+    ];
+
+    const INVARIANTS = [
+      { title: "1. Firma física + timbre húmedo Walmart", desc: "Prohibida firma digital en pantalla. Cierre condicionado a foto de pauta física timbrada con hash SHA-256." },
+      { title: "2. Conectividad cero (Salas de máquinas)", desc: "24–72h offline total con Drift SQLite v5 (9 tablas), cola durable y WorkManager en segundo plano." },
+      { title: "3. Atraso de 48h en ID Walmart", desc: "`FreezinTech Internal ID ≠ Walmart Task ID`. Nunca bloquea al técnico; conciliación masiva posterior." },
+      { title: "4. Privacidad laboral (Zero GPS)", desc: "Cumple Ord. DT N.° 2273/2021 y opera en subterráneos: check-in es marca temporal pura sin coordenadas." },
+      { title: "5. Materiales con aprobación jerárquica", desc: "Técnico solicita → Supervisor Zonal aprueba/rechaza → Bodega despacha. Sin saltos directos." }
+    ];
+
+    const ACCEPTANCE = [
+      "Autenticación y redirección aislada para los 4 roles (RBAC Custom Claims).",
+      "Creación en Backoffice, importación y exportación analítica a Excel (.xlsx).",
+      "Asignación zonal en calendario por Supervisor filtrado por `zoneId`.",
+      "Ejecución completa en Modo Avión: Check-in Zero GPS, checklist 100%, fotos y pauta timbrada.",
+      "Sincronización al reconectar: subida SHA-256 + `finalizeFieldClosure` autoritativo.",
+      "Conciliación de ID Walmart tardío en Backoffice hacia estado `completed`.",
+      "Ciclo de materiales: catálogo offline → aprobación Supervisor → despacho Bodega.",
+      "Tablero KPI básico con estados y valor económico CLP protegido por `view_financials`."
+    ];
+
+    // =========================================================================
+    // PERSISTENT STATE (localStorage)
+    // =========================================================================
+    const STORE_KEY = "brandon_titulo_quest_v1";
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function defaultState() {
+      return {
+        pitchDone: [],
+        commDone: [],
+        demoDone: [],
+        xp: 0,
+        streak: 0,
+        sfx: true,
+        speechRate: 1.05,
+        voiceName: "",
+        studyMinutesTotal: 0,
+        dailyMinutes: {},
+        sessions: [],
+        timerAccumSec: 0,
+        timerStartedAt: null,
+        triviaCorrect: 0,
+        triviaTotal: 0,
+        triviaStreak: 0,
+        activeTab: "tab-pitch",
+        activePitchId: 1
+      };
+    }
+
+    function loadState() {
+      const base = defaultState();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (saved) return Object.assign(base, saved);
+      } catch (_) {}
+      return base;
+    }
+
+    let state = loadState();
+    let pitchDone = new Set(state.pitchDone);
+    let commDone = new Set(state.commDone);
+    let demoDone = new Set(state.demoDone);
+
+    let voices = [];
+    let selectedVoice = null;
+    let speakDelayTimer = null;
+    let toastTimer = null;
+    window._currentUtterance = null;
+
+    function persist() {
+      state.pitchDone = [...pitchDone];
+      state.commDone = [...commDone];
+      state.demoDone = [...demoDone];
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        const pill = document.getElementById("save-indicator");
+        if (pill) pill.innerHTML = `<span class="save-dot"></span> Guardado · ${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (_) {}
+      updateHUD();
+    }
+
+    // =========================================================================
+    // SFX & CONFETTI
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, offset, dur, type = "triangle", gainPeak = 0.08) {
+      if (!state.sfx) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime + offset;
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+    const sfx = {
+      pop: () => playTone(520, 0, 0.07, "sine", 0.05),
+      draw: () => { playTone(380, 0, 0.07, "triangle", 0.06); playTone(580, 0.06, 0.09, "triangle", 0.07); },
+      win: () => { playTone(523.25, 0, 0.11); playTone(659.25, 0.09, 0.11); playTone(783.99, 0.18, 0.18); },
+      fanfare: () => { playTone(523.25, 0, 0.12); playTone(659.25, 0.1, 0.12); playTone(783.99, 0.2, 0.12); playTone(1046.5, 0.32, 0.32); },
+      soft: () => playTone(310, 0, 0.12, "sine", 0.05)
+    };
+
+    function spawnConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const layer = document.getElementById("confetti-layer");
+      layer.innerHTML = "";
+      const colors = ["#65d400", "#7ee814", "#2d6a00", "#ffffff", "#e4f8c1"];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.background = colors[i % colors.length];
+        el.style.border = "1px solid #469c00";
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        layer.appendChild(el);
+      }
+      setTimeout(() => { layer.innerHTML = ""; }, 2400);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("xp-toast");
+      t.textContent = msg; t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2100);
+    }
+
+    // =========================================================================
+    // HOURS LEVELING & HUD
+    // =========================================================================
+    function getLevelForHours(hours) {
+      let cur = HOUR_LEVELS[0];
+      for (const lv of HOUR_LEVELS) if (hours >= lv.minH) cur = lv;
+      return cur;
+    }
+
+    function addStudyMinutes(minutes, note = "Ensayo defensa") {
+      if (!minutes || minutes <= 0) return;
+      const prevLv = getLevelForHours(state.studyMinutesTotal / 60);
+      state.studyMinutesTotal = Math.round((state.studyMinutesTotal + minutes) * 10) / 10;
+      const tk = todayKey();
+      state.dailyMinutes[tk] = Math.round(((state.dailyMinutes[tk] || 0) + minutes) * 10) / 10;
+      state.sessions.unshift({
+        id: Date.now(), date: tk,
+        time: new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }),
+        minutes: Math.round(minutes * 10) / 10,
+        note: note.trim() || "Preparación FreezinTech"
+      });
+      if (state.sessions.length > 60) state.sessions = state.sessions.slice(0, 60);
+      const nextLv = getLevelForHours(state.studyMinutesTotal / 60);
+      persist(); renderHoursPanel();
+      if (nextLv.lv !== prevLv.lv) { sfx.fanfare(); spawnConfetti(); showToast(`¡SUBISTE A NVL ${nextLv.lv}: ${nextLv.name}!`); }
+      else { sfx.win(); showToast(`+${minutes >= 60 ? (minutes / 60).toFixed(1) + " h" : minutes + " min"} guardadas`); }
+    }
+
+    function addXP(amount, label) {
+      state.xp += amount; persist(); showToast(`${label} +${amount} XP`);
+    }
+
+    function updateHUD() {
+      const totalH = state.studyMinutesTotal / 60;
+      const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
+      const lv = getLevelForHours(totalH);
+      const pct = Math.min(100, Math.round((totalH / GOAL_HOURS) * 100));
+
+      document.getElementById("hud-level").textContent = lv.lv;
+      document.getElementById("hud-rank").textContent = lv.name;
+      document.getElementById("hud-hours").textContent = `${totalH.toFixed(1)} / ${GOAL_HOURS.toFixed(1)} h`;
+      document.getElementById("hours-fill").style.width = `${pct}%`;
+      document.getElementById("hours-bar-wrap").setAttribute("aria-valuenow", String(pct));
+      document.getElementById("hud-today").textContent = `Hoy: ${todayH.toFixed(1)} / 2.0 h`;
+      document.getElementById("hud-xp-text").textContent = `XP Defensa: ${state.xp}`;
+      document.getElementById("hud-blocks").textContent = `Bloques: ${pitchDone.size}/8 · Comisión: ${commDone.size}/18`;
+      document.getElementById("hud-streak").textContent = state.streak;
+
+      const sfxBtn = document.getElementById("sfx-toggle-btn");
+      sfxBtn.textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
+      sfxBtn.setAttribute("aria-pressed", String(state.sfx));
+    }
+
+    document.getElementById("sfx-toggle-btn").addEventListener("click", () => { state.sfx = !state.sfx; persist(); if (state.sfx) sfx.pop(); });
+    document.getElementById("quick-add-30m").addEventListener("click", () => addStudyMinutes(30, "Bloque rápido 30m"));
+
+    // =========================================================================
+    // SPANISH TTS AUDIO
+    // =========================================================================
+    function setAudioStatus(active) {
+      const el = document.getElementById("audio-status");
+      if (el) el.style.display = active ? "inline-flex" : "none";
+    }
+
+    function loadVoices() {
+      const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      const esVoices = all.filter(v => /^es[-_]/i.test(v.lang));
+      esVoices.sort((a, b) => Number(b.localService) - Number(a.localService));
+      voices = esVoices.length ? esVoices : all;
+      const sel = document.getElementById("voice-select");
+      sel.innerHTML = "";
+      if (!voices.length) {
+        const opt = document.createElement("option"); opt.textContent = "Voz español (sistema)"; sel.appendChild(opt); return;
+      }
+      let bestIdx = state.voiceName ? voices.findIndex(v => v.name === state.voiceName) : -1;
+      if (bestIdx === -1) {
+        const pref = ["Paulina", "Mónica", "Monica", "Jorge", "Juan", "Google español"];
+        bestIdx = 0;
+        for (const n of pref) { const i = voices.findIndex(v => v.name.includes(n)); if (i !== -1) { bestIdx = i; break; } }
+      }
+      voices.forEach((v, i) => {
+        const opt = document.createElement("option"); opt.value = i; opt.textContent = `${v.name} (${v.lang})`; sel.appendChild(opt);
+      });
+      sel.value = bestIdx;
+      selectedVoice = voices[bestIdx];
+    }
+
+    if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+    document.getElementById("voice-select").addEventListener("change", e => {
+      selectedVoice = voices[Number(e.target.value)] || null;
+      state.voiceName = selectedVoice ? selectedVoice.name : "";
+      persist(); sfx.pop();
+    });
+
+    function stopSpeech() {
+      if (speakDelayTimer) { clearTimeout(speakDelayTimer); speakDelayTimer = null; }
+      if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+      window._currentUtterance = null; setAudioStatus(false);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      const wasActive = speechSynthesis.speaking || speechSynthesis.pending;
+      stopSpeech();
+      const start = () => {
+        try { speechSynthesis.resume(); } catch (_) {}
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = selectedVoice ? selectedVoice.lang : "es-CL";
+        if (selectedVoice) u.voice = selectedVoice;
+        u.rate = state.speechRate;
+        u.onstart = () => setAudioStatus(true);
+        u.onend = () => { setAudioStatus(false); window._currentUtterance = null; };
+        u.onerror = () => { setAudioStatus(false); window._currentUtterance = null; };
+        window._currentUtterance = u;
+        speechSynthesis.speak(u);
+      };
+      if (wasActive) speakDelayTimer = setTimeout(start, 70); else start();
+    }
+
+    document.getElementById("stop-audio-btn").addEventListener("click", () => { sfx.pop(); stopSpeech(); });
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.rate) === state.speechRate));
+      btn.addEventListener("click", () => {
+        sfx.pop(); state.speechRate = Number(btn.dataset.rate); persist();
+        document.querySelectorAll(".speed-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    // =========================================================================
+    // ACCESSIBLE TABS
+    // =========================================================================
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+
+    function selectTab(targetTab, moveFocus = false, silent = false) {
+      stopSpeech();
+      if (!silent) sfx.pop();
+      tabs.forEach((tab, idx) => {
+        const isSel = tab === targetTab;
+        tab.setAttribute("aria-selected", String(isSel));
+        tab.tabIndex = isSel ? 0 : -1;
+        if (isSel) panels[idx].removeAttribute("hidden");
+        else panels[idx].hidden = "until-found";
+      });
+      state.activeTab = targetTab.id;
+      if (!silent) persist();
+      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (moveFocus) targetTab.focus();
+      if (targetTab.id === "tab-hours") renderHoursPanel();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", e => {
+        let next = idx;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        else return;
+        e.preventDefault(); selectTab(tabs[next], true);
+      });
+    });
+    panels.forEach((panel, idx) => panel.addEventListener("beforematch", () => selectTab(tabs[idx])));
+
+    // =========================================================================
+    // TAB 1: PITCH SCRIPT (8 BLOCKS)
+    // =========================================================================
+    function renderPitch() {
+      document.getElementById("pitch-progress-badge").textContent = `${pitchDone.size} / ${PITCH_BLOCKS.length} Dominados`;
+      const map = document.getElementById("pitch-map");
+      map.innerHTML = "";
+      PITCH_BLOCKS.forEach(b => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isDone = pitchDone.has(b.id);
+        btn.className = "pitch-node" + (b.id === state.activePitchId ? " active" : "") + (isDone ? " done" : "");
+        btn.innerHTML = `<div style="font-size:0.78rem; font-weight:900;">${isDone ? "✓ " : ""}${b.short}</div><div style="font-size:0.7rem; opacity:0.8;">${b.mins}</div>`;
+        btn.addEventListener("click", () => { sfx.pop(); state.activePitchId = b.id; persist(); renderPitch(); });
+        map.appendChild(btn);
+      });
+
+      const b = PITCH_BLOCKS.find(x => x.id === state.activePitchId) || PITCH_BLOCKS[0];
+      const isDone = pitchDone.has(b.id);
+      const stage = document.getElementById("pitch-stage");
+      stage.innerHTML = `
+        <div class="paper-stage paper-pop">
+          <div class="row-between">
+            <span class="badge badge-solid">Bloque ${b.id} de 8 · ${b.mins}</span>
+            <button type="button" class="btn btn-sm ${isDone ? "btn-deep" : "btn-primary"}" id="pitch-toggle-done">${isDone ? "★ Bloque Dominado" : "☆ Marcar Dominado (+30 XP)"}</button>
+          </div>
+          <div class="question-text">${b.title}</div>
+          <div class="answer-panel">
+            <div class="row-between">
+              <span class="badge badge-lime">Qué decir en voz alta</span>
+              <button type="button" class="btn btn-sm btn-primary" id="pitch-listen-btn">▶ Escuchar Guion</button>
+            </div>
+            <p class="pitch-speech">${b.speech}</p>
+            <div class="fact-box">
+              <strong>Cifras y puntos clave para la comisión:</strong>
+              <ul style="margin:6px 0 0; padding-left:18px;">
+                ${b.facts.map(f => `<li>${f}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+          <div class="row-between" style="margin-top:14px;">
+            <button type="button" class="btn btn-sm" id="pitch-prev" ${b.id === 1 ? "disabled" : ""}>← Anterior</button>
+            <button type="button" class="btn btn-deep" id="pitch-next" ${b.id === PITCH_BLOCKS.length ? "disabled" : ""}>Siguiente Bloque →</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("pitch-listen-btn").addEventListener("click", () => speak(b.speech));
+      document.getElementById("pitch-toggle-done").addEventListener("click", () => {
+        if (pitchDone.has(b.id)) { pitchDone.delete(b.id); sfx.soft(); persist(); }
+        else { pitchDone.add(b.id); sfx.win(); addXP(30, `Bloque ${b.id} dominado`); if (pitchDone.size === PITCH_BLOCKS.length) { sfx.fanfare(); spawnConfetti(); } }
+        renderPitch();
+      });
+      document.getElementById("pitch-prev").addEventListener("click", () => { if (b.id > 1) { sfx.pop(); state.activePitchId = b.id - 1; persist(); renderPitch(); } });
+      document.getElementById("pitch-next").addEventListener("click", () => { if (b.id < PITCH_BLOCKS.length) { sfx.draw(); state.activePitchId = b.id + 1; persist(); renderPitch(); } });
+    }
+
+    // =========================================================================
+    // TAB 2: COMMISSION INTERROGATION (18 QUESTIONS)
+    // =========================================================================
+    let commCat = "Todas";
+    let spotlightId = null;
+
+    function renderCommission() {
+      const cats = ["Todas", "Negocio y Alcance", "Offline y Arquitectura", "Seguridad y Datos", "Pruebas y Honestidad", "Pendientes"];
+      const fRow = document.getElementById("comm-filters");
+      fRow.innerHTML = "";
+      cats.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm " + (commCat === c ? "btn-primary" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => { sfx.pop(); commCat = c; spotlightId = null; renderCommission(); });
+        fRow.appendChild(b);
+      });
+
+      const spot = document.getElementById("comm-spotlight");
+      if (spotlightId) {
+        const sq = COMMISSION_QA.find(x => x.id === spotlightId);
+        spot.innerHTML = `
+          <div class="paper-stage paper-pop" style="border-color:var(--lime-border-strong); margin-bottom:16px;">
+            <div class="row-between">
+              <span class="badge badge-solid">Pregunta Sorpresa #${sq.id} · ${sq.cat}</span>
+              <button type="button" class="btn btn-sm" id="close-spot">Cerrar</button>
+            </div>
+            <div class="question-text">${sq.q}</div>
+            <div id="spot-ans-wrap">
+              <div class="shield-cover" id="spot-reveal" role="button" tabindex="0">
+                <strong>Responde primero en voz alta</strong>
+                <span>Haz clic aquí para ver la respuesta blindada</span>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("close-spot").addEventListener("click", () => { sfx.pop(); spotlightId = null; renderCommission(); });
+        const rev = () => {
+          sfx.pop();
+          document.getElementById("spot-ans-wrap").innerHTML = `
+            <div class="answer-panel paper-pop">
+              <p class="pitch-speech" style="margin-top:0;">${sq.a}</p>
+              <div class="fact-box"><strong>Dato clave:</strong> ${sq.killer}</div>
+              <div class="row" style="margin-top:12px;">
+                <button type="button" class="btn btn-sm btn-primary" id="spot-say">▶ Escuchar Respuesta</button>
+                <button type="button" class="btn btn-sm btn-deep" id="spot-ok">✓ ¡La respondí bien! (+25 XP)</button>
+                <button type="button" class="btn btn-sm" id="spot-another">↻ Otra Sorpresa</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("spot-say").addEventListener("click", () => speak(sq.a));
+          document.getElementById("spot-ok").addEventListener("click", () => { commDone.add(sq.id); sfx.win(); addXP(25, `Comisión #${sq.id}`); renderCommission(); });
+          document.getElementById("spot-another").addEventListener("click", pickSurpriseComm);
+        };
+        const sh = document.getElementById("spot-reveal");
+        sh.addEventListener("click", rev);
+        sh.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rev(); } });
+      } else {
+        spot.innerHTML = "";
+      }
+
+      const items = COMMISSION_QA.filter(q => {
+        if (commCat === "Todas") return true;
+        if (commCat === "Pendientes") return !commDone.has(q.id);
+        return q.cat === commCat;
+      });
+      const list = document.getElementById("comm-list");
+      list.innerHTML = "";
+      if (!items.length) {
+        list.innerHTML = '<div class="paper-stage" style="text-align:center;"><strong>★ ¡Dominaste todas las preguntas de esta categoría!</strong></div>';
+        return;
+      }
+      items.forEach(item => {
+        const isDone = commDone.has(item.id);
+        const div = document.createElement("div");
+        div.className = "paper-stage";
+        div.innerHTML = `
+          <div class="row-between">
+            <span class="badge ${isDone ? "badge-solid" : "badge-lime"}">#${item.id} · ${item.cat}</span>
+            <button type="button" class="btn btn-sm ${isDone ? "btn-deep" : ""}" data-cdone="${item.id}">${isDone ? "★ Dominada" : "☆ Dominar (+25 XP)"}</button>
+          </div>
+          <div class="question-text" style="font-size:1.08rem;">${item.q}</div>
+          <div class="answer-panel" style="margin-top:8px;">
+            <p class="pitch-speech" style="margin-top:0; font-size:0.96rem;">${item.a}</p>
+            <div class="fact-box"><strong>Frase remate:</strong> ${item.killer}</div>
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn btn-sm btn-primary" data-csay="${item.id}">▶ Escuchar Respuesta</button>
+            </div>
+          </div>
+        `;
+        div.querySelector(`[data-csay="${item.id}"]`).addEventListener("click", () => speak(item.a));
+        div.querySelector(`[data-cdone="${item.id}"]`).addEventListener("click", () => {
+          if (commDone.has(item.id)) { commDone.delete(item.id); sfx.soft(); persist(); }
+          else { commDone.add(item.id); sfx.win(); addXP(25, `Comisión #${item.id} dominada`); }
+          renderCommission();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function pickSurpriseComm() {
+      sfx.draw();
+      const pool = COMMISSION_QA.filter(q => !commDone.has(q.id));
+      const src = pool.length ? pool : COMMISSION_QA;
+      const picked = src[Math.floor(Math.random() * src.length)];
+      spotlightId = picked.id;
+      renderCommission();
+      speak(picked.q);
+    }
+    document.getElementById("random-comm-btn").addEventListener("click", pickSurpriseComm);
+
+    // =========================================================================
+    // TAB 3: TECHNICAL TRIVIA
+    // =========================================================================
+    let triviaIdx = 0;
+    let triviaAnswered = false;
+
+    function updateTriviaHeader() {
+      document.getElementById("trivia-streak").textContent = `Combo: ${state.triviaStreak}`;
+      document.getElementById("trivia-score").textContent = `Aciertos: ${state.triviaCorrect} / ${state.triviaTotal}`;
+    }
+
+    function renderTrivia() {
+      triviaAnswered = false;
+      const item = TRIVIA[triviaIdx % TRIVIA.length];
+      const keys = ["A", "B", "C", "D"];
+      const stage = document.getElementById("trivia-stage");
+      stage.innerHTML = `
+        <div class="paper-stage paper-pop">
+          <span class="badge badge-solid">Desafío ${(triviaIdx % TRIVIA.length) + 1} / ${TRIVIA.length}</span>
+          <div class="question-text">${item.q}</div>
+        </div>
+        <div class="quiz-grid" id="trivia-opts"></div>
+        <div id="trivia-fb"></div>
+      `;
+      const grid = document.getElementById("trivia-opts");
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "quiz-opt";
+        b.innerHTML = `<span class="quiz-key">${keys[i]}</span><span>${opt}</span>`;
+        b.addEventListener("click", () => {
+          if (triviaAnswered) return;
+          triviaAnswered = true;
+          state.triviaTotal++;
+          const ok = i === item.ans;
+          if (ok) {
+            state.triviaCorrect++; state.triviaStreak++; state.streak++;
+            b.classList.add("correct"); sfx.win(); addXP(20, "¡Cifra exacta!");
+          } else {
+            state.triviaStreak = 0; state.streak = 0;
+            b.classList.add("wrong"); sfx.soft(); persist();
+            grid.children[item.ans].classList.add("correct");
+          }
+          updateTriviaHeader();
+          document.getElementById("trivia-fb").innerHTML = `
+            <div class="answer-panel paper-pop" style="margin-top:14px;">
+              <span class="badge ${ok ? "badge-lime" : "badge-solid"}">${ok ? "✓ ¡Correcto! +20 XP" : "↻ Dato oficial"}</span>
+              <p class="pitch-speech" style="margin:8px 0 12px;">${item.why}</p>
+              <button type="button" class="btn btn-primary btn-sm" id="trivia-next">Siguiente Desafío →</button>
+            </div>
+          `;
+          document.getElementById("trivia-next").addEventListener("click", () => { sfx.draw(); triviaIdx++; renderTrivia(); });
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: DEMO CHECKLIST & INVARIANTS
+    // =========================================================================
+    function renderDemo() {
+      document.getElementById("demo-count-badge").textContent = `${demoDone.size} / ${DEMO_STEPS.length} ensayados`;
+      const list = document.getElementById("demo-steps-list");
+      list.innerHTML = "";
+      DEMO_STEPS.forEach(s => {
+        const checked = demoDone.has(s.id);
+        const label = document.createElement("label");
+        label.className = "check-item" + (checked ? " checked" : "");
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""}>
+          <div>
+            <div class="row" style="margin-bottom:3px;">
+              <span class="badge ${checked ? "badge-solid" : "badge-lime"}">Paso ${s.id} · ${s.role}</span>
+              <strong>${s.title}</strong>
+            </div>
+            <div class="es-line">${s.desc}</div>
+          </div>
+        `;
+        label.querySelector("input").addEventListener("change", e => {
+          if (e.target.checked) { demoDone.add(s.id); sfx.win(); addXP(20, `Demo paso ${s.id} listo`); }
+          else { demoDone.delete(s.id); sfx.soft(); persist(); }
+          renderDemo();
+        });
+        list.appendChild(label);
+      });
+
+      document.getElementById("invariants-list").innerHTML = INVARIANTS.map(inv => `
+        <div class="fact-box" style="margin-bottom:8px;">
+          <strong>${inv.title}</strong>
+          <div class="es-line" style="color:var(--ink);">${inv.desc}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("criteria-list").innerHTML = ACCEPTANCE.map((c, i) => `
+        <div class="session-row"><div><span class="badge badge-lime">${i + 1}</span> <strong style="margin-left:6px;">${c}</strong></div></div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // TAB 5: PERSISTENT TIMER + HOURS + SHARED JSON BACKUP
+    // =========================================================================
+    function getElapsedTimerSec() {
+      let sec = state.timerAccumSec || 0;
+      if (state.timerStartedAt) sec += Math.floor((Date.now() - state.timerStartedAt) / 1000);
+      return Math.max(0, sec);
+    }
+    function formatClock(sec) {
+      return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(v => String(v).padStart(2, "0")).join(":");
+    }
+    function updateTimerUI() {
+      const sec = getElapsedTimerSec();
+      const running = Boolean(state.timerStartedAt);
+      document.getElementById("timer-display").textContent = formatClock(sec);
+      document.getElementById("timer-status-badge").textContent = running ? "Ensayando en vivo..." : (sec > 0 ? "Pausado (listo para guardar)" : "Cronómetro en pausa");
+      document.getElementById("timer-toggle-btn").textContent = running ? "⏸ Pausar" : (sec > 0 ? "▶ Continuar" : "▶ Iniciar Cronómetro");
+      document.getElementById("timer-save-btn").disabled = sec < 60;
+    }
+    setInterval(updateTimerUI, 1000);
+
+    document.getElementById("timer-toggle-btn").addEventListener("click", () => {
+      sfx.pop();
+      if (state.timerStartedAt) { state.timerAccumSec = getElapsedTimerSec(); state.timerStartedAt = null; }
+      else { state.timerStartedAt = Date.now(); }
+      persist(); updateTimerUI();
+    });
+    document.getElementById("timer-save-btn").addEventListener("click", () => {
+      const mins = Math.max(1, Math.round(getElapsedTimerSec() / 60));
+      state.timerAccumSec = 0; state.timerStartedAt = null;
+      addStudyMinutes(mins, "Cronómetro defensa"); updateTimerUI();
+    });
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      sfx.soft(); state.timerAccumSec = 0; state.timerStartedAt = null; persist(); updateTimerUI();
+    });
+    document.querySelectorAll("[data-add-min]").forEach(btn => {
+      btn.addEventListener("click", () => addStudyMinutes(Number(btn.dataset.addMin), `Bloque (${btn.textContent.trim()})`));
+    });
+    document.getElementById("manual-add-btn").addEventListener("click", () => {
+      const h = parseFloat(document.getElementById("manual-hours-input").value);
+      const note = document.getElementById("manual-note-input").value;
+      if (!h || h <= 0) return;
+      addStudyMinutes(Math.round(h * 60), note || `Registro manual (${h} h)`);
+      document.getElementById("manual-note-input").value = "";
+    });
+
+    function renderHoursPanel() {
+      const totalH = state.studyMinutesTotal / 60;
+      const pct = Math.min(100, Math.round((totalH / GOAL_HOURS) * 100));
+      document.getElementById("goal-pct-badge").textContent = `${pct}% Meta (${totalH.toFixed(1)} h)`;
+      const curLv = getLevelForHours(totalH);
+      const lGrid = document.getElementById("levels-grid");
+      lGrid.innerHTML = "";
+      HOUR_LEVELS.forEach(lv => {
+        const tile = document.createElement("div");
+        tile.className = "level-tile" + (lv.lv === curLv.lv ? " current" : totalH >= lv.minH ? " reached" : "");
+        tile.innerHTML = `<div style="font-size:0.72rem; font-weight:900; text-transform:uppercase;">NVL ${lv.lv}</div><div style="font-size:0.95rem; font-weight:900; margin:2px 0;">${lv.name}</div><div style="font-size:0.78rem; font-weight:800;">${lv.lv === "MAX" ? "20.0 h ★" : `${lv.minH}h – ${lv.maxH}h`}</div>`;
+        lGrid.appendChild(tile);
+      });
+
+      const sList = document.getElementById("sessions-list");
+      if (!state.sessions.length) {
+        sList.innerHTML = '<p class="es-line">Aún no registras sesiones de defensa. Usa el cronómetro o los botones rápidos arriba.</p>';
+      } else {
+        sList.innerHTML = "";
+        state.sessions.slice(0, 15).forEach(s => {
+          const row = document.createElement("div");
+          row.className = "session-row";
+          const hLabel = s.minutes >= 60 ? `${(s.minutes / 60).toFixed(s.minutes % 60 === 0 ? 0 : 1)} h` : `${s.minutes} min`;
+          row.innerHTML = `<div><span class="badge badge-lime">+${hLabel}</span> <strong style="margin-left:6px;">${s.note}</strong> <span class="es-line" style="margin-left:6px;">${s.date} · ${s.time}</span></div><button type="button" class="btn btn-sm" data-del="${s.id}">Quitar</button>`;
+          row.querySelector(`[data-del="${s.id}"]`).addEventListener("click", () => {
+            const idx = state.sessions.findIndex(x => x.id === s.id);
+            if (idx !== -1) {
+              const rem = state.sessions.splice(idx, 1)[0];
+              state.studyMinutesTotal = Math.max(0, Math.round((state.studyMinutesTotal - rem.minutes) * 10) / 10);
+              if (state.dailyMinutes[rem.date]) state.dailyMinutes[rem.date] = Math.max(0, Math.round((state.dailyMinutes[rem.date] - rem.minutes) * 10) / 10);
+              sfx.soft(); persist(); renderHoursPanel();
+            }
+          });
+          sList.appendChild(row);
+        });
+      }
+    }
+
+    // Export / Import Shared Backup (Both Inglés & Título)
+    document.getElementById("export-btn").addEventListener("click", () => {
+      sfx.pop();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        ingles: JSON.parse(localStorage.getItem("brandon_ingles_quest_v2") || "null"),
+        titulo: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `brandon-quest-respaldo-${todayKey()}.json`; a.click();
+      URL.revokeObjectURL(url); showToast("Respaldo JSON descargado");
+    });
+
+    document.getElementById("import-input").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.ingles) localStorage.setItem("brandon_ingles_quest_v2", JSON.stringify(data.ingles));
+          if (data.titulo) {
+            state = Object.assign(defaultState(), data.titulo);
+            pitchDone = new Set(state.pitchDone || []);
+            commDone = new Set(state.commDone || []);
+            demoDone = new Set(state.demoDone || []);
+            localStorage.setItem(STORE_KEY, JSON.stringify(state));
+          }
+          sfx.fanfare(); updateHUD(); renderPitch(); renderCommission(); renderDemo(); renderHoursPanel();
+          showToast("¡Progreso restaurado con éxito!");
+        } catch (_) { alert("Archivo de respaldo inválido."); }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    // Init
+    updateHUD();
+    updateTimerUI();
+    updateTriviaHeader();
+    renderPitch();
+    renderCommission();
+    renderTrivia();
+    renderDemo();
+    renderHoursPanel();
+    const savedTab = document.getElementById(state.activeTab);
+    if (savedTab) selectTab(savedTab, false, true);
+  </script>
+</body>
+</html>
