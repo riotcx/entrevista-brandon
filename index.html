@@ -783,7 +783,22 @@
     .oral-topic .row { gap: 4px; margin-top: 6px; }
     .oral-topic .badge { white-space: nowrap; }
     .mic-actions { margin-top: 8px; }
-    .mic-transcript { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .mic-reading { display: grid; gap: 10px; }
+    .mic-reading > * { min-width: 0; }
+    .mic-reading .mic-box { border-style: solid; }
+    .mic-transcript {
+      margin: 8px 0 0;
+      color: var(--ink);
+      font-size: 1.12rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .mic-transcript mark { background: var(--lime-soft); color: var(--lime-deep); font-weight: 800; }
+    .mic-guide-words { overflow-wrap: anywhere; }
+    @media (min-width: 800px) {
+      .mic-reading.show-guide:not(.no-transcript) { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
 
     .mic-box { margin-top: 12px; background: var(--white); border: 2px dashed var(--lime-border-strong); border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; }
     .word-hit { background: var(--lime-soft); color: var(--lime-deep); font-weight: 800; padding: 1px 5px; border-radius: 6px; display: inline-block; margin: 2px 1px; }
@@ -1949,13 +1964,18 @@
       const dateFormat = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: "medium" });
       const literal = text => text.split(/\r\n|\n|\r/).map(line => `    ${line}`).join("\n");
       for (const [index, attempt] of ordered.entries()) {
+        const { words } = compareAnswer(attempt.reference, attempt.transcript);
+        const recognized = words.filter(word => word.matched).map(word => word.text);
+        const pending = words.filter(word => !word.matched).map(word => word.text);
         lines.push(
           "", `## Intento ${index + 1} · Tópico ${attempt.topic} · Pregunta ${attempt.questionId}`, "",
           `- Fecha: ${dateFormat.format(new Date(attempt.date))} (${attempt.date})`,
           `- Coincidencia de palabras: ${attempt.score}%`,
           "", "**Pregunta**", "", literal(attempt.question),
           "", "**Respuesta de referencia**", "", literal(attempt.reference),
-          "", "**Mi respuesta transcrita**", "", literal(attempt.transcript)
+          "", "**Mi respuesta transcrita**", "", literal(attempt.transcript),
+          "", "**Palabras de la guía reconocidas**", "", literal(recognized.join(" ") || "Ninguna"),
+          "", "**Palabras de la guía por repasar**", "", literal(pending.join(" ") || "Ninguna")
         );
       }
       const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
@@ -2124,27 +2144,34 @@
           <div class="row" style="margin-top:14px;">
             <button type="button" class="btn btn-primary" id="cup-play-q">▶ Escuchar pregunta · voz del profe</button>
             <button type="button" class="btn" id="cup-toggle-q">${cupRevealQ ? "Ocultar Pregunta" : "Destapar Pregunta"}</button>
-            <button type="button" class="btn btn-soft" id="cup-toggle-a">${cupRevealA ? "Ocultar Respuesta" : "Ver Mi Respuesta"}</button>
+            <button type="button" class="btn btn-soft" id="cup-toggle-a" aria-expanded="${cupRevealA}" aria-controls="cup-answer-guide">${cupRevealA ? "Ocultar guía" : "Leer respuesta guía"}</button>
             ${speechRecSupported ? '<button type="button" class="btn" id="cup-mic-btn">● Probar micrófono</button>' : ""}
           </div>
           <p class="es-line" role="status" id="cup-mic-status"></p>
-          <p class="es-line mic-transcript" id="cup-mic-live" hidden></p>
+          <div class="mic-reading" id="cup-mic-reading">
+            <div class="mic-box" id="cup-mic-transcription" hidden>
+              <div class="row-between">
+                <strong id="cup-mic-transcript-title">Transcripción en vivo</strong>
+                <span class="badge" id="cup-mic-matches"></span>
+              </div>
+              <p class="mic-transcript" id="cup-mic-live"></p>
+            </div>
+            <div class="answer-panel" id="cup-answer-guide" hidden>
+              <div class="row-between">
+                <strong>Respuesta guía</strong>
+                <div class="row">
+                  <button type="button" class="btn btn-sm btn-primary" id="cup-play-a">▶ Escuchar</button>
+                  <button type="button" class="btn btn-sm" id="cup-shadow-a">↻ Repetir 3×</button>
+                </div>
+              </div>
+              <p class="answer-en mic-guide-words" id="cup-mic-guide-words"></p>
+              <div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>
+              <p class="es-line">${q.aEs}</p>
+            </div>
+          </div>
+          <div class="mic-guide-words" id="cup-mic-comparison" hidden></div>
           <div id="cup-mic-out"></div>
         </div>
-        ${cupRevealA ? `
-          <div class="answer-panel paper-pop">
-            <div class="row-between">
-              <span class="badge badge-solid">Tu Respuesta Oficial</span>
-              <div class="row">
-                <button type="button" class="btn btn-sm btn-primary" id="cup-play-a">▶ Escuchar</button>
-                <button type="button" class="btn btn-sm" id="cup-shadow-a">↻ Repetir 3×</button>
-              </div>
-            </div>
-            <p class="answer-en">${q.a}</p>
-            <div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>
-            <p class="es-line">${q.aEs}</p>
-          </div>
-        ` : ""}
         <div class="row-between" style="margin-top:16px;">
           <div class="row">
             <button type="button" class="btn btn-primary" id="cup-mark-ok">✓ ¡Me salió fluida! (+30 XP)</button>
@@ -2162,11 +2189,12 @@
         shield.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } });
       }
       document.getElementById("cup-toggle-q").addEventListener("click", () => { sfx.pop(); cupRevealQ = !cupRevealQ; renderCup(); });
-      document.getElementById("cup-toggle-a").addEventListener("click", () => { sfx.pop(); cupRevealA = !cupRevealA; renderCup(); });
-      if (cupRevealA) {
-        document.getElementById("cup-play-a").addEventListener("click", () => speak(q.a));
-        document.getElementById("cup-shadow-a").addEventListener("click", () => shadowRepeat(q.a, 3));
-      }
+      document.getElementById("cup-toggle-a").addEventListener("click", () => {
+        cupRevealA = !cupRevealA;
+        renderMicFeedback();
+      });
+      document.getElementById("cup-play-a").addEventListener("click", () => speak(q.a));
+      document.getElementById("cup-shadow-a").addEventListener("click", () => shadowRepeat(q.a, 3));
       document.getElementById("cup-mark-ok").addEventListener("click", () => {
         cupResults[cupIdx] = "ok"; mastered.add(q.id); state.streak++;
         sfx.win(); addXP(30, "¡Respuesta fluida!"); advanceCup();
@@ -2214,6 +2242,7 @@
       const status = document.getElementById("cup-mic-status");
       const output = document.getElementById("cup-mic-out");
       const button = document.getElementById("cup-mic-btn");
+      renderMicFeedback();
       if (!button) {
         if (status) status.textContent = "El micrófono de práctica no está disponible en este navegador.";
         return;
@@ -2222,7 +2251,6 @@
       button.disabled = Boolean(activeCapture?.stopping);
       button.textContent = activeCapture ? "■ Terminar y evaluar" : "● Probar micrófono";
       status.textContent = micNotice;
-      renderLiveTranscript();
       output.replaceChildren();
       if (!micDraft) return;
 
@@ -2230,16 +2258,6 @@
       result.className = "mic-box";
       const scoreLine = document.createElement("strong");
       scoreLine.textContent = `Coincidencia de palabras: ${micDraft.attempt.score}% · +${micDraft.xp} XP`;
-      const spokenLine = document.createElement("p");
-      spokenLine.className = "mic-transcript";
-      spokenLine.textContent = `Escuchado: ${micDraft.attempt.transcript}`;
-      const words = document.createElement("div");
-      for (const { text, matched } of micDraft.words) {
-        const word = document.createElement("span");
-        word.className = matched ? "word-hit" : "word-miss";
-        word.textContent = text;
-        words.append(word, " ");
-      }
       const actions = document.createElement("div");
       actions.className = "row mic-actions";
       const save = document.createElement("button");
@@ -2249,15 +2267,57 @@
       save.disabled = micDraft.saved;
       save.addEventListener("click", () => saveMicDraft(save));
       actions.appendChild(save);
-      result.append(scoreLine, spokenLine, words, actions);
+      result.append(scoreLine, actions);
       output.appendChild(result);
     }
 
-    function renderLiveTranscript() {
+    function renderMicFeedback() {
+      const guide = document.getElementById("cup-answer-guide");
+      if (!guide) return;
+      const question = cupSteps[cupIdx].data;
+      const transcript = micDraft?.attempt.transcript || activeCapture?.preview || "";
+      const feedback = micDraft?.feedback || compareAnswer(question.a, transcript);
+      const hasTranscript = Boolean(activeCapture || micDraft);
+      const toggle = document.getElementById("cup-toggle-a");
+      toggle.textContent = cupRevealA ? "Ocultar guía" : "Leer respuesta guía";
+      toggle.setAttribute("aria-expanded", String(cupRevealA));
+      guide.hidden = !cupRevealA;
+      const reading = document.getElementById("cup-mic-reading");
+      reading.classList.toggle("show-guide", cupRevealA);
+      reading.classList.toggle("no-transcript", !hasTranscript);
+
+      document.getElementById("cup-mic-transcription").hidden = !hasTranscript;
+      document.getElementById("cup-mic-transcript-title").textContent = micDraft ?
+        "Tu respuesta transcrita" : "Transcripción en vivo · provisional";
+      document.getElementById("cup-mic-matches").textContent =
+        `${feedback.matches} / ${feedback.words.length} palabras de la guía`;
       const live = document.getElementById("cup-mic-live");
-      const preview = activeCapture?.preview || "";
-      live.hidden = !preview;
-      live.textContent = preview ? `Escuchando: ${preview}` : "";
+      live.replaceChildren();
+      for (const { text, matched } of feedback.spoken) {
+        if (matched) {
+          const word = document.createElement("mark");
+          word.textContent = text;
+          live.appendChild(word);
+        } else {
+          live.append(text);
+        }
+      }
+      if (activeCapture && !transcript) live.textContent = "Tu respuesta aparecerá aquí al hablar.";
+
+      const comparison = document.getElementById("cup-mic-comparison");
+      comparison.hidden = !micDraft || cupRevealA;
+      const wordsPanel = cupRevealA ? document.getElementById("cup-mic-guide-words") : comparison;
+      wordsPanel.replaceChildren();
+      if (!hasTranscript) {
+        wordsPanel.textContent = question.a;
+        return;
+      }
+      for (const { text, matched } of feedback.words) {
+        const word = document.createElement("span");
+        word.className = matched ? "word-hit" : "word-miss";
+        word.textContent = text;
+        wordsPanel.append(word, " ");
+      }
     }
 
     function saveMicDraft(button) {
@@ -2279,19 +2339,38 @@
       button.disabled = true;
     }
 
-    function evaluateSpokenAnswer(question, transcript) {
+    function compareAnswer(reference, transcript) {
       const clean = text => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const spoken = new Map();
-      for (const word of transcript.split(/\s+/).map(clean).filter(Boolean)) {
-        spoken.set(word, (spoken.get(word) ?? 0) + 1);
-      }
-      const words = question.a.split(/\s+/).map(text => {
+      const referenceWords = reference.split(/\s+/);
+      const remaining = new Map();
+      for (const text of referenceWords) {
         const word = clean(text);
-        const remaining = spoken.get(word) ?? 0;
-        if (remaining > 0) spoken.set(word, remaining - 1);
-        return { text, matched: remaining > 0 };
+        if (word) remaining.set(word, (remaining.get(word) ?? 0) + 1);
+      }
+      const recognized = new Map();
+      const spoken = transcript.split(/(\s+)/).filter(Boolean).map(text => {
+        const word = clean(text);
+        const count = remaining.get(word) ?? 0;
+        if (count === 0) return { text, matched: false };
+        remaining.set(word, count - 1);
+        recognized.set(word, (recognized.get(word) ?? 0) + 1);
+        return { text, matched: true };
       });
-      const score = Math.round(100 * words.filter(word => word.matched).length / words.length);
+      let matches = 0;
+      const words = referenceWords.map(text => {
+        const word = clean(text);
+        const count = recognized.get(word) ?? 0;
+        if (count === 0) return { text, matched: false };
+        recognized.set(word, count - 1);
+        matches++;
+        return { text, matched: true };
+      });
+      return { matches, spoken, words };
+    }
+
+    function evaluateSpokenAnswer(question, transcript) {
+      const feedback = compareAnswer(question.a, transcript);
+      const score = Math.round(100 * feedback.matches / feedback.words.length);
       const xp = Math.round(score * 20 / 100);
       micDraft = {
         attempt: {
@@ -2303,7 +2382,7 @@
           transcript,
           score
         },
-        words,
+        feedback,
         xp,
         saved: false
       };
@@ -2367,7 +2446,7 @@
         }
         capture.finalTranscript = segments.join(" ").trim();
         capture.preview = [...segments, ...interim].join(" ").trim();
-        renderLiveTranscript();
+        renderMicFeedback();
       };
       recognition.onerror = event => {
         if (activeCapture !== capture) return;
