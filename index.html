@@ -784,8 +784,6 @@
     .oral-topic .badge { white-space: nowrap; }
     .mic-actions { margin-top: 8px; }
     .mic-transcript { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .teacher-audio-settings { margin-top: 12px; }
-    .teacher-audio-settings input { max-width: 100%; }
 
     .mic-box { margin-top: 12px; background: var(--white); border: 2px dashed var(--lime-border-strong); border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; }
     .word-hit { background: var(--lime-soft); color: var(--lime-deep); font-weight: 800; padding: 1px 5px; border-radius: 6px; display: inline-block; margin: 2px 1px; }
@@ -1314,7 +1312,6 @@
     let voices = [];
     let selectedVoice = null;
     let questionAudio = null;
-    const localTeacherAudio = new Map();
     let shadowTimer = null;
     let speakDelayTimer = null;
     let toastTimer = null;
@@ -1808,7 +1805,7 @@
       cancelCupCapture();
       stopSpeech();
       const id = String(question.id).padStart(2, "0");
-      const source = localTeacherAudio.get(question.id) || `./audio/profe/pregunta-${id}.mp3`;
+      const source = `./audio/profe/pregunta-${id}.mp3`;
       const audio = new Audio(source);
       audio.playbackRate = rateOverride ?? state.speechRate;
       questionAudio = audio;
@@ -2125,7 +2122,7 @@
             </div>
           `}
           <div class="row" style="margin-top:14px;">
-            <button type="button" class="btn btn-primary" id="cup-play-q">▶ Escuchar Pregunta</button>
+            <button type="button" class="btn btn-primary" id="cup-play-q">▶ Escuchar pregunta · voz del profe</button>
             <button type="button" class="btn" id="cup-toggle-q">${cupRevealQ ? "Ocultar Pregunta" : "Destapar Pregunta"}</button>
             <button type="button" class="btn btn-soft" id="cup-toggle-a">${cupRevealA ? "Ocultar Respuesta" : "Ver Mi Respuesta"}</button>
             ${speechRecSupported ? '<button type="button" class="btn" id="cup-mic-btn">● Probar micrófono</button>' : ""}
@@ -2133,16 +2130,6 @@
           <p class="es-line" role="status" id="cup-mic-status"></p>
           <p class="es-line mic-transcript" id="cup-mic-live" hidden></p>
           <div id="cup-mic-out"></div>
-          <details class="teacher-audio-settings">
-            <summary>Usar audio del profe</summary>
-            <p class="es-line">Elige el audio de esta pregunta. Se usa en esta sesión, desde tu dispositivo.</p>
-            <div class="row">
-              <label for="cup-teacher-input">Archivo de audio</label>
-              <input id="cup-teacher-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg">
-              <button type="button" class="btn btn-sm" id="cup-teacher-remove">Quitar audio local</button>
-            </div>
-            <p class="es-line" role="status" id="cup-teacher-status"></p>
-          </details>
         </div>
         ${cupRevealA ? `
           <div class="answer-panel paper-pop">
@@ -2167,36 +2154,7 @@
         </div>
       `;
 
-      const questionButton = document.getElementById("cup-play-q");
-      questionButton.addEventListener("click", () => playQuestion(q));
-      const teacherInput = document.getElementById("cup-teacher-input");
-      const teacherRemove = document.getElementById("cup-teacher-remove");
-      const teacherStatus = document.getElementById("cup-teacher-status");
-      function updateTeacherAudio() {
-        const selected = localTeacherAudio.has(q.id);
-        teacherRemove.disabled = !selected;
-        teacherStatus.textContent = selected ? "Audio local cargado para esta pregunta." : "";
-        questionButton.textContent = selected ? "▶ Escuchar pregunta · audio local" : "▶ Escuchar pregunta · voz del profe";
-      }
-      function removeTeacherAudio() {
-        if (!localTeacherAudio.has(q.id)) return;
-        stopSpeech();
-        URL.revokeObjectURL(localTeacherAudio.get(q.id));
-        localTeacherAudio.delete(q.id);
-      }
-      teacherInput.addEventListener("change", () => {
-        const file = teacherInput.files[0];
-        if (!file) return;
-        removeTeacherAudio();
-        localTeacherAudio.set(q.id, URL.createObjectURL(file));
-        teacherInput.value = "";
-        updateTeacherAudio();
-      });
-      teacherRemove.addEventListener("click", () => {
-        removeTeacherAudio();
-        updateTeacherAudio();
-      });
-      updateTeacherAudio();
+      document.getElementById("cup-play-q").addEventListener("click", () => playQuestion(q));
       const shield = document.getElementById("cup-q-shield");
       if (shield) {
         const reveal = () => { sfx.pop(); cupRevealQ = true; renderCup(); };
