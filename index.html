@@ -3729,33 +3729,221 @@
       return button;
     }
 
-    function compareAnswer(reference, transcript) {
-      const clean = text => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const referenceWords = reference.split(/\s+/);
-      const remaining = new Map();
-      for (const text of referenceWords) {
-        const word = clean(text);
-        if (word) remaining.set(word, (remaining.get(word) ?? 0) + 1);
+    // =========================================================================
+    // HIGH-PRECISION PHONETIC SPEECH ENGINE (SHARED: MISION VASO + OJO HALCON)
+    // =========================================================================
+    const PHONETIC_PHRASES = [
+      [/\b(?:in\s+a\s+cap|in\s+a\s+cup|in\s+a\s+cab|in\s+a\s+camp|in\s+cap|inner\s+cap|en\s+a\s+cap|an\s+a\s+cap|i\s+n\s+a\s+c\s+a\s+p|in\s+a\s+trap|in\s+the\s+cap|in\s+up|ina\s+cap|ina\s+cup)\b/gi, "INACAP"],
+      [/\b(?:twenty[\s-]+two|20[\s-]+two|20\s+2)\b/gi, "22"],
+      [/\b(?:problem[\s-]+solving|problems[\s-]+solving)\b/gi, "problem-solving"],
+      [/\b(?:fire[\s-]+base|fair[\s-]+base|five[\s-]+base)\b/gi, "Firebase"],
+      [/\b(?:fala[\s-]+bella|fala[\s-]+vela|pala[\s-]+bella|favela|farabella|falabela)\b/gi, "Falabella"],
+      [/\b(?:m\s+m\s+a|em\s+em\s+a|m\.m\.a\.?)\b/gi, "MMA"],
+      [/\b(?:intern[\s-]+ship|entering\s+ship|in\s+turn\s+ship|internet\s+ship)\b/gi, "internship"],
+      [/\b(?:re[\s-]+act)\b/gi, "React"],
+      [/\b(?:la\s+selena|la\s+sirena|la\s+celina|la\s+salina)\b/gi, "La Serena"],
+      [/\b(?:upload\s+it|up\s+loaded|up\s+load)\b/gi, "uploaded"],
+      [/\b(?:manage\s+it)\b/gi, "managed"],
+      [/\b(?:team[\s-]+work|teen[\s-]+work)\b/gi, "teamwork"],
+      [/\b(?:soft[\s-]+ware)\b/gi, "software"],
+      [/\b(?:cellar\s+center|sailor\s+center|celer\s+center|seller\s+centre)\b/gi, "Seller Center"],
+      [/\b(?:be\s+old|bill\s+real|built\s+real)\b/gi, m => m.toLowerCase().includes("real") ? "build real" : "build"],
+      [/\b(?:a\s+lone)\b/gi, "alone"],
+      [/\b(?:the\s+green|the\s+gree)\b/gi, "degree"]
+    ];
+
+    const SPEECH_ALIASES = {
+      "22": ["22", "twentytwo", "twenty", "two"],
+      "brandon": ["brandon", "brando", "brendan", "branden", "brand"],
+      "burgos": ["burgos", "burgers", "burger", "burrows", "borgo", "burroughs", "burlap", "bargo", "borgos", "burgas"],
+      "inacap": ["inacap", "inacup", "enacap", "anacap", "inakapp", "inacab", "innocap", "inecap", "incap", "knapsack", "inaca", "inakap"],
+      "serena": ["serena", "selena", "sirena", "serene", "celina", "salina"],
+      "build": ["build", "built", "bill", "billed", "bills", "field", "guild", "bild", "beel", "bield", "veal", "feel", "wheel"],
+      "mma": ["mma", "anime", "em", "ema", "mama", "enemy"],
+      "falabella": ["falabella", "falabela", "favela", "marbella", "palabella", "farabella", "isabella"],
+      "seller": ["seller", "cellar", "sailor", "saler", "sellar", "celer", "taylor"],
+      "center": ["center", "centre", "sender", "senter"],
+      "flutter": ["flutter", "flatter", "fluter", "floater", "platter", "clutter", "blatter", "flotter"],
+      "firebase": ["firebase", "fireball", "fireface", "fairbase", "fivebase"],
+      "react": ["react", "reacted", "riact", "reakt", "redact"],
+      "chose": ["chose", "choose", "shows", "chosed", "chosen", "choice", "shoes"],
+      "career": ["career", "carrier", "courier", "korea", "carer"],
+      "software": ["software", "softwear", "sovereign"],
+      "development": ["development", "develop", "developing", "developments"],
+      "developer": ["developer", "develop", "developers"],
+      "applications": ["applications", "application", "apps"],
+      "studies": ["studies", "study", "studied", "staddies"],
+      "semester": ["semester", "semesters", "master"],
+      "developed": ["developed", "develop", "develops", "developing"],
+      "teamwork": ["teamwork", "team", "teenwork"],
+      "team": ["team", "teen", "tim", "theme"],
+      "prepare": ["prepare", "prepares", "prepared", "prefer"],
+      "preparing": ["preparing", "prepare", "prepared"],
+      "real": ["real", "reel", "rio", "really", "rill"],
+      "degree": ["degree", "agree", "thegree", "degraded", "green"],
+      "project": ["project", "projects", "projected"],
+      "projects": ["projects", "project"],
+      "internship": ["internship", "intern", "internships", "intership", "inership"],
+      "uploaded": ["uploaded", "upload", "uploads", "uploading", "applauded"],
+      "managed": ["managed", "manage", "manages", "managing", "manager"],
+      "stock": ["stock", "stuck", "stalk", "stop", "stocks", "store", "talk"],
+      "offer": ["offer", "offers", "offered", "author"],
+      "offers": ["offers", "offer", "offered"],
+      "proficient": ["proficient", "proficiency", "efficient", "sufficient", "profession"],
+      "adaptability": ["adaptability", "adaptable", "stability", "adapt"],
+      "adaptable": ["adaptable", "adaptability", "adoptable", "adapt"],
+      "calm": ["calm", "come", "com", "palm", "cam", "call", "column"],
+      "tasks": ["tasks", "task", "tax", "tacks", "text", "asks"],
+      "follow": ["follow", "followed", "follows", "fall", "hollow", "fellow"],
+      "clear": ["clear", "clean", "click", "clever", "dear"],
+      "plan": ["plan", "plant", "plane", "planned"],
+      "organized": ["organized", "organize", "organised", "organise", "organizing"],
+      "organize": ["organize", "organized", "organise", "organising"],
+      "creative": ["creative", "create", "creativity", "created"],
+      "focused": ["focused", "focus", "focussed", "focusing"],
+      "nervous": ["nervous", "nerves", "neighbors"],
+      "public": ["public", "republic", "publish"],
+      "improve": ["improve", "improved", "improves", "improving", "prove"],
+      "answers": ["answers", "answer", "answered"],
+      "prefer": ["prefer", "preferred", "prefers", "prepare", "refer"],
+      "results": ["results", "result", "resort", "resolve"],
+      "alone": ["alone", "along", "loan"],
+      "stability": ["stability", "stable", "ability"],
+      "stable": ["stable", "stability", "table"],
+      "grow": ["grow", "go", "glow", "grown", "crowd", "row"],
+      "professionally": ["professionally", "professional", "profession"],
+      "five": ["five", "5", "fine", "fight", "file"],
+      "years": ["years", "year", "ears", "gears"],
+      "videos": ["videos", "video", "vids"],
+      "technology": ["technology", "technological", "technologies"],
+      "engineering": ["engineering", "engineer", "engineers"],
+      "computer": ["computer", "computers", "computing"],
+      "skills": ["skills", "skill", "kills", "skis"],
+      "stay": ["stay", "state", "stage", "day", "say"],
+      "work": ["work", "walk", "word", "world", "works", "worked"],
+      "working": ["working", "walking", "work"],
+      "well": ["well", "will", "wealth", "wall", "wheel"],
+      "help": ["help", "held", "health", "helps"],
+      "people": ["people", "peoples", "pupil"],
+      "learn": ["learn", "learned", "learns", "turn", "burn"],
+      "last": ["last", "lost", "fast", "past"],
+      "subject": ["subject", "subjects", "object"],
+      "favorite": ["favorite", "favourite", "favorites"]
+    };
+
+    function speechClean(text) {
+      return String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function speechEditDist(a, b) {
+      if (a === b) return 0;
+      if (Math.abs(a.length - b.length) > 2) return 3;
+      const m = a.length, n = b.length;
+      let prev = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const cur = [i];
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        }
+        prev = cur;
       }
-      const recognized = new Map();
-      const spoken = transcript.split(/(\s+)/).filter(Boolean).map(text => {
-        const word = clean(text);
-        const count = remaining.get(word) ?? 0;
-        if (count === 0) return { text, matched: false };
-        remaining.set(word, count - 1);
-        recognized.set(word, (recognized.get(word) ?? 0) + 1);
-        return { text, matched: true };
+      return prev[n];
+    }
+
+    function normalizeSpeechText(text) {
+      let out = String(text || "");
+      for (const [pattern, replacement] of PHONETIC_PHRASES) {
+        out = out.replace(pattern, replacement);
+      }
+      return out;
+    }
+
+    function speechTokenMatches(expectedRaw, spokenRaw, allowFuzzy = true) {
+      const exp = speechClean(expectedRaw);
+      const sp = speechClean(spokenRaw);
+      if (!exp || !sp) return false;
+      if (exp === sp) return true;
+      const aliases = SPEECH_ALIASES[exp];
+      if (aliases && aliases.includes(sp)) return true;
+      if (expectedRaw.includes("-")) {
+        const parts = expectedRaw.split("-").map(speechClean).filter(Boolean);
+        if (parts.some(p => p === sp || (allowFuzzy && p.length >= 4 && speechEditDist(p, sp) <= 1))) return true;
+      }
+      if (allowFuzzy && exp.length >= 4 && sp.length >= 4) {
+        const maxDist = exp.length >= 7 ? 2 : 1;
+        if (speechEditDist(exp, sp) <= maxDist) return true;
+        if (exp.length >= 5 && sp.length >= 5 && exp.slice(0, 4) === sp.slice(0, 4)) return true;
+      }
+      return false;
+    }
+
+    function attachSpeechGrammar(recognition, reference) {
+      try {
+        const GrammarList = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+        if (!GrammarList) return;
+        const vocab = new Set(
+          String(reference || "").split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9-]/g, "")).filter(Boolean)
+        );
+        ["INACAP", "build", "Falabella", "Flutter", "Firebase", "React", "Brandon", "Burgos", "Serena", "MMA", "problem-solving"].forEach(w => vocab.add(w));
+        const grammar = `#JSGF V1.0; grammar interview; public <word> = ${[...vocab].join(" | ")} ;`;
+        const list = new GrammarList();
+        list.addFromString(grammar, 1);
+        recognition.grammars = list;
+      } catch (_) {}
+    }
+
+    function pickBestSpeechAlternative(result, reference) {
+      if (!result || result.length === 0) return "";
+      if (result.length === 1 || !reference) return result[0].transcript;
+      let bestText = result[0].transcript;
+      let bestScore = -1;
+      for (let k = 0; k < result.length; k++) {
+        const cand = result[k].transcript || "";
+        const { matches } = compareAnswer(reference, cand);
+        // Tie-break slightly in favor of earlier (higher confidence) alternatives
+        const score = matches * 10 - k * 0.1;
+        if (score > bestScore) {
+          bestScore = score;
+          bestText = cand;
+        }
+      }
+      return bestText;
+    }
+
+    function compareAnswer(reference, transcript) {
+      const normalized = normalizeSpeechText(transcript);
+      const referenceWords = reference.split(/\s+/);
+      const refState = referenceWords.map(text => ({ text, matched: false }));
+      const spokenTokens = normalized.split(/(\s+)/).filter(Boolean);
+
+      // Pass 1: exact normalized match
+      const spoken = spokenTokens.map(text => {
+        if (!speechClean(text)) return { text, matched: false, _sep: true };
+        const idx = refState.findIndex(r => !r.matched && speechClean(r.text) === speechClean(text));
+        if (idx !== -1) {
+          refState[idx].matched = true;
+          return { text, matched: true };
+        }
+        return { text, matched: false };
       });
-      let matches = 0;
-      const words = referenceWords.map(text => {
-        const word = clean(text);
-        const count = recognized.get(word) ?? 0;
-        if (count === 0) return { text, matched: false };
-        recognized.set(word, count - 1);
-        matches++;
-        return { text, matched: true };
-      });
-      return { matches, spoken, words };
+
+      // Pass 2: phonetic aliases & controlled fuzzy match for remaining words (INACAP, build, Falabella, etc.)
+      for (const s of spoken) {
+        if (s.matched || s._sep) continue;
+        const idx = refState.findIndex(r => !r.matched && speechTokenMatches(r.text, s.text, true));
+        if (idx !== -1) {
+          refState[idx].matched = true;
+          s.matched = true;
+        }
+      }
+
+      const matches = refState.filter(r => r.matched).length;
+      return {
+        matches,
+        spoken: spoken.map(({ text, matched }) => ({ text, matched })),
+        words: refState
+      };
     }
 
     function evaluateSpokenAnswer(question, transcript) {
@@ -3854,6 +4042,8 @@
       recognition.lang = "en-US";
       recognition.continuous = true;
       recognition.interimResults = true;
+      recognition.maxAlternatives = 5;
+      attachSpeechGrammar(recognition, question.a);
       micNotice = "Habla en inglés. Cuando acabes, presiona Terminar y evaluar.";
       renderCupMicrophone();
 
@@ -3863,7 +4053,8 @@
         const interim = [];
         for (let i = 0; i < event.results.length; i++) {
           const result = event.results[i];
-          (result.isFinal ? segments : interim).push(result[0].transcript);
+          const best = pickBestSpeechAlternative(result, question.a);
+          (result.isFinal ? segments : interim).push(best);
         }
         capture.finalTranscript = segments.join(" ").trim();
         capture.preview = [...segments, ...interim].join(" ").trim();
@@ -3881,7 +4072,10 @@
       recognition.onend = () => {
         if (activeCapture !== capture) return;
         activeCapture = null;
-        if (capture.finalTranscript) evaluateSpokenAnswer(question, capture.finalTranscript);
+        const captured = capture.preview.length > capture.finalTranscript.length
+          ? capture.preview
+          : capture.finalTranscript;
+        if (captured) evaluateSpokenAnswer(question, captured);
         else micNotice = "No se detectó voz. Puedes volver a intentar.";
         renderCupMicrophone();
       };
@@ -4217,41 +4411,12 @@
     }
 
     function hawkTokenMatches(expectedRaw, spokenWord) {
-      const exp = hawkNorm(expectedRaw);
-      const sp = hawkNorm(spokenWord);
-      if (!exp || !sp) return false;
-      if (exp === sp) return true;
-      const aliases = HAWK_ALIASES[exp];
-      if (aliases && aliases.includes(sp)) return true;
-      // Hyphenated words like "problem-solving"
-      if (expectedRaw.includes("-")) {
-        const parts = expectedRaw.split("-").map(hawkNorm).filter(Boolean);
-        if (parts.some(p => p === sp || (p.length >= 4 && hawkEditDist(p, sp) <= 1))) return true;
-      }
-      if (exp.length >= 4 && sp.length >= 4) {
-        const maxDist = exp.length >= 7 ? 2 : 1;
-        if (hawkEditDist(exp, sp) <= maxDist) return true;
-        if (exp.length >= 5 && sp.length >= 5 && exp.slice(0, 4) === sp.slice(0, 4)) return true;
-      }
-      return false;
+      return speechTokenMatches(expectedRaw, spokenWord, true);
     }
 
     function expandSpokenWords(transcript) {
-      const raw = String(transcript || "").toLowerCase().replace(/[-']/g, " ").split(/\s+/).map(hawkNorm).filter(Boolean);
-      const out = [];
-      for (let i = 0; i < raw.length; i++) {
-        out.push(raw[i]);
-        // Combine common two-word splits (e.g. "twenty two" -> "22", "fire base" -> "firebase", "in cap" -> "inacap")
-        if (i + 1 < raw.length) {
-          const pair = raw[i] + raw[i + 1];
-          if (pair === "twentytwo") out.push("22");
-          if (pair === "firebase") out.push("firebase");
-          if (pair === "falabella") out.push("falabella");
-          if (pair === "problemsolving") out.push("problemsolving");
-          if (pair === "inacap") out.push("inacap");
-        }
-      }
-      return out;
+      const normalized = normalizeSpeechText(transcript);
+      return normalized.toLowerCase().replace(/[-']/g, " ").split(/\s+/).map(speechClean).filter(Boolean);
     }
 
     function alignHawkProgress(tokens, litArr, spokenText) {
@@ -4410,13 +4575,16 @@
       rec.lang = "en-US";
       rec.continuous = true;
       rec.interimResults = true;
-      rec.maxAlternatives = 2;
+      rec.maxAlternatives = 5;
+      const currentQ = QUESTIONS.find(x => x.id === hawkRec.qId);
+      if (currentQ) attachSpeechGrammar(rec, currentQ.a);
 
       rec.onresult = event => {
         if (!hawkRec.active || hawkRec.recognition !== rec) return;
+        const refText = QUESTIONS.find(x => x.id === hawkRec.qId)?.a || "";
         let combined = "";
         for (let i = 0; i < event.results.length; i++) {
-          combined += event.results[i][0].transcript + " ";
+          combined += pickBestSpeechAlternative(event.results[i], refText) + " ";
         }
         hawkRec.lastTranscript = combined.trim();
         const aligned = alignHawkProgress(hawkRec.tokens, hawkRec.lit, hawkRec.lastTranscript);
