@@ -1085,6 +1085,102 @@
     .hawk-mini:hover { background: var(--lime-tint); }
     .hawk-mini.play { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
     .hawk-mini.star-on { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep-ledge); }
+    .hawk-mini.rec { background: var(--lime-soft); color: var(--lime-deep); border-color: var(--lime-border-strong); }
+    .hawk-mini.rec-live {
+      background: var(--lime-deep);
+      color: var(--white);
+      border-color: var(--lime-deep-ledge);
+    }
+    .hawk-score-pill {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--lime-tint);
+      color: var(--lime-deep);
+      border: 1px solid var(--lime-border-strong);
+    }
+    .hawk-score-pill.hit {
+      background: var(--lime);
+      color: var(--on-lime);
+      border-color: var(--lime-ledge);
+    }
+
+    /* Real-time Karaoke Word Illumination */
+    .hawk-rec-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      background: var(--white);
+      border: 2.5px solid var(--lime-border-strong);
+      border-bottom: 5px solid var(--lime-ledge);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hawk-rec-bar[hidden] { display: none; }
+    .hawk-rec-live-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--lime-tint);
+      border: 1.5px solid var(--lime-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 30px;
+      overflow-wrap: anywhere;
+    }
+    .hawk-row.is-recording {
+      background: var(--lime-tint);
+      outline: 3px solid var(--lime-ledge);
+      outline-offset: -3px;
+    }
+    .hawk-row.is-cleared {
+      background: var(--lime-soft);
+    }
+    .hw {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px 1px;
+      border-radius: 6px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .hw.hw-lit {
+      background: var(--lime);
+      color: var(--on-lime);
+      font-weight: 900;
+      box-shadow: 0 2px 0 var(--lime-ledge);
+    }
+    .hw.hw-next {
+      background: var(--lime-soft);
+      color: var(--lime-deep);
+      font-weight: 900;
+      border-bottom: 2.5px solid var(--lime-deep);
+    }
+    .hw.hw-cloze {
+      color: transparent;
+      background: var(--lime-tint);
+      border-bottom: 2px dashed var(--lime-border-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+    .hw.hw-cloze.hw-next {
+      background: var(--lime-soft);
+      border-bottom: 2.5px solid var(--lime-deep);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hw.hw-lit {
+        animation: hw-pop 0.18s cubic-bezier(0.2, 1.35, 0.4, 1);
+      }
+      @keyframes hw-pop {
+        0% { transform: scale(0.92); }
+        60% { transform: scale(1.07); }
+        100% { transform: scale(1); }
+      }
+    }
     .hawk-extras {
       background: var(--white);
       border: 2px solid var(--lime-border);
@@ -1443,10 +1539,27 @@
             <div class="row">
               <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-pron"> Pronunciación</label>
               <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-es"> Español</label>
+              <button type="button" class="btn btn-sm btn-deep" id="hawk-rec-all-btn">● Grabar en vivo (15)</button>
               <button type="button" class="btn btn-sm btn-primary" id="hawk-autoplay-btn">▶ Escuchar las 15 seguidas</button>
               <button type="button" class="btn btn-sm" id="hawk-copy-btn">Copiar 15</button>
             </div>
           </div>
+        </div>
+        <div class="hawk-rec-bar" id="hawk-rec-bar" hidden>
+          <div class="row-between">
+            <div class="row" style="gap:8px;">
+              <span class="badge badge-lime"><span class="speaking-dot"></span> <span id="hawk-rec-label">Grabando #1</span></span>
+              <span class="badge badge-solid" id="hawk-rec-pct">0% · 0/0 pal.</span>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm" id="hawk-rec-reset">↺ Reiniciar</button>
+              <button type="button" class="btn btn-sm btn-soft" id="hawk-rec-reveal">Revelar</button>
+              <button type="button" class="btn btn-sm btn-primary" id="hawk-rec-next">Siguiente →</button>
+              <button type="button" class="btn btn-sm btn-deep" id="hawk-rec-stop">■ Detener</button>
+            </div>
+          </div>
+          <div class="xp-track" style="height:10px;"><div class="xp-fill" id="hawk-rec-fill"></div></div>
+          <div class="hawk-rec-live-text" id="hawk-rec-live">Habla en inglés y las palabras se iluminarán en tiempo real...</div>
         </div>
         <div id="hawk-sheet"></div>
         <div class="hawk-extras" id="hawk-extras"></div>
@@ -2568,6 +2681,7 @@
 
     function selectTab(targetTab, moveFocus = false, silent = false) {
       if (targetTab.id !== "tab-cup" && !activeCapture?.stopping) cancelCupCapture();
+      if (targetTab.id !== "tab-hawk" && typeof hawkRec !== "undefined" && hawkRec.active) stopHawkRec(false);
       stopSpeech();
       if (!silent) sfx.pop();
       tabs.forEach((tab, idx) => {
@@ -3696,11 +3810,368 @@
     }
 
     // =========================================================================
-    // TAB 2B: OJO DE HALCÓN (ULTRA-COMPACT 15/15 SHEET + CONTINUOUS AUDIO)
+    // TAB 2B: OJO DE HALCÓN (ULTRA-COMPACT 15/15 + LIVE KARAOKE VOICE TRACKER)
     // =========================================================================
     let hawkMode = "both";
     let hawkRevealed = new Set();
     const hawkAutoplay = { active: false, starting: false, runId: 0, timer: null, playingId: null };
+
+    // Real-time karaoke voice-tracking state
+    const hawkRec = {
+      active: false,
+      marathon: false,
+      qId: null,
+      recognition: null,
+      tokens: [],
+      lit: [],
+      cursor: 0,
+      lastTranscript: "",
+      advanceTimer: null,
+      restarting: false,
+      scoredCurrent: false
+    };
+
+    const HAWK_STOPWORDS = new Set(["a", "an", "the", "to", "in", "at", "of", "and", "is", "am", "my", "i", "it", "for", "on", "we", "by", "as"]);
+    const HAWK_ALIASES = {
+      "22": ["22", "twentytwo", "twenty", "two", "to"],
+      "brandon": ["brandon", "brando", "brendan", "brand"],
+      "burgos": ["burgos", "burgers", "burrows", "borgo", "burroughs", "burlap", "bargo"],
+      "inacap": ["inacap", "inacup", "enacap", "in", "cap", "ina", "inner"],
+      "serena": ["serena", "selena", "sirena", "serene"],
+      "mma": ["mma", "em", "anime", "m", "a", "may"],
+      "falabella": ["falabella", "fala", "bella", "favela", "marbella", "folla", "palabella"],
+      "flutter": ["flutter", "flatter", "fluter", "floater", "platter"],
+      "firebase": ["firebase", "fire", "base", "fireball"],
+      "react": ["react", "re", "act", "reacted"],
+      "five": ["five", "5"],
+      "im": ["im", "i", "am"],
+      "dont": ["dont", "do", "not"]
+    };
+
+    function hawkNorm(w) {
+      return String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function hawkEditDist(a, b) {
+      if (a === b) return 0;
+      if (Math.abs(a.length - b.length) > 2) return 3;
+      const m = a.length, n = b.length;
+      let prev = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const cur = [i];
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        }
+        prev = cur;
+      }
+      return prev[n];
+    }
+
+    function hawkTokenMatches(expectedRaw, spokenWord) {
+      const exp = hawkNorm(expectedRaw);
+      const sp = hawkNorm(spokenWord);
+      if (!exp || !sp) return false;
+      if (exp === sp) return true;
+      const aliases = HAWK_ALIASES[exp];
+      if (aliases && aliases.includes(sp)) return true;
+      // Hyphenated words like "problem-solving"
+      if (expectedRaw.includes("-")) {
+        const parts = expectedRaw.split("-").map(hawkNorm).filter(Boolean);
+        if (parts.some(p => p === sp || (p.length >= 4 && hawkEditDist(p, sp) <= 1))) return true;
+      }
+      if (exp.length >= 4 && sp.length >= 4) {
+        const maxDist = exp.length >= 7 ? 2 : 1;
+        if (hawkEditDist(exp, sp) <= maxDist) return true;
+        if (exp.length >= 5 && sp.length >= 5 && exp.slice(0, 4) === sp.slice(0, 4)) return true;
+      }
+      return false;
+    }
+
+    function expandSpokenWords(transcript) {
+      const raw = String(transcript || "").toLowerCase().replace(/[-']/g, " ").split(/\s+/).map(hawkNorm).filter(Boolean);
+      const out = [];
+      for (let i = 0; i < raw.length; i++) {
+        out.push(raw[i]);
+        // Combine common two-word splits (e.g. "twenty two" -> "22", "fire base" -> "firebase", "in cap" -> "inacap")
+        if (i + 1 < raw.length) {
+          const pair = raw[i] + raw[i + 1];
+          if (pair === "twentytwo") out.push("22");
+          if (pair === "firebase") out.push("firebase");
+          if (pair === "falabella") out.push("falabella");
+          if (pair === "problemsolving") out.push("problemsolving");
+          if (pair === "inacap") out.push("inacap");
+        }
+      }
+      return out;
+    }
+
+    function alignHawkProgress(tokens, litArr, spokenText) {
+      const spokenWords = expandSpokenWords(spokenText);
+      const nextLit = litArr.slice();
+      let cursor = 0;
+      for (const sw of spokenWords) {
+        if (cursor >= tokens.length) break;
+        // Forward lookahead window up to +5 words so recognition never stalls
+        const maxLook = Math.min(tokens.length - 1, cursor + 5);
+        for (let j = cursor; j <= maxLook; j++) {
+          if (hawkTokenMatches(tokens[j], sw)) {
+            nextLit[j] = true;
+            // Smoothly bridge 1 tiny skipped stopword directly before j
+            if (j === cursor + 1 && HAWK_STOPWORDS.has(hawkNorm(tokens[cursor]))) {
+              nextLit[cursor] = true;
+            }
+            cursor = j + 1;
+            break;
+          }
+        }
+      }
+      // Keep cursor at first unlit word for the glowing guide
+      let guide = nextLit.findIndex(v => !v);
+      if (guide === -1) guide = tokens.length;
+      const litCount = nextLit.filter(Boolean).length;
+      const pct = tokens.length ? Math.round((litCount / tokens.length) * 100) : 0;
+      return { lit: nextLit, guide, litCount, pct };
+    }
+
+    function paintHawkLiveRow() {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${hawkRec.qId}"]`);
+      if (!row) return;
+      const spans = row.querySelectorAll(".hw");
+      const isCloze = hawkMode === "test" && !hawkRevealed.has(hawkRec.qId);
+      spans.forEach((sp, i) => {
+        const isLit = Boolean(hawkRec.lit[i]);
+        const isNext = i === hawkRec.cursor;
+        sp.classList.toggle("hw-lit", isLit);
+        sp.classList.toggle("hw-next", !isLit && isNext);
+        sp.classList.toggle("hw-cloze", isCloze && !isLit);
+      });
+
+      const litCount = hawkRec.lit.filter(Boolean).length;
+      const total = hawkRec.tokens.length || 1;
+      const pct = Math.round((litCount / total) * 100);
+      document.getElementById("hawk-rec-pct").textContent = `${pct}% · ${litCount}/${total} pal.`;
+      document.getElementById("hawk-rec-fill").style.width = `${pct}%`;
+      const liveEl = document.getElementById("hawk-rec-live");
+      liveEl.textContent = hawkRec.lastTranscript
+        ? `Escuchado: "${hawkRec.lastTranscript}"`
+        : "Habla en inglés ahora — cada palabra se iluminará en vivo...";
+
+      const cleared = pct >= ORAL_TARGET || (hawkRec.lit[total - 1] && pct >= 80);
+      row.classList.toggle("is-cleared", cleared);
+      if (cleared && !hawkRec.scoredCurrent) {
+        hawkRec.scoredCurrent = true;
+        commitHawkRowScore(hawkRec.qId, pct, hawkRec.lastTranscript);
+        if (hawkRec.marathon) {
+          const idx = QUESTIONS.findIndex(q => q.id === hawkRec.qId);
+          if (idx >= 0 && idx < QUESTIONS.length - 1) {
+            hawkRec.advanceTimer = setTimeout(() => {
+              if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(QUESTIONS[idx + 1].id);
+            }, 850);
+          } else {
+            hawkRec.advanceTimer = setTimeout(() => {
+              stopHawkRec(false);
+              sfx.fanfare();
+              spawnConfetti();
+              showToast("¡MARATÓN 15/15 COMPLETADO EN VIVO!");
+            }, 850);
+          }
+        }
+      }
+    }
+
+    function commitHawkRowScore(qId, pct, transcript) {
+      const q = QUESTIONS.find(x => x.id === qId);
+      if (!q || pct <= 0) return;
+      const xp = Math.round((pct * 20) / 100);
+      const draft = {
+        attempt: {
+          date: new Date().toISOString(),
+          questionId: q.id,
+          topic: q.topic,
+          question: q.q,
+          reference: q.a,
+          transcript: transcript || "",
+          score: pct
+        },
+        xp
+      };
+      const { previousLevel, level, rewards } = applySpokenResults([draft]);
+      if (pct >= ORAL_TARGET) mastered.add(q.id);
+      persist();
+      if (level.lv !== previousLevel.lv) {
+        sfx.fanfare();
+        spawnConfetti();
+        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!`, rewards);
+      } else {
+        sfx.win();
+        showToast(`#${q.id} iluminada al ${pct}%${xp ? ` (+${xp} XP)` : ""}`, rewards);
+      }
+      // Update score badge on this row without destroying live spans
+      const scorePill = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${qId}"] .hawk-score-pill`);
+      if (scorePill) {
+        const best = state.oralBest[qId] ?? pct;
+        scorePill.textContent = `${best}%`;
+        scorePill.classList.toggle("hit", best >= ORAL_TARGET);
+      }
+      document.getElementById("hawk-mastery-badge").textContent = `★ ${mastered.size} / 15`;
+    }
+
+    function switchHawkRecRow(qId) {
+      if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
+      const q = QUESTIONS.find(x => x.id === qId);
+      if (!q) return;
+      hawkRec.qId = q.id;
+      hawkRec.tokens = q.a.split(/\s+/);
+      hawkRec.lit = hawkRec.tokens.map(() => false);
+      hawkRec.cursor = 0;
+      hawkRec.lastTranscript = "";
+      hawkRec.scoredCurrent = false;
+
+      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
+      document.getElementById("hawk-rec-next").style.display = hawkRec.marathon ? "" : "none";
+      document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
+
+      renderHawkEye();
+      const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      paintHawkLiveRow();
+
+      // Restart SpeechRecognition cleanly so the new row starts with a fresh transcript buffer
+      if (hawkRec.recognition) {
+        hawkRec.restarting = true;
+        try { hawkRec.recognition.abort(); } catch (_) {}
+        setTimeout(() => {
+          hawkRec.restarting = false;
+          if (hawkRec.active) launchHawkRecognition();
+        }, 120);
+      }
+    }
+
+    function launchHawkRecognition() {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        showToast("Tu navegador no soporta micrófono en vivo (usa Chrome o Safari).");
+        stopHawkRec(false);
+        return;
+      }
+      const rec = new Recognition();
+      hawkRec.recognition = rec;
+      rec.lang = "en-US";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 2;
+
+      rec.onresult = event => {
+        if (!hawkRec.active || hawkRec.recognition !== rec) return;
+        let combined = "";
+        for (let i = 0; i < event.results.length; i++) {
+          combined += event.results[i][0].transcript + " ";
+        }
+        hawkRec.lastTranscript = combined.trim();
+        const aligned = alignHawkProgress(hawkRec.tokens, hawkRec.lit, hawkRec.lastTranscript);
+        hawkRec.lit = aligned.lit;
+        hawkRec.cursor = aligned.guide;
+        paintHawkLiveRow();
+      };
+
+      rec.onerror = event => {
+        if (!hawkRec.active || hawkRec.recognition !== rec) return;
+        if (event.error === "no-speech" || event.error === "aborted") return;
+        const msg = event.error === "not-allowed"
+          ? "Permiso de micrófono denegado. Actívalo en el candado de la barra de dirección."
+          : `Micrófono pausado (${event.error}). Toca Reiniciar o vuelve a grabar.`;
+        document.getElementById("hawk-rec-live").textContent = msg;
+        if (event.error === "not-allowed") stopHawkRec(false);
+      };
+
+      rec.onend = () => {
+        if (!hawkRec.active || hawkRec.restarting || hawkRec.recognition !== rec) return;
+        // Auto-resume seamlessly if Web Speech hit its browser silence timeout
+        setTimeout(() => {
+          if (hawkRec.active && !hawkRec.restarting && hawkRec.recognition === rec) {
+            try { rec.start(); } catch (_) {}
+          }
+        }, 150);
+      };
+
+      try {
+        rec.start();
+      } catch (_) {
+        document.getElementById("hawk-rec-live").textContent = "No se pudo iniciar el micrófono. Intenta nuevamente.";
+      }
+    }
+
+    function startHawkRec(singleQId = null) {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        showToast("Tu navegador no soporta micrófono en vivo (usa Chrome o Safari).");
+        return;
+      }
+      // Toggle off if clicking the same active button
+      if (hawkRec.active && ((singleQId === null && hawkRec.marathon) || (singleQId !== null && !hawkRec.marathon && hawkRec.qId === singleQId))) {
+        stopHawkRec(true);
+        return;
+      }
+      stopSpeech();
+      cancelCupCapture();
+      if (hawkRec.active) stopHawkRec(false);
+
+      sfx.pop();
+      hawkRec.active = true;
+      hawkRec.marathon = singleQId === null;
+      const targetId = singleQId ?? QUESTIONS[0].id;
+      const q = QUESTIONS.find(x => x.id === targetId) || QUESTIONS[0];
+      hawkRec.qId = q.id;
+      hawkRec.tokens = q.a.split(/\s+/);
+      hawkRec.lit = hawkRec.tokens.map(() => false);
+      hawkRec.cursor = 0;
+      hawkRec.lastTranscript = "";
+      hawkRec.scoredCurrent = false;
+
+      document.getElementById("hawk-rec-bar").hidden = false;
+      document.getElementById("hawk-rec-all-btn").textContent = "■ Detener grabación";
+      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
+      document.getElementById("hawk-rec-next").style.display = hawkRec.marathon ? "" : "none";
+      document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
+
+      renderHawkEye();
+      const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      paintHawkLiveRow();
+      launchHawkRecognition();
+    }
+
+    function stopHawkRec(savePartial = true) {
+      if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
+      const wasActive = hawkRec.active;
+      const qId = hawkRec.qId;
+      const litCount = hawkRec.lit.filter(Boolean).length;
+      const total = hawkRec.tokens.length || 1;
+      const pct = Math.round((litCount / total) * 100);
+      const transcript = hawkRec.lastTranscript;
+      const alreadyScored = hawkRec.scoredCurrent;
+
+      hawkRec.active = false;
+      hawkRec.marathon = false;
+      hawkRec.qId = null;
+      hawkRec.restarting = false;
+      if (hawkRec.recognition) {
+        const rec = hawkRec.recognition;
+        hawkRec.recognition = null;
+        try { rec.abort(); } catch (_) {}
+      }
+      const bar = document.getElementById("hawk-rec-bar");
+      if (bar) bar.hidden = true;
+      const allBtn = document.getElementById("hawk-rec-all-btn");
+      if (allBtn) allBtn.textContent = "● Grabar en vivo (15)";
+
+      if (wasActive && savePartial && !alreadyScored && qId && pct >= 35) {
+        commitHawkRowScore(qId, pct, transcript);
+      }
+      if (wasActive) renderHawkEye();
+    }
 
     function setHawkPlayingHighlight(qId) {
       hawkAutoplay.playingId = qId;
@@ -3724,6 +4195,7 @@
 
     function startHawkAutoplay() {
       if (hawkAutoplay.active) { stopHawkAutoplay(true); return; }
+      if (hawkRec.active) stopHawkRec(false);
       sfx.draw();
       stopSpeech();
       hawkAutoplay.active = true;
@@ -3766,6 +4238,17 @@
       playStep(0);
     }
 
+    function renderHawkAnswerTokens(q, isRecRow, isCloze) {
+      const words = q.a.split(/\s+/);
+      return words.map((w, i) => {
+        const lit = isRecRow && Boolean(hawkRec.lit[i]);
+        const next = isRecRow && !lit && i === hawkRec.cursor;
+        const cloze = isCloze && !lit;
+        const cls = ["hw", lit ? "hw-lit" : "", next ? "hw-next" : "", cloze ? "hw-cloze" : ""].filter(Boolean).join(" ");
+        return `<span class="${cls}" data-wi="${i}">${w}</span>`;
+      }).join(" ");
+    }
+
     function renderHawkEye() {
       const sheet = document.getElementById("hawk-sheet");
       const extras = document.getElementById("hawk-extras");
@@ -3785,29 +4268,44 @@
         qs.forEach(q => {
           const isDone = mastered.has(q.id);
           const isPlaying = hawkAutoplay.playingId === q.id;
+          const isRecRow = hawkRec.active && hawkRec.qId === q.id;
+          const best = state.oralBest?.[q.id];
+          const bestPill = best != null ? `<span class="hawk-score-pill ${best >= ORAL_TARGET ? "hit" : ""}">${best}%</span>` : `<span class="hawk-score-pill" style="display:none;"></span>`;
+
           const row = document.createElement("div");
-          row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "");
+          row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "") + (isRecRow ? " is-recording" : "");
           row.dataset.qid = q.id;
 
           const qHtml = hawkMode === "answers"
-            ? `<div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span></div>`
+            ? `<div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}</div>`
             : `<div class="hawk-q-col">
-                 <div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span></div>
+                 <div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}</div>
                  <div class="hawk-q-text">${q.q}</div>
                  ${showPron ? `<div class="hawk-sub"><strong>Suena:</strong> ${q.qPron}</div>` : ""}
                  ${showEs ? `<div class="hawk-sub">${q.qEs}</div>` : ""}
                </div>`;
 
           const revealed = hawkMode !== "test" || hawkRevealed.has(q.id);
-          const aHtml = revealed
-            ? `<div class="hawk-a-col">
-                 <div class="hawk-a-text">${q.a}</div>
-                 ${showPron ? `<div class="hawk-sub pron"><strong>Pron:</strong> ${q.aPron}</div>` : ""}
-                 ${showEs ? `<div class="hawk-sub">${q.aEs}</div>` : ""}
-               </div>`
-            : `<div class="hawk-a-col"><button type="button" class="hawk-mask" data-hawk-peek="${q.id}">Toca para revelar tu respuesta #${q.id}…</button></div>`;
+          let aHtml = "";
+          if (isRecRow) {
+            // Live word-by-word illumination (even in Test Rápido, words appear in bright lime as you speak them!)
+            aHtml = `<div class="hawk-a-col">
+              <div class="hawk-a-text">${renderHawkAnswerTokens(q, true, !revealed)}</div>
+              ${showPron && revealed ? `<div class="hawk-sub pron"><strong>Pron:</strong> ${q.aPron}</div>` : ""}
+              ${showEs && revealed ? `<div class="hawk-sub">${q.aEs}</div>` : ""}
+            </div>`;
+          } else if (revealed) {
+            aHtml = `<div class="hawk-a-col">
+              <div class="hawk-a-text">${q.a}</div>
+              ${showPron ? `<div class="hawk-sub pron"><strong>Pron:</strong> ${q.aPron}</div>` : ""}
+              ${showEs ? `<div class="hawk-sub">${q.aEs}</div>` : ""}
+            </div>`;
+          } else {
+            aHtml = `<div class="hawk-a-col"><button type="button" class="hawk-mask" data-hawk-peek="${q.id}">Toca para revelar #${q.id} — o presiona ● para decirla en vivo…</button></div>`;
+          }
 
           const actHtml = `<div class="hawk-actions">
+            <button type="button" class="hawk-mini ${isRecRow ? "rec-live" : "rec"}" data-hrec="${q.id}" title="${isRecRow ? "Detener grabación" : "Grabar y iluminar en vivo"}">${isRecRow ? "■" : "●"}</button>
             ${hawkMode !== "answers" ? `<button type="button" class="hawk-mini play" data-hq="${q.id}" title="Escuchar pregunta">▶P</button>` : ""}
             <button type="button" class="hawk-mini" data-ha="${q.id}" title="Escuchar mi respuesta">▶R</button>
             <button type="button" class="hawk-mini ${isDone ? "star-on" : ""}" data-hm="${q.id}" title="${isDone ? "Dominada" : "Marcar dominada"}">${isDone ? "★" : "☆"}</button>
@@ -3815,9 +4313,10 @@
 
           row.innerHTML = qHtml + aHtml + actHtml;
 
+          row.querySelector(`[data-hrec="${q.id}"]`).addEventListener("click", () => startHawkRec(q.id));
           const qBtn = row.querySelector(`[data-hq="${q.id}"]`);
-          if (qBtn) qBtn.addEventListener("click", () => { stopHawkAutoplay(false); playQuestion(q); });
-          row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { stopHawkAutoplay(false); speak(q.a); });
+          if (qBtn) qBtn.addEventListener("click", () => { if (hawkRec.active) stopHawkRec(false); stopHawkAutoplay(false); playQuestion(q); });
+          row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { if (hawkRec.active) stopHawkRec(false); stopHawkAutoplay(false); speak(q.a); });
           row.querySelector(`[data-hm="${q.id}"]`).addEventListener("click", () => {
             if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
             else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
@@ -3825,6 +4324,10 @@
           });
           const peek = row.querySelector(`[data-hawk-peek="${q.id}"]`);
           if (peek) peek.addEventListener("click", () => { sfx.pop(); hawkRevealed.add(q.id); renderHawkEye(); });
+          // In live Test Rápido mode, clicking any hidden word reveals that word if stuck
+          row.querySelectorAll(".hw.hw-cloze").forEach(sp => {
+            sp.addEventListener("click", () => { sp.classList.remove("hw-cloze"); });
+          });
           block.appendChild(row);
         });
         sheet.appendChild(block);
@@ -3854,12 +4357,35 @@
         hawkMode = btn.dataset.hawkMode;
         hawkRevealed.clear();
         document.querySelectorAll("[data-hawk-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        if (hawkRec.active) document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
         renderHawkEye();
+        if (hawkRec.active) paintHawkLiveRow();
       });
     });
-    document.getElementById("hawk-pron").addEventListener("change", () => { sfx.pop(); renderHawkEye(); });
-    document.getElementById("hawk-es").addEventListener("change", () => { sfx.pop(); renderHawkEye(); });
+    document.getElementById("hawk-pron").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
+    document.getElementById("hawk-es").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
     document.getElementById("hawk-autoplay-btn").addEventListener("click", startHawkAutoplay);
+    document.getElementById("hawk-rec-all-btn").addEventListener("click", () => startHawkRec(null));
+    document.getElementById("hawk-rec-stop").addEventListener("click", () => { sfx.pop(); stopHawkRec(true); });
+    document.getElementById("hawk-rec-reset").addEventListener("click", () => {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      sfx.pop();
+      switchHawkRecRow(hawkRec.qId);
+    });
+    document.getElementById("hawk-rec-reveal").addEventListener("click", () => {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      sfx.pop();
+      hawkRevealed.add(hawkRec.qId);
+      renderHawkEye();
+      paintHawkLiveRow();
+    });
+    document.getElementById("hawk-rec-next").addEventListener("click", () => {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      sfx.draw();
+      const idx = QUESTIONS.findIndex(q => q.id === hawkRec.qId);
+      if (idx >= 0 && idx < QUESTIONS.length - 1) switchHawkRecRow(QUESTIONS[idx + 1].id);
+      else stopHawkRec(true);
+    });
     document.getElementById("hawk-copy-btn").addEventListener("click", async () => {
       sfx.pop();
       const lines = QUESTIONS.map(q => hawkMode === "answers" ? `${q.id}. ${q.a}` : `${q.id}. Q: ${q.q}\n   A: ${q.a}`).join("\n\n");
