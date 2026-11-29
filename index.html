@@ -192,6 +192,32 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .hud:hover {
+      border-color: var(--lime-border-strong);
+      border-bottom-color: var(--lime-ledge);
+      background: #fbfff3;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hud:hover { transform: translateY(-2px); }
+    }
+
+    .hud-profile-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      background: var(--lime-tint);
+      border: 1.5px solid var(--lime-border-strong);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-left: auto;
     }
 
     .player-block {
@@ -1329,6 +1355,181 @@
     }
     .attempt-log-item:first-child { border-top: 0; }
 
+    /* =====================================================================
+       GAMIFIED PROFILE VIEW & ANIMATED SCORE FEEDBACK
+       ===================================================================== */
+    .profile-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .ring-svg {
+      width: 132px;
+      height: 132px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: var(--lime-tint);
+      stroke-width: 12;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: var(--lime);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .ring-center .ring-lv {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--lime-deep);
+      letter-spacing: 0.05em;
+    }
+    .ring-center .ring-pct {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .ring-center .ring-rank {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pillar-card {
+      background: var(--lime-tint);
+      border: 2px solid var(--lime-border);
+      border-radius: 15px;
+      padding: 12px 14px;
+    }
+    .pillar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: var(--lime-deep);
+    }
+    .pillar-help {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin: 4px 0 8px;
+      line-height: 1.3;
+    }
+    .profile-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .profile-stat {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 15px;
+      padding: 11px 13px;
+    }
+    .profile-stat strong {
+      display: block;
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      line-height: 1.15;
+    }
+    .profile-stat span {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .cup-profile-strip {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 16px;
+      padding: 11px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mic-score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .mic-score-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+    }
+    .mic-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      vertical-align: middle;
+    }
+    .mic-eq i {
+      display: block;
+      width: 3px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--lime-deep);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .mic-eq i { animation: eq-bounce 0.65s ease-in-out infinite alternate; }
+      .mic-eq i:nth-child(2) { animation-delay: 0.16s; }
+      .mic-eq i:nth-child(3) { animation-delay: 0.32s; }
+      @keyframes eq-bounce {
+        0% { height: 4px; opacity: 0.55; }
+        100% { height: 14px; opacity: 1; }
+      }
+      .score-pop-in { animation: card-pop 0.22s cubic-bezier(0.2, 1.3, 0.4, 1); }
+    }
+    @media (max-width: 640px) {
+      .profile-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .hud-profile-cta { margin-left: 0; }
+    }
+
     .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 
     @media (max-width: 620px) {
@@ -1353,8 +1554,8 @@
       <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
     </nav>
 
-    <!-- GAME HUD -->
-    <header class="hud">
+    <!-- GAME HUD (CLICKABLE -> OPENS GAMIFIED PROFILE & ANALYTICS) -->
+    <header class="hud" id="hud-card" role="button" tabindex="0" aria-label="Abrir Mi Perfil gamificado, logros y análisis detallado">
       <div class="player-block">
         <div class="level-crest" aria-label="Nivel de preparación de inglés">
           <small>NVL</small>
@@ -1364,6 +1565,7 @@
           <div class="player-title">
             <h1>Inglés · Preparación de entrevista</h1>
             <span class="rank-tag" id="hud-rank">Novato</span>
+            <span class="hud-profile-cta">Ver Perfil y Análisis →</span>
           </div>
           <div class="xp-wrap">
             <div class="xp-track" role="progressbar" aria-label="Progreso total de preparación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hours-bar-wrap">
@@ -1389,7 +1591,7 @@
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           <strong id="hud-streak">0</strong>
         </div>
-        <div class="stat-chip" title="Preguntas dominadas">
+        <div class="stat-chip" title="Preguntas dominadas (≥90% o marcadas)">
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
           <strong id="mastery-text">0 / 15</strong>
         </div>
@@ -1401,43 +1603,6 @@
       <strong>Te falta una pregunta para completar el reto oral de hoy.</strong>
       <button class="btn btn-sm btn-primary" type="button" id="reward-nudge-practice" aria-label="Ir a practicar el reto oral">Ir a practicar</button>
     </div>
-
-    <details class="card study-rewards" id="study-rewards">
-      <summary>Retos y recompensas <span class="badge" id="reward-daily-summary">0 de 3 hoy</span><span class="badge badge-solid" id="reward-unread" hidden></span></summary>
-      <div class="reward-grid">
-        <section aria-labelledby="reward-challenges-heading">
-          <h2 id="reward-challenges-heading">Retos de hoy</h2>
-          <p class="es-line" id="reward-streak" tabindex="-1"></p>
-          <p class="es-line" id="reward-shield-status"></p>
-          <button class="btn btn-sm" type="button" id="reward-use-shield" hidden>Usar comodín para ayer</button>
-          <ul class="reward-list" id="reward-challenges"></ul>
-          <p class="es-line" id="reward-daily-bonus"></p>
-        </section>
-        <section aria-labelledby="reward-personal-heading">
-          <h2 id="reward-personal-heading">Mis recompensas</h2>
-          <p class="es-line reward-personal-status" id="reward-personal-status" tabindex="-1"></p>
-          <form class="row reward-personal-form" id="reward-personal-form">
-            <label class="es-line" for="reward-personal-input">Nueva recompensa</label>
-            <input id="reward-personal-input" type="text" maxlength="80" placeholder="Ej. Un café" required>
-            <button class="btn btn-sm" type="submit">Agregar</button>
-          </form>
-          <p class="es-line" id="reward-personal-message" role="status"></p>
-          <ul class="reward-list" id="reward-personal-list"></ul>
-        </section>
-        <section aria-labelledby="reward-badges-heading">
-          <h2 id="reward-badges-heading">Medallas</h2>
-          <ul class="reward-list" id="reward-badges"></ul>
-        </section>
-        <section aria-labelledby="reward-inbox-heading">
-          <div class="row-between">
-            <h2 id="reward-inbox-heading">Avisos recientes</h2>
-            <button class="btn btn-sm" type="button" id="reward-mark-read" hidden>Marcar como leídos</button>
-          </div>
-          <ul class="reward-list" id="reward-inbox"></ul>
-          <p class="es-line" id="reward-inbox-empty">Aquí aparecerán tus recompensas al completar un reto o ganar una medalla.</p>
-        </section>
-      </div>
-    </details>
 
     <!-- AUDIO CONTROLS -->
     <section class="audio-bar" aria-label="Controles de voz en inglés">
@@ -1459,11 +1624,15 @@
 
     <!-- MODE TABS -->
     <div class="tablist" role="tablist" aria-label="Modos de práctica de inglés">
-      <button type="button" role="tab" id="tab-hours" aria-selected="true" tabindex="0">
+      <button type="button" role="tab" id="tab-profile" aria-selected="false" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+        Mi Perfil
+      </button>
+      <button type="button" role="tab" id="tab-hours" aria-selected="false" tabindex="-1">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
         Mis 20 Horas
       </button>
-      <button type="button" role="tab" id="tab-cup" aria-selected="false" tabindex="-1">
+      <button type="button" role="tab" id="tab-cup" aria-selected="true" tabindex="0">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/></svg>
         Misión Vaso
       </button>
@@ -1486,8 +1655,122 @@
     </div>
 
     <main class="panels-wrap">
+      <!-- PANEL -1: GAMIFIED PROFILE, ACHIEVEMENTS & FULL MIC ANALYTICS -->
+      <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden="until-found">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; font-size:1.22rem;">Perfil de Candidato · Brandon Burgos</h2>
+              <p class="es-line" style="margin:2px 0 0;">Tu progreso real explicado de forma simple: mitad <strong>Horas de estudio (50 pts)</strong> + mitad <strong>Dominio con micrófono (50 pts)</strong>.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="profile-back-cup">← Volver a Misión Vaso</button>
+          </div>
+
+          <div class="profile-hero">
+            <div class="ring-wrap" aria-label="Medidor circular de preparación total">
+              <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="ring-fg" id="profile-ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-lv" id="profile-ring-lv">NVL 1</span>
+                <span class="ring-pct" id="profile-ring-pct">0%</span>
+                <span class="ring-rank" id="profile-ring-rank">Novato</span>
+              </div>
+            </div>
+
+            <div style="width:100%;">
+              <div class="pillars-grid">
+                <div class="pillar-card">
+                  <div class="pillar-head">
+                    <span>1. Horas de Estudio</span>
+                    <span id="profile-h-pts">0 / 50 pts</span>
+                  </div>
+                  <div class="pillar-help" id="profile-h-help">0.0 de 20.0 h · Cada hora estudiada suma +2,5 pts al nivel.</div>
+                  <div class="xp-track" style="height:11px;"><div class="xp-fill" id="profile-h-bar"></div></div>
+                </div>
+                <div class="pillar-card">
+                  <div class="pillar-head">
+                    <span>2. Dominio con Micrófono</span>
+                    <span id="profile-m-pts">0 / 50 pts</span>
+                  </div>
+                  <div class="pillar-help" id="profile-m-help">0 de 15 preguntas al 90%+ · Promedio real de tus mejores intentos.</div>
+                  <div class="xp-track" style="height:11px;"><div class="xp-fill" id="profile-m-bar"></div></div>
+                </div>
+              </div>
+
+              <div class="profile-stats-row">
+                <div class="profile-stat"><strong id="prof-stat-time">0.0 h</strong><span>Tiempo total (Hoy: <em id="prof-stat-today">0.0 h</em>)</span></div>
+                <div class="profile-stat"><strong id="prof-stat-attempts">0</strong><span>Grabaciones guardadas</span></div>
+                <div class="profile-stat"><strong id="prof-stat-streak">0</strong><span>Racha (Récord: <em id="prof-stat-best-streak">0</em>)</span></div>
+                <div class="profile-stat"><strong id="prof-stat-xp">0 XP</strong><span>XP Práctica + Logros</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="card study-rewards" id="study-rewards" open>
+          <summary>Logros, retos de hoy y medallas <span class="badge badge-lime" id="reward-daily-summary">0 de 3 hoy</span><span class="badge badge-solid" id="reward-unread" hidden></span></summary>
+          <div class="reward-grid">
+            <section aria-labelledby="reward-challenges-heading">
+              <h2 id="reward-challenges-heading">Retos de hoy</h2>
+              <p class="es-line" id="reward-streak" tabindex="-1"></p>
+              <p class="es-line" id="reward-shield-status"></p>
+              <button class="btn btn-sm" type="button" id="reward-use-shield" hidden>Usar comodín para ayer</button>
+              <ul class="reward-list" id="reward-challenges"></ul>
+              <p class="es-line" id="reward-daily-bonus"></p>
+            </section>
+            <section aria-labelledby="reward-personal-heading">
+              <h2 id="reward-personal-heading">Mis recompensas</h2>
+              <p class="es-line reward-personal-status" id="reward-personal-status" tabindex="-1"></p>
+              <form class="row reward-personal-form" id="reward-personal-form">
+                <label class="es-line" for="reward-personal-input">Nueva recompensa</label>
+                <input id="reward-personal-input" type="text" maxlength="80" placeholder="Ej. Un café" required>
+                <button class="btn btn-sm" type="submit">Agregar</button>
+              </form>
+              <p class="es-line" id="reward-personal-message" role="status"></p>
+              <ul class="reward-list" id="reward-personal-list"></ul>
+            </section>
+            <section aria-labelledby="reward-badges-heading">
+              <h2 id="reward-badges-heading">Medallas</h2>
+              <ul class="reward-list" id="reward-badges"></ul>
+            </section>
+            <section aria-labelledby="reward-inbox-heading">
+              <div class="row-between">
+                <h2 id="reward-inbox-heading">Avisos recientes</h2>
+                <button class="btn btn-sm" type="button" id="reward-mark-read" hidden>Marcar como leídos</button>
+              </div>
+              <ul class="reward-list" id="reward-inbox"></ul>
+              <p class="es-line" id="reward-inbox-empty">Aquí aparecerán tus recompensas al completar un reto o ganar una medalla.</p>
+            </section>
+          </div>
+        </details>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0; font-size:1.1rem;">Análisis Completo y Plan de Mejora (Micrófono)</h3>
+              <p class="es-line" id="oral-summary">0 de 15 preguntas al objetivo de 90%</p>
+            </div>
+            <div class="row">
+              <span class="badge badge-lime">Auto-guardado activo</span>
+              <span class="badge badge-solid" id="mic-history-count">0 intentos guardados</span>
+              <button type="button" class="btn btn-sm btn-primary" id="download-mic-history" disabled>⬇ Descargar análisis (.md)</button>
+            </div>
+          </div>
+
+          <div class="analytics-shell" id="mic-analytics-panel"></div>
+
+          <details id="oral-map-details" style="margin-top:14px;">
+            <summary style="cursor:pointer; font-weight:900; color:var(--lime-deep);">Ver mapa oral y escalera de confianza (Guía → Claves → Memoria)</summary>
+            <p class="es-line">Cada pregunta aporta una estrella al llegar al 90% de coincidencia. Completa la escalera en orden: Guía, Claves y Memoria.</p>
+            <div class="oral-topic-grid" id="oral-question-grid"></div>
+          </details>
+        </div>
+      </section>
+
       <!-- PANEL 0: 20H STUDY TRACKER & PERSISTENCE -->
-      <section role="tabpanel" id="panel-hours" aria-labelledby="tab-hours">
+      <section role="tabpanel" id="panel-hours" aria-labelledby="tab-hours" hidden="until-found">
         <div class="card">
           <div class="row-between" style="margin-bottom:12px;">
             <div>
@@ -1552,7 +1835,7 @@
       </section>
 
       <!-- PANEL 1: CUP QUEST -->
-      <section role="tabpanel" id="panel-cup" aria-labelledby="tab-cup" hidden="until-found">
+      <section role="tabpanel" id="panel-cup" aria-labelledby="tab-cup">
         <div class="card">
           <div class="row-between">
             <div class="row">
@@ -1586,26 +1869,12 @@
           <div id="cup-stage"></div>
         </div>
 
-        <div class="card">
-          <div class="row-between">
-            <div>
-              <h3 style="margin:0; font-size:1.05rem;">Historial Automático y Análisis por Pregunta</h3>
-              <p class="es-line" id="oral-summary">0 de 15 preguntas al objetivo de 90%</p>
-            </div>
-            <div class="row">
-              <span class="badge badge-lime">Auto-guardado activo</span>
-              <span class="badge badge-solid" id="mic-history-count">0 intentos guardados</span>
-              <button type="button" class="btn btn-sm btn-primary" id="download-mic-history" disabled>⬇ Descargar análisis (.md)</button>
-            </div>
+        <div class="cup-profile-strip">
+          <div class="row" style="gap:8px;">
+            <span class="badge badge-lime">Auto-guardado activo</span>
+            <strong style="font-size:0.88rem;" id="cup-strip-summary">0 intentos guardados · Listo para grabar</strong>
           </div>
-
-          <div class="analytics-shell" id="mic-analytics-panel"></div>
-
-          <details id="oral-map-details" style="margin-top:12px;">
-            <summary>Ver mapa oral y escalera de confianza</summary>
-            <p class="es-line">Cada pregunta aporta una estrella al llegar al 90% de coincidencia. Completa la escalera en orden: Guía, Claves y Memoria.</p>
-            <div class="oral-topic-grid" id="oral-question-grid"></div>
-          </details>
+          <button type="button" class="btn btn-sm btn-deep" id="cup-open-profile-btn">Ver Mi Perfil y Análisis →</button>
         </div>
 
         <div class="powerup-bar">
@@ -1861,7 +2130,7 @@
         earCorrect: 0,
         earTotal: 0,
         earStreak: 0,
-        activeTab: "tab-hours"
+        activeTab: "tab-cup"
       };
     }
 
@@ -2402,7 +2671,79 @@
       showToast(`${label} +${amount} XP`, rewards);
     }
 
+    function syncMasteryFromOral() {
+      let changed = false;
+      for (const q of QUESTIONS) {
+        if ((state.oralBest?.[q.id] ?? 0) >= ORAL_TARGET && !mastered.has(q.id)) {
+          mastered.add(q.id);
+          changed = true;
+        }
+      }
+      if (changed) state.mastered = [...mastered];
+      return changed;
+    }
+
+    function renderProfileView() {
+      const { hours, hourPoints, oralPoints, oralMet, pct, level, next } = getPreparation();
+      const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
+      const bonusXP = earnedStudyRewards().reduce((sum, entry) => sum + entry.reward.xp, 0);
+      const totalXP = state.xp + bonusXP;
+      const { ordered, globalAvg, weak } = computeMicAnalytics();
+
+      // Animated circular ring (r = 50 -> circumference = 314.16)
+      const circ = 314.16;
+      const ring = document.getElementById("profile-ring-fg");
+      if (ring) ring.style.strokeDashoffset = String(Math.max(0, circ * (1 - Math.min(pct, 100) / 100)));
+      const lvEl = document.getElementById("profile-ring-lv");
+      if (lvEl) lvEl.textContent = `NVL ${level.lv}`;
+      const pctEl = document.getElementById("profile-ring-pct");
+      if (pctEl) pctEl.textContent = `${formatPoints(pct)}%`;
+      const rkEl = document.getElementById("profile-ring-rank");
+      if (rkEl) rkEl.textContent = level.name;
+
+      // Two-pillar breakdown
+      const hPts = document.getElementById("profile-h-pts");
+      if (hPts) hPts.textContent = `${formatPoints(hourPoints)} / 50 pts`;
+      const hHelp = document.getElementById("profile-h-help");
+      if (hHelp) hHelp.textContent = `${hours.toFixed(1)} de ${GOAL_HOURS} h · Cada hora suma +2,5 pts · Hoy: ${todayH.toFixed(1)}/${DAILY_GOAL_HOURS} h.`;
+      const hBar = document.getElementById("profile-h-bar");
+      if (hBar) hBar.style.width = `${Math.min(100, (hourPoints / 50) * 100)}%`;
+
+      const mPts = document.getElementById("profile-m-pts");
+      if (mPts) mPts.textContent = `${formatPoints(oralPoints)} / 50 pts`;
+      const mHelp = document.getElementById("profile-m-help");
+      if (mHelp) mHelp.textContent = `${oralMet} de ${QUESTIONS.length} preguntas al ${ORAL_TARGET}%+ · ${next ? `Te faltan ${formatPoints(Math.ceil((next.min - pct) * 10) / 10)} pts para NVL ${next.lv}.` : "¡Nivel máximo alcanzado!"}`;
+      const mBar = document.getElementById("profile-m-bar");
+      if (mBar) mBar.style.width = `${Math.min(100, (oralPoints / 50) * 100)}%`;
+
+      // Gamified stat cards
+      const sTime = document.getElementById("prof-stat-time");
+      if (sTime) sTime.textContent = `${hours.toFixed(1)} h`;
+      const sToday = document.getElementById("prof-stat-today");
+      if (sToday) sToday.textContent = `${todayH.toFixed(1)} h`;
+      const sAtt = document.getElementById("prof-stat-attempts");
+      if (sAtt) sAtt.textContent = String(ordered.length);
+      const sStr = document.getElementById("prof-stat-streak");
+      if (sStr) sStr.textContent = String(state.streak);
+      const sBest = document.getElementById("prof-stat-best-streak");
+      if (sBest) sBest.textContent = String(Math.max(state.bestStreak || 0, state.streak || 0));
+      const sXp = document.getElementById("prof-stat-xp");
+      if (sXp) sXp.textContent = `${totalXP} XP`;
+
+      // Compact status strip in Misión Vaso
+      const strip = document.getElementById("cup-strip-summary");
+      if (strip) {
+        if (!ordered.length) {
+          strip.textContent = `0 intentos guardados · Graba tu primera respuesta y mira tu análisis`;
+        } else {
+          const nextQ = weak.length ? ` · Prioridad: #${weak[0].q.id}` : ` · ¡Todas ≥${ORAL_TARGET}%!`;
+          strip.textContent = `${ordered.length} ${ordered.length === 1 ? "intento" : "intentos"} · Promedio ${globalAvg}% · ${oralMet}/15 al objetivo${nextQ}`;
+        }
+      }
+    }
+
     function updateHUD() {
+      syncMasteryFromOral();
       const { hours, hourPoints, oralPoints, oralMet, pct, level, next } = getPreparation();
       const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
 
@@ -2428,6 +2769,7 @@
       const sfxBtn = document.getElementById("sfx-toggle-btn");
       sfxBtn.textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
       sfxBtn.setAttribute("aria-pressed", String(state.sfx));
+      renderProfileView();
     }
 
     // =========================================================================
@@ -2828,10 +3170,39 @@
       if (!silent) persist();
       targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
       if (moveFocus) targetTab.focus();
+      if (targetTab.id === "tab-profile") { renderProfileView(); renderMicAnalytics(); renderOralProgress(); renderStudyRewards(); }
       if (targetTab.id === "tab-study") renderStudy();
       if (targetTab.id === "tab-hawk") renderHawkEye();
       if (targetTab.id === "tab-hours") renderHoursPanel();
     }
+
+    function openProfilePage() {
+      const tab = document.getElementById("tab-profile");
+      if (tab) {
+        selectTab(tab);
+        document.getElementById("panel-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    const hudCardEl = document.getElementById("hud-card");
+    if (hudCardEl) {
+      hudCardEl.addEventListener("click", e => {
+        if (e.target.closest("button, a, input, select")) return;
+        openProfilePage();
+      });
+      hudCardEl.addEventListener("keydown", e => {
+        if (e.target !== hudCardEl) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openProfilePage();
+        }
+      });
+    }
+    document.getElementById("profile-back-cup")?.addEventListener("click", () => {
+      const cupTab = document.getElementById("tab-cup");
+      if (cupTab) selectTab(cupTab);
+    });
+    document.getElementById("cup-open-profile-btn")?.addEventListener("click", openProfilePage);
 
     tabs.forEach((tab, idx) => {
       tab.addEventListener("click", () => selectTab(tab));
@@ -2928,7 +3299,11 @@
             <p class="es-line">${question.keyword}</p>
             <p class="es-line">${CONFIDENCE_STEPS.map((step, index) => `${index < completed ? "✓ " : ""}${step.name}`).join(" · ")}</p>
           `;
-          entry.querySelector("button")?.addEventListener("click", () => startPracticeRun("confidence", [question], completed));
+          entry.querySelector("button")?.addEventListener("click", () => {
+            const cupTab = document.getElementById("tab-cup");
+            if (cupTab) selectTab(cupTab, false, true);
+            startPracticeRun("confidence", [question], completed);
+          });
           group.appendChild(entry);
         }
         grid.appendChild(group);
@@ -3024,6 +3399,8 @@
     function jumpToCupQuestion(qId) {
       const q = QUESTIONS.find(x => x.id === qId);
       if (!q) return;
+      const cupTab = document.getElementById("tab-cup");
+      if (cupTab) selectTab(cupTab, false, true);
       startPracticeRun("rematch", [q]);
       document.getElementById("cup-stage")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -3620,26 +3997,88 @@
       for (const step of document.querySelectorAll("#cup-stepper button")) step.disabled = stopping || Boolean(practiceRun);
       document.getElementById("cup-next-q").disabled = stopping || Boolean(practiceRun && activeCapture);
       button.disabled = stopping || Boolean(isExam && micDraft);
-      button.textContent = activeCapture ? "■ Terminar y evaluar" : "● Probar micrófono";
+      if (activeCapture) {
+        button.innerHTML = '<span class="mic-eq" aria-hidden="true"><i></i><i></i><i></i></span> ■ Terminar y evaluar';
+      } else {
+        button.textContent = micDraft ? "● Volver a grabar" : "● Probar micrófono";
+      }
       status.textContent = micNotice;
       output.replaceChildren();
       if (!micDraft || isExam) return;
 
+      const score = micDraft.attempt.score;
+      const missedWords = micDraft.feedback.words.filter(w => !w.matched).map(w => w.text);
+      const mood = score >= ORAL_TARGET
+        ? "★ ¡Dominada! Nivel entrevista"
+        : score >= 75
+          ? "¡Muy bien! Un poco más y llegas al 90%"
+          : "Buen intento · Escucha las palabras faltantes";
+
       const result = document.createElement("div");
-      result.className = "mic-box";
-      const scoreLine = document.createElement("strong");
-      scoreLine.textContent = `Coincidencia de palabras: ${micDraft.attempt.score}% · +${micDraft.xp} XP`;
+      result.className = "mic-box score-pop-in";
+      const record = personalRecord(micDraft);
+      const header = document.createElement("div");
+      header.className = "mic-score-hero";
+      header.innerHTML = `
+        <div class="mic-score-big">
+          <span>${score}%</span>
+          <span class="badge ${score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${mood}</span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <span class="badge">+${micDraft.xp} XP</span>
+          ${record ? `<span class="badge badge-lime">${record}</span>` : ""}
+        </div>
+      `;
+      const bar = document.createElement("div");
+      bar.className = "xp-track";
+      bar.style.height = "10px";
+      bar.style.marginBottom = "10px";
+      bar.innerHTML = `<div class="xp-fill" style="width:${score}%;"></div>`;
+      result.append(header, bar);
+
+      if (missedWords.length) {
+        const missWrap = document.createElement("div");
+        missWrap.style.marginBottom = "10px";
+        const missTitle = document.createElement("div");
+        missTitle.style.cssText = "font-size:0.78rem; font-weight:800; color:var(--lime-deep); margin-bottom:5px;";
+        missTitle.textContent = `Palabras por reforzar (${missedWords.length}) — toca para escuchar:`;
+        const pills = document.createElement("div");
+        pills.className = "row";
+        pills.style.gap = "6px";
+        const uniqueMissed = [...new Set(missedWords.map(w => w.replace(/[.,!?]+$/, "")))].slice(0, 10);
+        for (const w of uniqueMissed) {
+          const wb = document.createElement("button");
+          wb.type = "button";
+          wb.className = "missed-word-btn";
+          wb.textContent = `▶ ${w}`;
+          wb.addEventListener("click", () => speak(w, 0.78));
+          pills.appendChild(wb);
+        }
+        missWrap.append(missTitle, pills);
+        result.appendChild(missWrap);
+      }
+
       const actions = document.createElement("div");
       actions.className = "row mic-actions";
-      const record = personalRecord(micDraft);
-      if (record) result.appendChild(createRecordBadge(record));
       const save = createMicSaveButton(micDraft, message => {
         status.textContent = message;
         micNotice = message;
       });
-      actions.appendChild(save);
-      result.append(scoreLine, actions);
+      const goProf = document.createElement("button");
+      goProf.type = "button";
+      goProf.className = "btn btn-sm";
+      goProf.textContent = "Ver análisis en Mi Perfil →";
+      goProf.addEventListener("click", openProfilePage);
+      actions.append(save, goProf);
+      result.appendChild(actions);
       output.appendChild(result);
+
+      // Highlight next button when passing score is achieved so the loop flows fast
+      const nextBtn = document.getElementById("cup-next-q");
+      if (nextBtn && score >= ORAL_TARGET) {
+        nextBtn.classList.remove("btn-deep");
+        nextBtn.classList.add("btn-primary");
+      }
     }
 
     function renderMicFeedback() {
@@ -3978,21 +4417,37 @@
       }
       const confidencePassed = practiceRun?.kind === "confidence" && score >= ORAL_TARGET;
       const confidenceSaved = !confidencePassed || saveConfidenceStep(question.id, practiceRun.aid + 1);
+      if (score >= 80) {
+        state.streak++;
+        if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+        if (!practiceRun && cupSteps[cupIdx]?.type === "question") {
+          cupResults[cupIdx] = "ok";
+          const stepNode = document.querySelectorAll("#cup-stepper .quest-node")[cupIdx];
+          if (stepNode) {
+            stepNode.classList.add("done");
+            const circle = stepNode.querySelector(".node-circle");
+            if (circle) circle.textContent = "✓";
+          }
+        }
+      }
       const { previousLevel, level, saved, rewards } = applySpokenResults([micDraft]);
       micNotice = !saved || !confidenceSaved || !historySaved
         ? "El navegador no pudo guardar todo el progreso."
         : confidencePassed
-          ? `✓ Paso de confianza completado (${score}%) y guardado automáticamente en el historial.`
-          : `✓ Evaluada (${score}%) y guardada automáticamente en el historial.`;
+          ? `✓ Paso de confianza completado (${score}%) y guardado automáticamente en Mi Perfil.`
+          : `✓ Evaluada (${score}%) y guardada automáticamente en Mi Perfil.`;
       const record = personalRecord(micDraft);
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
         showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!${record ? ` · ${record}` : ""}`, rewards);
+      } else if (score >= ORAL_TARGET) {
+        sfx.win();
+        showToast(record || `★ #${question.id} dominada al ${score}% (+${xp} XP)`, rewards);
       } else if (xp > 0 || rewards.length || record || confidencePassed) {
         sfx.win();
         showToast(record || (confidencePassed ? "Paso de confianza completado" :
-          xp > 0 ? `Guardado en historial · +${xp} XP` : "Intento guardado en historial"), rewards);
+          xp > 0 ? `Guardado en Mi Perfil · +${xp} XP` : "Intento guardado en Mi Perfil"), rewards);
       }
     }
 
@@ -4004,14 +4459,18 @@
         const { questionId, score } = draft.attempt;
         draft.previousBest = state.oralBest[questionId];
         state.oralBest[questionId] = Math.max(draft.previousBest ?? 0, score);
+        if (state.oralBest[questionId] >= ORAL_TARGET) mastered.add(questionId);
         state.xp += draft.xp;
         rewards.push(...collectStudyRewards({ questionId }));
       }
+      syncMasteryFromOral();
       const oralSaved = saveOralBest();
       const saved = persist() && oralSaved;
       renderOralProgress();
       renderTopicMap();
       renderMicAnalytics();
+      renderHawkEye();
+      renderProfileView();
       return { previousLevel, level: getPreparation().level, saved, rewards };
     }
 
