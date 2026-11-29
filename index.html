@@ -1217,6 +1217,118 @@
       .hawk-actions { justify-content: flex-start; }
     }
 
+    /* =====================================================================
+       MIC ANALYTICS & AUTO-HISTORY (MISION VASO)
+       ===================================================================== */
+    .analytics-shell {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .analytics-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .analytics-kpi {
+      background: var(--lime-tint);
+      border: 1.5px solid var(--lime-border);
+      border-radius: 13px;
+      padding: 9px 11px;
+    }
+    .analytics-kpi-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      line-height: 1.15;
+    }
+    .analytics-kpi-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .analytics-coach {
+      background: var(--lime-soft);
+      border: 1.5px solid var(--lime-border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .analytics-coach h4 {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--lime-deep);
+    }
+    .missed-word-btn {
+      border: 1.5px solid var(--lime-border-strong);
+      border-bottom: 3px solid var(--lime-ledge);
+      background: var(--white);
+      color: var(--lime-deep);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .missed-word-btn:hover { background: var(--lime-tint); }
+    .analytics-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--lime-border);
+      border-radius: 13px;
+      background: var(--white);
+      margin-top: 8px;
+    }
+    .analytics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .analytics-table th {
+      background: var(--lime-deep);
+      color: var(--white);
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .analytics-table td {
+      padding: 7px 9px;
+      border-top: 1px solid var(--lime-border);
+      vertical-align: middle;
+    }
+    .analytics-table tr:nth-child(even) td { background: var(--lime-tint); }
+    .analytics-bar {
+      width: 66px;
+      height: 8px;
+      background: var(--lime-tint);
+      border: 1px solid var(--lime-border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .analytics-bar-fill {
+      height: 100%;
+      background: var(--lime);
+    }
+    .attempt-log-item {
+      padding: 8px 10px;
+      border-top: 1px solid var(--lime-border);
+      font-size: 0.82rem;
+    }
+    .attempt-log-item:first-child { border-top: 0; }
+
     .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 
     @media (max-width: 620px) {
@@ -1477,15 +1589,19 @@
         <div class="card">
           <div class="row-between">
             <div>
-              <h3 style="margin:0; font-size:1.05rem;">Práctica con micrófono</h3>
+              <h3 style="margin:0; font-size:1.05rem;">Historial Automático y Análisis por Pregunta</h3>
               <p class="es-line" id="oral-summary">0 de 15 preguntas al objetivo de 90%</p>
             </div>
             <div class="row">
-              <span class="badge" id="mic-history-count">0 intentos guardados</span>
-              <button type="button" class="btn btn-sm" id="download-mic-history" disabled>Descargar historial (.md)</button>
+              <span class="badge badge-lime">Auto-guardado activo</span>
+              <span class="badge badge-solid" id="mic-history-count">0 intentos guardados</span>
+              <button type="button" class="btn btn-sm btn-primary" id="download-mic-history" disabled>⬇ Descargar análisis (.md)</button>
             </div>
           </div>
-          <details id="oral-map-details">
+
+          <div class="analytics-shell" id="mic-analytics-panel"></div>
+
+          <details id="oral-map-details" style="margin-top:12px;">
             <summary>Ver mapa oral y escalera de confianza</summary>
             <p class="es-line">Cada pregunta aporta una estrella al llegar al 90% de coincidencia. Completa la escalera en orden: Guía, Claves y Memoria.</p>
             <div class="oral-topic-grid" id="oral-question-grid"></div>
@@ -2471,6 +2587,7 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         ingles: state,
+        micHistory: loadMicHistory(),
         titulo: JSON.parse(localStorage.getItem("brandon_titulo_quest_v1") || "null")
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2497,6 +2614,19 @@
             localStorage.setItem(STORE_KEY, JSON.stringify(state));
             saveOralBest();
           }
+          if (Array.isArray(data.micHistory)) {
+            const existing = loadMicHistory();
+            const seen = new Set(existing.map(x => `${x.date}|${x.questionId}`));
+            const merged = [...existing];
+            for (const rec of data.micHistory) {
+              if (rec && !seen.has(`${rec.date}|${rec.questionId}`)) {
+                seen.add(`${rec.date}|${rec.questionId}`);
+                merged.push(rec);
+              }
+            }
+            localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(merged));
+            micHistory = loadMicHistory();
+          }
           if (data.titulo) {
             localStorage.setItem("brandon_titulo_quest_v1", JSON.stringify(data.titulo));
           }
@@ -2506,6 +2636,7 @@
           renderHoursPanel();
           renderStudy();
           renderOralProgress();
+          updateMicHistory();
           renderCup();
           showToast("¡Progreso restaurado con éxito!");
         } catch (_) {
@@ -2804,21 +2935,232 @@
       }
     }
 
+    const MAX_MIC_ATTEMPTS = 2000;
+
+    function appendMicAttempt(attempt) {
+      let next = [...loadMicHistory(), attempt];
+      if (next.length > MAX_MIC_ATTEMPTS) {
+        next = next.slice(next.length - MAX_MIC_ATTEMPTS);
+      }
+      while (next.length > 0) {
+        try {
+          localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(next));
+          micHistory = next;
+          updateMicHistory();
+          return true;
+        } catch (_) {
+          // If localStorage quota is ever reached, trim oldest 10% and retry cleanly
+          const cut = Math.max(1, Math.floor(next.length * 0.1));
+          next = next.slice(cut);
+        }
+      }
+      return false;
+    }
+
+    function computeMicAnalytics() {
+      const ordered = [...micHistory].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+      const byQ = new Map();
+      const missedWords = new Map();
+      let totalScoreSum = 0;
+
+      for (const q of QUESTIONS) {
+        byQ.set(q.id, { q, attempts: [], avg: null, best: state.oralBest[q.id] ?? null, last: null, first: null, delta: null });
+      }
+
+      for (const rec of ordered) {
+        const entry = byQ.get(rec.questionId);
+        if (!entry) continue;
+        entry.attempts.push(rec);
+        totalScoreSum += rec.score;
+        const { words } = compareAnswer(rec.reference, rec.transcript);
+        for (const w of words) {
+          if (!w.matched) {
+            const clean = w.text.toLowerCase().replace(/[^a-z0-9'-]/g, "");
+            if (clean.length >= 3) {
+              missedWords.set(clean, (missedWords.get(clean) || 0) + 1);
+            }
+          }
+        }
+      }
+
+      const rows = [];
+      for (const entry of byQ.values()) {
+        const n = entry.attempts.length;
+        if (n > 0) {
+          const sum = entry.attempts.reduce((acc, a) => acc + a.score, 0);
+          entry.avg = Math.round(sum / n);
+          entry.first = entry.attempts[0].score;
+          entry.last = entry.attempts[n - 1].score;
+          const histBest = Math.max(...entry.attempts.map(a => a.score));
+          entry.best = entry.best == null ? histBest : Math.max(entry.best, histBest);
+          entry.delta = n >= 2 ? entry.last - entry.first : null;
+        }
+        rows.push(entry);
+      }
+
+      const practiced = rows.filter(r => r.attempts.length > 0);
+      const globalAvg = ordered.length ? Math.round(totalScoreSum / ordered.length) : null;
+      const metTarget = rows.filter(r => (r.best ?? -1) >= ORAL_TARGET).length;
+
+      // Priority weak questions: practiced under 90% sorted by lowest avg, then unpracticed
+      const weak = [...rows]
+        .filter(r => (r.best ?? -1) < ORAL_TARGET || (r.avg != null && r.avg < ORAL_TARGET))
+        .sort((a, b) => {
+          const aScore = a.avg ?? -1;
+          const bScore = b.avg ?? -1;
+          if (a.attempts.length && !b.attempts.length) return -1;
+          if (!a.attempts.length && b.attempts.length) return 1;
+          return aScore - bScore || a.q.id - b.q.id;
+        })
+        .slice(0, 3);
+
+      const topMissed = [...missedWords.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 8);
+
+      return { ordered, rows, practiced, globalAvg, metTarget, weak, topMissed };
+    }
+
+    function jumpToCupQuestion(qId) {
+      const q = QUESTIONS.find(x => x.id === qId);
+      if (!q) return;
+      startPracticeRun("rematch", [q]);
+      document.getElementById("cup-stage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderMicAnalytics() {
+      const host = document.getElementById("mic-analytics-panel");
+      if (!host) return;
+      const { ordered, rows, globalAvg, metTarget, weak, topMissed } = computeMicAnalytics();
+
+      if (!ordered.length) {
+        host.innerHTML = `<p class="es-line" style="margin:0;">Cuando presiones <strong>Terminar y evaluar</strong> en el micrófono, cada intento se guardará automáticamente aquí para analizar tu evolución por pregunta y palabras a mejorar.</p>`;
+        return;
+      }
+
+      const focusLabel = weak.length
+        ? `#${weak[0].q.id} (${weak[0].avg == null ? "Sin intento" : `${weak[0].avg}%`})`
+        : "¡Todas ≥90%!";
+
+      const weakBtns = weak.map(r =>
+        `<button type="button" class="btn btn-sm btn-primary" data-focus-q="${r.q.id}">Practicar #${r.q.id} · ${r.q.keyword} (${r.avg == null ? "0×" : `${r.avg}%`})</button>`
+      ).join("");
+
+      const missedHtml = topMissed.length
+        ? `<div class="row" style="gap:6px; margin-top:4px;">${topMissed.map(([w, c]) =>
+            `<button type="button" class="missed-word-btn" data-say-word="${w}" title="Toca para escuchar pronunciación">▶ ${w} (${c}×)</button>`
+          ).join("")}</div>`
+        : `<span class="es-line" style="margin:0;">¡Sin palabras repetidamente falladas!</span>`;
+
+      const tableRows = rows.map(r => {
+        const n = r.attempts.length;
+        const pct = r.avg ?? 0;
+        const deltaStr = r.delta == null ? "—" : r.delta > 0 ? `↑ +${r.delta}%` : r.delta < 0 ? `↓ ${r.delta}%` : "= 0%";
+        return `<tr>
+          <td><strong>#${r.q.id}</strong> <span class="es-line">${r.q.keyword}</span></td>
+          <td><strong>${n}×</strong></td>
+          <td>${n ? `<span class="analytics-bar"><span class="analytics-bar-fill" style="width:${pct}%"></span></span><strong>${pct}%</strong>` : "—"}</td>
+          <td>${r.last != null ? `${r.last}%` : "—"}</td>
+          <td><strong>${r.best != null ? `${r.best}%` : "—"}</strong></td>
+          <td>${deltaStr}</td>
+          <td><button type="button" class="btn btn-sm" data-focus-q="${r.q.id}">Practicar</button></td>
+        </tr>`;
+      }).join("");
+
+      const recent = [...ordered].reverse().slice(0, 30);
+      const dateFmt = new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      const recentHtml = recent.map((rec, i) => {
+        const { words } = compareAnswer(rec.reference, rec.transcript);
+        const missing = words.filter(w => !w.matched).map(w => w.text);
+        return `<div class="attempt-log-item">
+          <div class="row-between">
+            <div><span class="badge ${rec.score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${rec.score}%</span> <strong>#${rec.questionId} · T${rec.topic}</strong> <span class="es-line">${dateFmt.format(new Date(rec.date))}</span></div>
+            <span class="es-line">#${ordered.length - i}</span>
+          </div>
+          <div class="es-line" style="margin-top:3px;">Dijiste: <em>"${rec.transcript || "(vacío)"}"</em></div>
+          ${missing.length ? `<div class="es-line">Por pulir: <strong>${missing.join(", ")}</strong></div>` : `<div class="es-line"><strong>✓ Coincidencia perfecta</strong></div>`}
+        </div>`;
+      }).join("");
+
+      host.innerHTML = `
+        <div class="analytics-kpis">
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${ordered.length}</div><div class="analytics-kpi-lbl">Intentos guardados</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${globalAvg}%</div><div class="analytics-kpi-lbl">Promedio global</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${metTarget} / 15</div><div class="analytics-kpi-lbl">Preguntas ≥${ORAL_TARGET}%</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${focusLabel}</div><div class="analytics-kpi-lbl">Prioridad de mejora</div></div>
+        </div>
+
+        <div class="analytics-coach">
+          <h4>Plan de mejora automático</h4>
+          ${weak.length ? `<div class="row">${weakBtns}</div>` : `<p class="es-line" style="margin:0;"><strong>★ ¡Excelente! Todas tus preguntas ya alcanzaron el ${ORAL_TARGET}% o más.</strong></p>`}
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:var(--lime-deep);">Palabras que más se te escapan (toca para escucharlas):</div>
+            ${missedHtml}
+          </div>
+        </div>
+
+        <details open>
+          <summary style="cursor:pointer; font-weight:900; color:var(--lime-deep);">Análisis detallado de las 15 preguntas (promedio, último, mejor y evolución)</summary>
+          <div class="analytics-table-wrap">
+            <table class="analytics-table">
+              <thead>
+                <tr><th>Pregunta</th><th>Intentos</th><th>Promedio</th><th>Último</th><th>Mejor</th><th>Evolución</th><th>Acción</th></tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        </details>
+
+        <details>
+          <summary style="cursor:pointer; font-weight:900; color:var(--lime-deep);">Ver últimos ${recent.length} de ${ordered.length} intentos guardados</summary>
+          <div class="analytics-table-wrap" style="margin-top:8px;">${recentHtml}</div>
+        </details>
+      `;
+
+      host.querySelectorAll("[data-focus-q]").forEach(btn => {
+        btn.addEventListener("click", () => jumpToCupQuestion(Number(btn.dataset.focusQ)));
+      });
+      host.querySelectorAll("[data-say-word]").forEach(btn => {
+        btn.addEventListener("click", () => speak(btn.dataset.sayWord, 0.8));
+      });
+    }
+
     function updateMicHistory() {
       const count = micHistory.length;
       document.getElementById("mic-history-count").textContent = count === 1 ? "1 intento guardado" : `${count} intentos guardados`;
       document.getElementById("download-mic-history").disabled = !count;
+      renderMicAnalytics();
     }
 
     function downloadMicHistory() {
+      const { ordered, rows, globalAvg, metTarget, weak, topMissed } = computeMicAnalytics();
       const lines = [
-        "# Práctica de inglés · Misión Vaso",
+        "# Análisis e Historial de Práctica Oral · Misión Vaso (Brandon Burgos)",
         "",
         "Compara mis intentos de cada pregunta. Indica qué mejoró en claridad, gramática y vocabulario, y qué debería practicar después.",
         "",
-        "Las transcripciones fueron generadas por el navegador y pueden contener errores de reconocimiento."
+        "## Resumen Global",
+        `- Total de intentos guardados: **${ordered.length}**`,
+        `- Promedio global de coincidencia: **${globalAvg ?? 0}%**`,
+        `- Preguntas al objetivo (≥${ORAL_TARGET}%): **${metTarget} / 15**`,
+        `- Prioridad de refuerzo: ${weak.length ? weak.map(r => `#${r.q.id} (${r.avg ?? 0}%)`).join(", ") : "Ninguna (todas ≥90%)"}`,
+        `- Palabras más falladas: ${topMissed.length ? topMissed.map(([w, c]) => `${w} (${c}×)`).join(", ") : "Ninguna"}`,
+        "",
+        "## Rendimiento por Pregunta (1 a 15)",
+        "",
+        "| # | Clave | Intentos | Promedio | Último | Mejor | Evolución |",
+        "|---|---|---:|---:|---:|---:|---:|",
+        ...rows.map(r => {
+          const n = r.attempts.length;
+          const d = r.delta == null ? "—" : r.delta > 0 ? `+${r.delta}%` : `${r.delta}%`;
+          return `| #${r.q.id} | ${r.q.keyword} | ${n} | ${r.avg != null ? r.avg + "%" : "—"} | ${r.last != null ? r.last + "%" : "—"} | ${r.best != null ? r.best + "%" : "—"} | ${d} |`;
+        }),
+        "",
+        "---",
+        "",
+        "## Historial Cronológico de Intentos",
+        "*(Las transcripciones fueron generadas por el navegador y pueden contener errores de reconocimiento.)*"
       ];
-      const ordered = [...micHistory].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
       const dateFormat = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: "medium" });
       const literal = text => text.split(/\r\n|\n|\r/).map(line => `    ${line}`).join("\n");
       for (const [index, attempt] of ordered.entries()) {
@@ -2826,7 +3168,7 @@
         const recognized = words.filter(word => word.matched).map(word => word.text);
         const pending = words.filter(word => !word.matched).map(word => word.text);
         lines.push(
-          "", `## Intento ${index + 1} · Tópico ${attempt.topic} · Pregunta ${attempt.questionId}`, "",
+          "", `### Intento ${index + 1} · Tópico ${attempt.topic} · Pregunta ${attempt.questionId} (${attempt.score}%)`, "",
           `- Fecha: ${dateFormat.format(new Date(attempt.date))} (${attempt.date})`,
           `- Coincidencia de palabras: ${attempt.score}%`,
           "", "**Pregunta**", "", literal(attempt.question),
@@ -2840,7 +3182,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `mision-vaso-historial-${todayKey()}.md`;
+      link.download = `mision-vaso-analisis-${todayKey()}.md`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -3369,21 +3711,17 @@
       button.type = "button";
       button.className = "btn btn-primary btn-sm";
       const update = () => {
-        button.textContent = draft.saved ? "✓ Registro guardado" : "Guardar registro";
+        button.textContent = draft.saved ? "✓ Guardado automáticamente en historial" : "Reintentar guardar";
         button.disabled = draft.saved;
       };
       button.addEventListener("click", () => {
         if (draft.saved) return;
-        const next = [...loadMicHistory(), draft.attempt];
-        try {
-          localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(next));
-        } catch (_) {
+        const ok = appendMicAttempt(draft.attempt);
+        if (!ok) {
           notify("No se pudo guardar el registro. Puedes reintentar.");
           return;
         }
         draft.saved = true;
-        micHistory = next;
-        updateMicHistory();
         update();
         notify("Intento guardado en el historial.");
       });
@@ -3439,17 +3777,25 @@
         saved: false
       };
 
+      // Auto-save every completed attempt immediately to persistent history for analytics
+      const historySaved = appendMicAttempt(micDraft.attempt);
+      micDraft.saved = historySaved;
+
       if (practiceRun) practiceRun.attempts.set(question.id, micDraft);
       if (practiceRun?.kind === "exam") {
-        micNotice = "Respuesta capturada. La verás al terminar la entrevista.";
+        micNotice = historySaved
+          ? "Respuesta capturada y guardada automáticamente. La verás al terminar la entrevista."
+          : "Respuesta capturada. La verás al terminar la entrevista.";
         return;
       }
       const confidencePassed = practiceRun?.kind === "confidence" && score >= ORAL_TARGET;
       const confidenceSaved = !confidencePassed || saveConfidenceStep(question.id, practiceRun.aid + 1);
       const { previousLevel, level, saved, rewards } = applySpokenResults([micDraft]);
-      micNotice = !saved || !confidenceSaved ? "El navegador no pudo guardar todo el progreso."
-        : confidencePassed ? "Paso de confianza completado. Puedes guardar esta respuesta."
-        : "Respuesta evaluada. Puedes guardar esta transcripción.";
+      micNotice = !saved || !confidenceSaved || !historySaved
+        ? "El navegador no pudo guardar todo el progreso."
+        : confidencePassed
+          ? `✓ Paso de confianza completado (${score}%) y guardado automáticamente en el historial.`
+          : `✓ Evaluada (${score}%) y guardada automáticamente en el historial.`;
       const record = personalRecord(micDraft);
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
@@ -3458,7 +3804,7 @@
       } else if (xp > 0 || rewards.length || record || confidencePassed) {
         sfx.win();
         showToast(record || (confidencePassed ? "Paso de confianza completado" :
-          xp > 0 ? `Práctica oral +${xp} XP` : "Práctica oral registrada"), rewards);
+          xp > 0 ? `Guardado en historial · +${xp} XP` : "Intento guardado en historial"), rewards);
       }
     }
 
@@ -3477,6 +3823,7 @@
       const saved = persist() && oralSaved;
       renderOralProgress();
       renderTopicMap();
+      renderMicAnalytics();
       return { previousLevel, level: getPreparation().level, saved, rewards };
     }
 
@@ -3999,6 +4346,7 @@
         xp
       };
       const { previousLevel, level, rewards } = applySpokenResults([draft]);
+      appendMicAttempt(draft.attempt);
       if (pct >= ORAL_TARGET) mastered.add(q.id);
       persist();
       if (level.lv !== previousLevel.lv) {
