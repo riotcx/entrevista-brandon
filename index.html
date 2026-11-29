@@ -921,6 +921,205 @@
     .reward-personal-name { min-width: 0; overflow-wrap: anywhere; }
     .reward-personal-status { overflow-wrap: anywhere; }
 
+    /* =====================================================================
+       OJO DE HALCÓN (ULTRA-COMPACT 15/15 BIRD'S-EYE VIEW)
+       ===================================================================== */
+    .hawk-toolbar {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 5px solid var(--lime-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hawk-modes {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--lime-tint);
+      border: 2px solid var(--lime-border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .hawk-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .hawk-mode-btn[aria-pressed="true"] {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+    .hawk-topic {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .hawk-topic-head {
+      background: var(--lime-deep);
+      color: var(--white);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .hawk-row {
+      display: grid;
+      grid-template-columns: minmax(210px, 37%) 1fr auto;
+      gap: 10px 14px;
+      align-items: start;
+      padding: 9px 14px;
+      border-top: 1.5px solid var(--lime-border);
+      background: var(--white);
+      transition: background-color 0.12s ease;
+    }
+    .hawk-row:first-of-type { border-top: 0; }
+    .hawk-row.only-ans { grid-template-columns: auto 1fr auto; }
+    .hawk-row.is-mastered { background: var(--lime-tint); }
+    .hawk-row.is-playing {
+      background: var(--lime-soft);
+      outline: 2.5px solid var(--lime-deep);
+      outline-offset: -2px;
+    }
+    .hawk-q-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .hawk-q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .hawk-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--lime-deep);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+    .hawk-kw {
+      font-size: 0.69rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--lime-soft);
+      color: var(--lime-deep);
+      border: 1px solid var(--lime-border-strong);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .hawk-q-text {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      line-height: 1.3;
+    }
+    .hawk-a-col { min-width: 0; }
+    .hawk-a-text {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.38;
+    }
+    .hawk-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .hawk-sub.pron {
+      background: var(--lime-soft);
+      border-radius: 7px;
+      padding: 3px 8px;
+      color: var(--ink);
+    }
+    .hawk-mask {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--lime-tint);
+      border: 2px dashed var(--lime-border-strong);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--lime-deep);
+      cursor: pointer;
+    }
+    .hawk-mask:hover { background: var(--lime-soft); }
+    .hawk-actions {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex: none;
+    }
+    .hawk-mini {
+      border: 1.5px solid var(--lime-border-strong);
+      border-bottom: 3px solid var(--lime-ledge);
+      background: var(--white);
+      color: var(--lime-deep);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 7px;
+      border-radius: 9px;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .hawk-mini:hover { background: var(--lime-tint); }
+    .hawk-mini.play { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
+    .hawk-mini.star-on { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep-ledge); }
+    .hawk-extras {
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .hawk-extra-box {
+      background: var(--lime-tint);
+      border: 1.5px solid var(--lime-border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .hawk-extra-box strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--lime-deep);
+      margin-bottom: 4px;
+    }
+    @media (max-width: 740px) {
+      .hawk-row, .hawk-row.only-ans {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 12px;
+      }
+      .hawk-actions { justify-content: flex-start; }
+    }
+
     .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 
     @media (max-width: 620px) {
@@ -1062,6 +1261,10 @@
       <button type="button" role="tab" id="tab-study" aria-selected="false" tabindex="-1">
         <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
         Mapa de las 15
+      </button>
+      <button type="button" role="tab" id="tab-hawk" aria-selected="false" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        Ojo de Halcón (15/15)
       </button>
       <button type="button" role="tab" id="tab-scenarios" aria-selected="false" tabindex="-1">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/></svg>
@@ -1219,6 +1422,34 @@
           </div>
         </div>
         <div id="study-list"></div>
+      </section>
+
+      <!-- PANEL 2B: OJO DE HALCÓN (ALL 15 Q+A COMPACT SHEET) -->
+      <section role="tabpanel" id="panel-hawk" aria-labelledby="tab-hawk" hidden="until-found">
+        <div class="hawk-toolbar">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0; font-size:1.12rem;">Ojo de Halcón · Las 15 Preguntas y Respuestas Juntas</h2>
+              <p class="es-line" style="margin:2px 0 0; font-size:0.82rem;">Vista compacta completa (240 palabras en tus 15 respuestas) para ver todo el examen de una sola mirada.</p>
+            </div>
+            <span class="badge badge-solid" id="hawk-mastery-badge">★ 0 / 15</span>
+          </div>
+          <div class="row-between">
+            <div class="hawk-modes" role="group" aria-label="Modo de vista compacta">
+              <button type="button" class="hawk-mode-btn" data-hawk-mode="both" aria-pressed="true">P + R Juntas</button>
+              <button type="button" class="hawk-mode-btn" data-hawk-mode="answers" aria-pressed="false">Solo Mis 15 Respuestas</button>
+              <button type="button" class="hawk-mode-btn" data-hawk-mode="test" aria-pressed="false">Test Rápido (Tocar)</button>
+            </div>
+            <div class="row">
+              <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-pron"> Pronunciación</label>
+              <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-es"> Español</label>
+              <button type="button" class="btn btn-sm btn-primary" id="hawk-autoplay-btn">▶ Escuchar las 15 seguidas</button>
+              <button type="button" class="btn btn-sm" id="hawk-copy-btn">Copiar 15</button>
+            </div>
+          </div>
+        </div>
+        <div id="hawk-sheet"></div>
+        <div class="hawk-extras" id="hawk-extras"></div>
       </section>
 
       <!-- PANEL 3: ENTRANCE, ENDING & EMERGENCIES -->
@@ -2230,6 +2461,7 @@
     });
 
     function stopSpeech() {
+      if (typeof hawkAutoplay !== "undefined" && hawkAutoplay.active && !hawkAutoplay.starting) stopHawkAutoplay(false);
       if (questionAudio) {
         const audio = questionAudio;
         questionAudio = null;
@@ -2351,6 +2583,7 @@
       targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
       if (moveFocus) targetTab.focus();
       if (targetTab.id === "tab-study") renderStudy();
+      if (targetTab.id === "tab-hawk") renderHawkEye();
       if (targetTab.id === "tab-hours") renderHoursPanel();
     }
 
@@ -3463,6 +3696,182 @@
     }
 
     // =========================================================================
+    // TAB 2B: OJO DE HALCÓN (ULTRA-COMPACT 15/15 SHEET + CONTINUOUS AUDIO)
+    // =========================================================================
+    let hawkMode = "both";
+    let hawkRevealed = new Set();
+    const hawkAutoplay = { active: false, starting: false, runId: 0, timer: null, playingId: null };
+
+    function setHawkPlayingHighlight(qId) {
+      hawkAutoplay.playingId = qId;
+      document.querySelectorAll("#hawk-sheet .hawk-row").forEach(row => {
+        const match = Number(row.dataset.qid) === qId;
+        row.classList.toggle("is-playing", match);
+        if (match) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function stopHawkAutoplay(alsoStopAudio = true) {
+      hawkAutoplay.active = false;
+      hawkAutoplay.starting = false;
+      hawkAutoplay.runId++;
+      if (hawkAutoplay.timer) { clearTimeout(hawkAutoplay.timer); hawkAutoplay.timer = null; }
+      setHawkPlayingHighlight(null);
+      const btn = document.getElementById("hawk-autoplay-btn");
+      if (btn) btn.textContent = "▶ Escuchar las 15 seguidas";
+      if (alsoStopAudio) stopSpeech();
+    }
+
+    function startHawkAutoplay() {
+      if (hawkAutoplay.active) { stopHawkAutoplay(true); return; }
+      sfx.draw();
+      stopSpeech();
+      hawkAutoplay.active = true;
+      const myRun = ++hawkAutoplay.runId;
+      const btn = document.getElementById("hawk-autoplay-btn");
+      if (btn) btn.textContent = "■ Detener reproducción (15)";
+
+      function playStep(idx) {
+        if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
+        if (idx >= QUESTIONS.length) {
+          stopHawkAutoplay(false);
+          sfx.fanfare();
+          showToast("¡Completaste las 15 preguntas seguidas!");
+          return;
+        }
+        const q = QUESTIONS[idx];
+        setHawkPlayingHighlight(q.id);
+        const afterAnswer = () => {
+          if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
+          hawkAutoplay.timer = setTimeout(() => playStep(idx + 1), 900);
+        };
+        if (hawkMode === "answers") {
+          hawkAutoplay.starting = true;
+          speak(q.a, state.speechRate, afterAnswer);
+          hawkAutoplay.starting = false;
+        } else {
+          hawkAutoplay.starting = true;
+          playQuestion(q, state.speechRate, () => {
+            if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
+            hawkAutoplay.timer = setTimeout(() => {
+              if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
+              hawkAutoplay.starting = true;
+              speak(q.a, state.speechRate, afterAnswer);
+              hawkAutoplay.starting = false;
+            }, 650);
+          });
+          hawkAutoplay.starting = false;
+        }
+      }
+      playStep(0);
+    }
+
+    function renderHawkEye() {
+      const sheet = document.getElementById("hawk-sheet");
+      const extras = document.getElementById("hawk-extras");
+      if (!sheet) return;
+      const showPron = document.getElementById("hawk-pron").checked;
+      const showEs = document.getElementById("hawk-es").checked;
+      document.getElementById("hawk-mastery-badge").textContent = `★ ${mastered.size} / 15`;
+      sheet.innerHTML = "";
+
+      TOPICS.forEach(t => {
+        const qs = QUESTIONS.filter(q => q.topic === t.id);
+        const doneCount = qs.filter(q => mastered.has(q.id)).length;
+        const block = document.createElement("section");
+        block.className = "hawk-topic";
+        block.innerHTML = `<div class="hawk-topic-head"><span>${t.full}</span><span>★ ${doneCount} / ${qs.length}</span></div>`;
+
+        qs.forEach(q => {
+          const isDone = mastered.has(q.id);
+          const isPlaying = hawkAutoplay.playingId === q.id;
+          const row = document.createElement("div");
+          row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "");
+          row.dataset.qid = q.id;
+
+          const qHtml = hawkMode === "answers"
+            ? `<div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span></div>`
+            : `<div class="hawk-q-col">
+                 <div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span></div>
+                 <div class="hawk-q-text">${q.q}</div>
+                 ${showPron ? `<div class="hawk-sub"><strong>Suena:</strong> ${q.qPron}</div>` : ""}
+                 ${showEs ? `<div class="hawk-sub">${q.qEs}</div>` : ""}
+               </div>`;
+
+          const revealed = hawkMode !== "test" || hawkRevealed.has(q.id);
+          const aHtml = revealed
+            ? `<div class="hawk-a-col">
+                 <div class="hawk-a-text">${q.a}</div>
+                 ${showPron ? `<div class="hawk-sub pron"><strong>Pron:</strong> ${q.aPron}</div>` : ""}
+                 ${showEs ? `<div class="hawk-sub">${q.aEs}</div>` : ""}
+               </div>`
+            : `<div class="hawk-a-col"><button type="button" class="hawk-mask" data-hawk-peek="${q.id}">Toca para revelar tu respuesta #${q.id}…</button></div>`;
+
+          const actHtml = `<div class="hawk-actions">
+            ${hawkMode !== "answers" ? `<button type="button" class="hawk-mini play" data-hq="${q.id}" title="Escuchar pregunta">▶P</button>` : ""}
+            <button type="button" class="hawk-mini" data-ha="${q.id}" title="Escuchar mi respuesta">▶R</button>
+            <button type="button" class="hawk-mini ${isDone ? "star-on" : ""}" data-hm="${q.id}" title="${isDone ? "Dominada" : "Marcar dominada"}">${isDone ? "★" : "☆"}</button>
+          </div>`;
+
+          row.innerHTML = qHtml + aHtml + actHtml;
+
+          const qBtn = row.querySelector(`[data-hq="${q.id}"]`);
+          if (qBtn) qBtn.addEventListener("click", () => { stopHawkAutoplay(false); playQuestion(q); });
+          row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { stopHawkAutoplay(false); speak(q.a); });
+          row.querySelector(`[data-hm="${q.id}"]`).addEventListener("click", () => {
+            if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
+            else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
+            renderHawkEye();
+          });
+          const peek = row.querySelector(`[data-hawk-peek="${q.id}"]`);
+          if (peek) peek.addEventListener("click", () => { sfx.pop(); hawkRevealed.add(q.id); renderHawkEye(); });
+          block.appendChild(row);
+        });
+        sheet.appendChild(block);
+      });
+
+      if (extras) {
+        extras.innerHTML = `
+          <div class="hawk-extra-box">
+            <strong>Entrada (100% Inglés)</strong>
+            Good afternoon, sir. May I come in? · Thank you. · I am fine, thank you. Yes, I am ready. · Yes, of course.
+          </div>
+          <div class="hawk-extra-box">
+            <strong>Despedida (100% Inglés)</strong>
+            No, thank you. Everything is clear. · Thank you for your time, sir. Have a nice day. Goodbye!
+          </div>
+          <div class="hawk-extra-box">
+            <strong>Emergencias (Cero Español)</strong>
+            Sorry, could you repeat the question, please? · Could you speak more slowly, please? · Let me think for a moment. · Should I pick one now?
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll("[data-hawk-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.pop();
+        hawkMode = btn.dataset.hawkMode;
+        hawkRevealed.clear();
+        document.querySelectorAll("[data-hawk-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        renderHawkEye();
+      });
+    });
+    document.getElementById("hawk-pron").addEventListener("change", () => { sfx.pop(); renderHawkEye(); });
+    document.getElementById("hawk-es").addEventListener("change", () => { sfx.pop(); renderHawkEye(); });
+    document.getElementById("hawk-autoplay-btn").addEventListener("click", startHawkAutoplay);
+    document.getElementById("hawk-copy-btn").addEventListener("click", async () => {
+      sfx.pop();
+      const lines = QUESTIONS.map(q => hawkMode === "answers" ? `${q.id}. ${q.a}` : `${q.id}. Q: ${q.q}\n   A: ${q.a}`).join("\n\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        showToast("15 preguntas y respuestas copiadas");
+      } catch (_) {
+        showToast("No se pudo copiar automáticamente");
+      }
+    });
+
+    // =========================================================================
     // INIT (RESTORE LAST TAB + ALL PERSISTED DATA)
     // =========================================================================
     collectStudyRewards();
@@ -3474,6 +3883,7 @@
     updateMicHistory();
     startNewCupDraw(false);
     renderStudy();
+    renderHawkEye();
     nextEarQuestion(false);
 
     const savedTab = document.getElementById(state.activeTab);
