@@ -1137,22 +1137,23 @@
       background: var(--lime-tint);
       outline: 3px solid var(--lime-ledge);
       outline-offset: -3px;
+      scroll-margin-top: 165px;
     }
     .hawk-row.is-cleared {
       background: var(--lime-soft);
     }
     .hw {
       display: inline-block;
-      padding: 1px 4px;
+      padding: 1px 5px;
       margin: 1px 1px;
-      border-radius: 6px;
-      transition: background-color 0.14s ease, color 0.14s ease;
+      border-radius: 7px;
+      transition: background-color 0.06s ease-out, color 0.06s ease-out;
     }
     .hw.hw-lit {
-      background: var(--lime);
+      background: var(--lime-bright);
       color: var(--on-lime);
       font-weight: 900;
-      box-shadow: 0 2px 0 var(--lime-ledge);
+      box-shadow: 0 2px 0 var(--lime-ledge), 0 0 10px rgba(101, 212, 0, 0.32);
     }
     .hw.hw-next {
       background: var(--lime-soft);
