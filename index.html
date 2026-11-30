@@ -5541,7 +5541,8 @@
     // HIGH-PRECISION PHONETIC SPEECH ENGINE (SHARED: MISION VASO + OJO HALCON)
     // =========================================================================
     const PHONETIC_PHRASES = [
-      [/\b(?:in\s+a\s+cap|in\s+a\s+cup|in\s+a\s+cab|in\s+a\s+camp|in\s+cap|inner\s+cap|en\s+a\s+cap|an\s+a\s+cap|i\s+n\s+a\s+c\s+a\s+p|in\s+a\s+trap|in\s+the\s+cap|in\s+up|ina\s+cap|ina\s+cup)\b/gi, "INACAP"],
+      [/\bat[\s,-]+(?:a|the)[\s,-]+(?:cap|cup|cab|cop|club)\b/gi, "at INACAP"],
+      [/\b(?:in[\s,-]+(?:a|the)[\s,-]+(?:cap|cup|cab|camp|cop|club|cut|car|gap|map|nap|pub|tap|top|tub|trap|cafe|cat|calf)|(?:in|en|an|ina|eena|nina|inner|into)[\s,-]+(?:a[\s,-]+)?(?:cap|cup|cab|cop|club|camp)|i[\s.-]*n[\s.-]*a[\s.-]*c[\s.-]*a[\s.-]*p|in\s+up|ina\s*cup|ina\s*cap|en\s*a\s*cup|en\s*a\s*cap|an\s*a\s*cup|an\s*a\s*cap)\b/gi, "INACAP"],
       [/\b(?:twenty[\s-]+two|20[\s-]+two|20\s+2)\b/gi, "22"],
       [/\b(?:problem[\s-]+solving|problems[\s-]+solving)\b/gi, "problem-solving"],
       [/\b(?:fire[\s-]+base|fair[\s-]+base|five[\s-]+base)\b/gi, "Firebase"],
@@ -5564,7 +5565,7 @@
       "22": ["22", "twentytwo", "twenty", "two"],
       "brandon": ["brandon", "brando", "brendan", "branden", "brand"],
       "burgos": ["burgos", "burgers", "burger", "burrows", "borgo", "burroughs", "burlap", "bargo", "borgos", "burgas"],
-      "inacap": ["inacap", "inacup", "enacap", "anacap", "inakapp", "inacab", "innocap", "inecap", "incap", "knapsack", "inaca", "inakap"],
+      "inacap": ["inacap", "inacup", "enacap", "anacap", "enacup", "anacup", "inakapp", "inacab", "innocap", "inecap", "incap", "innercap", "innercup", "knapsack", "inaca", "inakap", "unicap", "ninacap", "cup", "cap"],
       "serena": ["serena", "selena", "sirena", "serene", "celina", "salina"],
       "build": ["build", "built", "bill", "billed", "bills", "field", "guild", "bild", "beel", "bield", "veal", "feel", "wheel"],
       "mma": ["mma", "anime", "em", "ema", "mama", "enemy"],
@@ -5958,8 +5959,8 @@
           const best = pickBestSpeechAlternative(result, question.a);
           (result.isFinal ? segments : interim).push(best);
         }
-        capture.finalTranscript = segments.join(" ").trim();
-        capture.preview = [...segments, ...interim].join(" ").trim();
+        capture.finalTranscript = normalizeSpeechText(segments.join(" ").trim());
+        capture.preview = normalizeSpeechText([...segments, ...interim].join(" ").trim());
         renderMicFeedback();
       };
       recognition.onerror = event => {
@@ -6256,23 +6257,35 @@
     }
 
     function alignHawkProgress(tokens, litArr, spokenText) {
+      const refText = tokens.join(" ");
       const spokenWords = expandSpokenWords(spokenText);
       const nextLit = litArr.slice();
       let cursor = 0;
       for (const sw of spokenWords) {
         if (cursor >= tokens.length) break;
-        // Forward lookahead window up to +5 words so recognition never stalls
-        const maxLook = Math.min(tokens.length - 1, cursor + 5);
+        // Forward lookahead window up to +6 words so recognition flows smoothly
+        const maxLook = Math.min(tokens.length - 1, cursor + 6);
         for (let j = cursor; j <= maxLook; j++) {
           if (hawkTokenMatches(tokens[j], sw)) {
             nextLit[j] = true;
-            // Smoothly bridge 1 tiny skipped stopword directly before j
             if (j === cursor + 1 && HAWK_STOPWORDS.has(hawkNorm(tokens[cursor]))) {
               nextLit[cursor] = true;
             }
             cursor = j + 1;
             break;
           }
+        }
+      }
+      // Unify with Misión Vaso's compareAnswer() so phonetic phrases ("in a cup" -> INACAP)
+      // and repeated/out-of-order missed words ALWAYS illuminate immediately!
+      const cmp = compareAnswer(refText, spokenText);
+      for (let i = 0; i < tokens.length && i < cmp.words.length; i++) {
+        if (cmp.words[i].matched) nextLit[i] = true;
+      }
+      // Smoothly bridge a single unlit stopword sandwiched between lit words
+      for (let i = 1; i < tokens.length - 1; i++) {
+        if (!nextLit[i] && nextLit[i - 1] && nextLit[i + 1] && HAWK_STOPWORDS.has(hawkNorm(tokens[i]))) {
+          nextLit[i] = true;
         }
       }
       // Keep cursor at first unlit word for the glowing guide
@@ -6513,7 +6526,8 @@
           combined += pickBestSpeechAlternative(event.results[i], refText) + " ";
         }
         const chunk = combined.trim();
-        hawkRec.lastTranscript = [hawkRec.carriedTranscript, chunk].filter(Boolean).join(" ").trim();
+        const rawCombined = [hawkRec.carriedTranscript, chunk].filter(Boolean).join(" ").trim();
+        hawkRec.lastTranscript = normalizeSpeechText(rawCombined);
         const aligned = alignHawkProgress(hawkRec.tokens, hawkRec.lit, hawkRec.lastTranscript);
         hawkRec.lit = aligned.lit;
         hawkRec.cursor = aligned.guide;
