@@ -3928,7 +3928,14 @@
         cupResults[cupIdx] = "review"; mastered.delete(q.id); state.streak = 0;
         sfx.soft(); addXP(10, "Práctica sumada"); advanceCup();
       });
-      document.getElementById("cup-next-q").addEventListener("click", () => { sfx.draw(); advanceCup(); });
+      document.getElementById("cup-next-q").addEventListener("click", () => {
+        if (activeCapture) {
+          stopCupCaptureAndSave(true);
+          return;
+        }
+        sfx.draw();
+        advanceCup();
+      });
       const micBtn = document.getElementById("cup-mic-btn");
       if (micBtn) micBtn.addEventListener("click", () => runSpeechCheck(q));
       renderCupMicrophone();
@@ -3965,9 +3972,14 @@
 
     function cancelCupCapture() {
       if (!activeCapture) return;
-      const { recognition } = activeCapture;
+      const capture = activeCapture;
+      capture.finished = true;
+      if (capture.stopTimer) {
+        clearTimeout(capture.stopTimer);
+        capture.stopTimer = null;
+      }
       activeCapture = null;
-      try { recognition.abort(); } catch (_) {}
+      try { capture.recognition.abort(); } catch (_) {}
       micNotice = "";
       renderCupMicrophone();
     }
@@ -3995,10 +4007,26 @@
         control.disabled = stopping;
       }
       for (const step of document.querySelectorAll("#cup-stepper button")) step.disabled = stopping || Boolean(practiceRun);
-      document.getElementById("cup-next-q").disabled = stopping || Boolean(practiceRun && activeCapture);
+      const nextBtn = document.getElementById("cup-next-q");
+      if (nextBtn) {
+        const isLastBeforeSummary = Boolean(practiceRun && cupIdx === cupSteps.length - 2);
+        nextBtn.disabled = stopping;
+        if (stopping && activeCapture?.advanceAfter) {
+          nextBtn.textContent = "Guardando y avanzando…";
+        } else if (activeCapture) {
+          nextBtn.textContent = isLastBeforeSummary ? "✓ Guardar y ver resumen" : "✓ Guardar y siguiente →";
+        } else {
+          nextBtn.textContent = isLastBeforeSummary ? "Ver resumen" : "Siguiente →";
+        }
+        const highlightNext = Boolean(activeCapture) || Boolean(!isExam && micDraft && micDraft.attempt.score >= ORAL_TARGET);
+        nextBtn.classList.toggle("btn-primary", highlightNext);
+        nextBtn.classList.toggle("btn-deep", !highlightNext);
+      }
       button.disabled = stopping || Boolean(isExam && micDraft);
       if (activeCapture) {
-        button.innerHTML = '<span class="mic-eq" aria-hidden="true"><i></i><i></i><i></i></span> ■ Terminar y evaluar';
+        button.innerHTML = stopping
+          ? '<span class="mic-eq" aria-hidden="true"><i></i><i></i><i></i></span> Guardando…'
+          : '<span class="mic-eq" aria-hidden="true"><i></i><i></i><i></i></span> ■ Terminar y evaluar';
       } else {
         button.textContent = micDraft ? "● Volver a grabar" : "● Probar micrófono";
       }
@@ -4072,13 +4100,6 @@
       actions.append(save, goProf);
       result.appendChild(actions);
       output.appendChild(result);
-
-      // Highlight next button when passing score is achieved so the loop flows fast
-      const nextBtn = document.getElementById("cup-next-q");
-      if (nextBtn && score >= ORAL_TARGET) {
-        nextBtn.classList.remove("btn-deep");
-        nextBtn.classList.add("btn-primary");
-      }
     }
 
     function renderMicFeedback() {
@@ -4448,6 +4469,9 @@
         sfx.win();
         showToast(record || (confidencePassed ? "Paso de confianza completado" :
           xp > 0 ? `Guardado en Mi Perfil · +${xp} XP` : "Intento guardado en Mi Perfil"), rewards);
+      } else {
+        sfx.soft();
+        showToast(`Intento guardado en Mi Perfil (${score}%)`, rewards);
       }
     }
 
@@ -4474,36 +4498,90 @@
       return { previousLevel, level: getPreparation().level, saved, rewards };
     }
 
+    function stopCupCaptureAndSave(advanceAfter = false) {
+      if (!activeCapture) return false;
+      const capture = activeCapture;
+      if (capture.stopping) {
+        if (advanceAfter) capture.advanceAfter = true;
+        return true;
+      }
+      capture.stopping = true;
+      capture.advanceAfter = Boolean(advanceAfter);
+      micNotice = advanceAfter
+        ? "Guardando tu respuesta y pasando a la siguiente…"
+        : "Procesando tu respuesta…";
+      renderCupMicrophone();
+      capture.stopTimer = setTimeout(() => {
+        if (activeCapture === capture && !capture.finished) {
+          try { capture.recognition.abort(); } catch (_) {}
+          capture.finish();
+        }
+      }, 650);
+      try {
+        capture.recognition.stop();
+      } catch (_) {
+        capture.finish();
+      }
+      return true;
+    }
+
     function runSpeechCheck(question) {
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Recognition) return;
       if (activeCapture) {
-        const capture = activeCapture;
-        if (capture.stopping) return;
-        capture.stopping = true;
-        micNotice = "Procesando tu respuesta…";
-        renderCupMicrophone();
-        try {
-          capture.recognition.stop();
-        } catch (_) {
-          cancelCupCapture();
-          micNotice = "No se pudo terminar la captura. Puedes volver a intentar.";
-          renderCupMicrophone();
-        }
+        stopCupCaptureAndSave(false);
         return;
       }
 
       stopSpeech();
       micDraft = null;
       const recognition = new Recognition();
-      const capture = { recognition, finalTranscript: "", preview: "", stopping: false };
+      const capture = {
+        question,
+        recognition,
+        finalTranscript: "",
+        preview: "",
+        stopping: false,
+        advanceAfter: false,
+        finished: false,
+        stopTimer: null,
+        finish: null
+      };
+      capture.finish = () => {
+        if (capture.finished || activeCapture !== capture) return;
+        capture.finished = true;
+        if (capture.stopTimer) {
+          clearTimeout(capture.stopTimer);
+          capture.stopTimer = null;
+        }
+        activeCapture = null;
+        const captured = capture.preview.length > capture.finalTranscript.length
+          ? capture.preview
+          : capture.finalTranscript;
+        if (captured) {
+          evaluateSpokenAnswer(question, captured);
+        } else {
+          micNotice = "No se detectó voz. Puedes volver a intentar.";
+        }
+        if (capture.advanceAfter) {
+          if (captured && practiceRun?.kind === "exam" && cupSteps[cupIdx + 1]?.type !== "summary") {
+            sfx.draw();
+            showToast(`✓ Respuesta #${question.id} guardada`);
+          } else if (!captured) {
+            sfx.draw();
+          }
+          advanceCup();
+          return;
+        }
+        renderCupMicrophone();
+      };
       activeCapture = capture;
       recognition.lang = "en-US";
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.maxAlternatives = 5;
       attachSpeechGrammar(recognition, question.a);
-      micNotice = "Habla en inglés. Cuando acabes, presiona Terminar y evaluar.";
+      micNotice = "Habla en inglés. Presiona Terminar y evaluar, o Siguiente → para guardar y avanzar directo.";
       renderCupMicrophone();
 
       recognition.onresult = event => {
@@ -4521,6 +4599,15 @@
       };
       recognition.onerror = event => {
         if (activeCapture !== capture) return;
+        if (capture.stopping) {
+          capture.finish();
+          return;
+        }
+        capture.finished = true;
+        if (capture.stopTimer) {
+          clearTimeout(capture.stopTimer);
+          capture.stopTimer = null;
+        }
         activeCapture = null;
         micNotice = event.error === "not-allowed" || event.error === "service-not-allowed"
           ? "Da permiso al micrófono en el navegador para volver a intentar."
@@ -4530,18 +4617,13 @@
       };
       recognition.onend = () => {
         if (activeCapture !== capture) return;
-        activeCapture = null;
-        const captured = capture.preview.length > capture.finalTranscript.length
-          ? capture.preview
-          : capture.finalTranscript;
-        if (captured) evaluateSpokenAnswer(question, captured);
-        else micNotice = "No se detectó voz. Puedes volver a intentar.";
-        renderCupMicrophone();
+        capture.finish();
       };
 
       try {
         recognition.start();
       } catch (_) {
+        capture.finished = true;
         activeCapture = null;
         micNotice = "No se pudo iniciar el micrófono. Puedes volver a intentar.";
         renderCupMicrophone();
@@ -4955,7 +5037,7 @@
 
     function commitHawkRowScore(qId, pct, transcript) {
       const q = QUESTIONS.find(x => x.id === qId);
-      if (!q || pct <= 0) return;
+      if (!q || (pct <= 0 && !String(transcript || "").trim())) return;
       const xp = Math.round((pct * 20) / 100);
       const draft = {
         attempt: {
@@ -4969,10 +5051,9 @@
         },
         xp
       };
-      const { previousLevel, level, rewards } = applySpokenResults([draft]);
       appendMicAttempt(draft.attempt);
       if (pct >= ORAL_TARGET) mastered.add(q.id);
-      persist();
+      const { previousLevel, level, rewards } = applySpokenResults([draft]);
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
@@ -5003,7 +5084,12 @@
       hawkRec.scoredCurrent = false;
 
       document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
-      document.getElementById("hawk-rec-next").style.display = hawkRec.marathon ? "" : "none";
+      const nextHawkBtn = document.getElementById("hawk-rec-next");
+      if (nextHawkBtn) {
+        const qIdx = QUESTIONS.findIndex(x => x.id === q.id);
+        nextHawkBtn.style.display = "";
+        nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
+      }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
 
       renderHawkEye();
@@ -5109,7 +5195,12 @@
       document.getElementById("hawk-rec-bar").hidden = false;
       document.getElementById("hawk-rec-all-btn").textContent = "■ Detener grabación";
       document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
-      document.getElementById("hawk-rec-next").style.display = hawkRec.marathon ? "" : "none";
+      const nextHawkBtn = document.getElementById("hawk-rec-next");
+      if (nextHawkBtn) {
+        const qIdx = QUESTIONS.findIndex(x => x.id === q.id);
+        nextHawkBtn.style.display = "";
+        nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
+      }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
 
       renderHawkEye();
@@ -5143,8 +5234,12 @@
       const allBtn = document.getElementById("hawk-rec-all-btn");
       if (allBtn) allBtn.textContent = "● Grabar en vivo (15)";
 
-      if (wasActive && savePartial && !alreadyScored && qId && pct >= 35) {
-        commitHawkRowScore(qId, pct, transcript);
+      if (wasActive && savePartial && !alreadyScored && qId && (pct > 0 || String(transcript || "").trim())) {
+        const qObj = QUESTIONS.find(x => x.id === qId);
+        const cmpPct = qObj && transcript?.trim()
+          ? Math.round((100 * compareAnswer(qObj.a, transcript).matches) / Math.max(1, total))
+          : 0;
+        commitHawkRowScore(qId, Math.max(pct, cmpPct), transcript);
       }
       if (wasActive) renderHawkEye();
     }
@@ -5357,10 +5452,29 @@
     });
     document.getElementById("hawk-rec-next").addEventListener("click", () => {
       if (!hawkRec.active || !hawkRec.qId) return;
-      sfx.draw();
-      const idx = QUESTIONS.findIndex(q => q.id === hawkRec.qId);
-      if (idx >= 0 && idx < QUESTIONS.length - 1) switchHawkRecRow(QUESTIONS[idx + 1].id);
-      else stopHawkRec(true);
+      const curId = hawkRec.qId;
+      const idx = QUESTIONS.findIndex(q => q.id === curId);
+      if (idx >= 0 && idx < QUESTIONS.length - 1) {
+        if (!hawkRec.scoredCurrent) {
+          const litCount = hawkRec.lit.filter(Boolean).length;
+          const total = hawkRec.tokens.length || 1;
+          const litPct = Math.round((litCount / total) * 100);
+          const transcript = hawkRec.lastTranscript || "";
+          const qObj = QUESTIONS[idx];
+          const cmpPct = qObj && transcript.trim()
+            ? Math.round((100 * compareAnswer(qObj.a, transcript).matches) / Math.max(1, total))
+            : 0;
+          const finalPct = Math.max(litPct, cmpPct);
+          if (finalPct > 0 || transcript.trim()) {
+            hawkRec.scoredCurrent = true;
+            commitHawkRowScore(curId, finalPct, transcript);
+          }
+        }
+        sfx.draw();
+        switchHawkRecRow(QUESTIONS[idx + 1].id);
+      } else {
+        stopHawkRec(true);
+      }
     });
     document.getElementById("hawk-copy-btn").addEventListener("click", async () => {
       sfx.pop();
