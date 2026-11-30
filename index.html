@@ -1091,8 +1091,10 @@
     .hawk-mask:hover { background: var(--lime-soft); }
     .hawk-actions {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 4px;
       align-items: center;
+      justify-content: flex-end;
       flex: none;
     }
     .hawk-mini {
@@ -1110,6 +1112,7 @@
     }
     .hawk-mini:hover { background: var(--lime-tint); }
     .hawk-mini.play { background: var(--lime); color: var(--on-lime); border-color: var(--lime-ledge); }
+    .hawk-mini.shadow { background: var(--lime-tint); color: var(--lime-deep); border-color: var(--lime-border-strong); }
     .hawk-mini.star-on { background: var(--lime-deep); color: var(--white); border-color: var(--lime-deep-ledge); }
     .hawk-mini.rec { background: var(--lime-soft); color: var(--lime-deep); border-color: var(--lime-border-strong); }
     .hawk-mini.rec-live {
@@ -1130,6 +1133,34 @@
       background: var(--lime);
       color: var(--on-lime);
       border-color: var(--lime-ledge);
+    }
+    .hawk-pts-pill {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink-muted);
+      border: 1px solid var(--lime-border);
+      white-space: nowrap;
+    }
+    .hawk-topic-pts {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .topic-tile[aria-pressed="true"] .hawk-topic-pts {
+      color: var(--ink);
+    }
+    .hawk-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1.5px solid var(--lime-border);
     }
 
     /* Real-time Karaoke Word Illumination */
@@ -2115,10 +2146,6 @@
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/></svg>
         Misión Vaso
       </button>
-      <button type="button" role="tab" id="tab-study" aria-selected="false" tabindex="-1">
-        <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
-        Mapa de las 15
-      </button>
       <button type="button" role="tab" id="tab-hawk" aria-selected="false" tabindex="-1">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
         Ojo de Halcón (15/15)
@@ -2497,51 +2524,44 @@
         </div>
       </section>
 
-      <!-- PANEL 2: MAP OF ALL 15 -->
-      <section role="tabpanel" id="panel-study" aria-labelledby="tab-study" hidden="until-found">
-        <p class="es-line">Cada estrella representa una pregunta con al menos 90% de coincidencia oral.</p>
-        <div class="topic-grid" id="topic-map"></div>
-        <div class="card" style="padding: 14px 18px;">
-          <div class="row-between">
-            <div class="row">
-              <button type="button" class="btn btn-sm" id="filter-all-btn">Todas (15)</button>
-              <button type="button" class="btn btn-sm" id="filter-pending-btn">Solo Pendientes</button>
-            </div>
-            <div class="row">
-              <label class="toggle-label"><input type="checkbox" id="show-pron" checked> Pronunciación</label>
-              <label class="toggle-label"><input type="checkbox" id="show-es" checked> Español</label>
-              <label class="toggle-label"><input type="checkbox" id="memory-mode"> Modo Memoria</label>
-            </div>
-          </div>
-        </div>
-        <div id="study-list"></div>
-      </section>
-
-      <!-- PANEL 2B: OJO DE HALCÓN (ALL 15 Q+A COMPACT SHEET) -->
+      <!-- PANEL 2: OJO DE HALCÓN · MAPA COMPLETO DE LAS 15 (UNIFIED) -->
       <section role="tabpanel" id="panel-hawk" aria-labelledby="tab-hawk" hidden="until-found">
+        <div class="topic-grid" id="hawk-topic-map" aria-label="Mapa de estrellas y puntos por tópico"></div>
+
         <div class="hawk-toolbar">
           <div class="row-between">
             <div>
-              <h2 style="margin:0; font-size:1.12rem;">Ojo de Halcón · Las 15 Preguntas y Respuestas Juntas</h2>
-              <p class="es-line" style="margin:2px 0 0; font-size:0.82rem;">Vista compacta completa (240 palabras en tus 15 respuestas) para ver todo el examen de una sola mirada.</p>
+              <h2 style="margin:0; font-size:1.12rem;">Ojo de Halcón · Mapa Completo de tus 15 Preguntas</h2>
+              <p class="es-line" style="margin:2px 0 0; font-size:0.82rem;">Las 15 juntas (240 palabras), filtro por tópico/pendientes, shadowing ↻3×, modo memoria y grabación karaoke en vivo con auto-guardado.</p>
             </div>
             <div class="row" style="gap:6px;">
               <button type="button" class="btn btn-sm" id="hawk-history-btn" title="Ver historial completo y análisis en Mi Perfil">Historial: 0 →</button>
               <span class="badge badge-solid" id="hawk-mastery-badge">★ 0 / 15</span>
             </div>
           </div>
+
           <div class="row-between">
             <div class="hawk-modes" role="group" aria-label="Modo de vista compacta">
               <button type="button" class="hawk-mode-btn" data-hawk-mode="both" aria-pressed="true">P + R Juntas</button>
               <button type="button" class="hawk-mode-btn" data-hawk-mode="answers" aria-pressed="false">Solo Mis 15 Respuestas</button>
-              <button type="button" class="hawk-mode-btn" data-hawk-mode="test" aria-pressed="false">Test Rápido (Tocar)</button>
+              <button type="button" class="hawk-mode-btn" data-hawk-mode="test" aria-pressed="false">Modo Memoria (Test)</button>
             </div>
             <div class="row">
               <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-pron"> Pronunciación</label>
               <label class="toggle-label" style="font-size:0.8rem;"><input type="checkbox" id="hawk-es"> Español</label>
+            </div>
+          </div>
+
+          <div class="hawk-filter-row">
+            <div class="row" style="gap:6px;" role="group" aria-label="Filtrar preguntas en Ojo de Halcón">
+              <button type="button" class="btn btn-sm btn-primary" data-hawk-filter="all" aria-pressed="true">Todas (15)</button>
+              <button type="button" class="btn btn-sm" data-hawk-filter="pending" aria-pressed="false">Solo Pendientes</button>
+              <button type="button" class="btn btn-sm" data-hawk-filter="reps" aria-pressed="false">Faltan reps (&lt;8×)</button>
+            </div>
+            <div class="row" style="gap:6px;">
               <button type="button" class="btn btn-sm btn-deep" id="hawk-rec-all-btn">● Grabar en vivo (15)</button>
-              <button type="button" class="btn btn-sm btn-primary" id="hawk-autoplay-btn">▶ Escuchar las 15 seguidas</button>
-              <button type="button" class="btn btn-sm" id="hawk-copy-btn">Copiar 15</button>
+              <button type="button" class="btn btn-sm btn-primary" id="hawk-autoplay-btn">▶ Escuchar (15)</button>
+              <button type="button" class="btn btn-sm" id="hawk-copy-btn">Copiar (15)</button>
             </div>
           </div>
         </div>
@@ -3506,6 +3526,9 @@
     function jumpToHawkQuestion(qId) {
       const hawkTab = document.getElementById("tab-hawk");
       if (hawkTab) selectTab(hawkTab, false, true);
+      if (typeof hawkFilter !== "undefined" && !getHawkFilteredQuestions().some(q => q.id === qId)) {
+        hawkFilter = "all";
+      }
       startHawkRec(qId);
     }
 
@@ -3985,7 +4008,7 @@
           collectStudyRewards();
           updateHUD();
           renderHoursPanel();
-          renderStudy();
+          renderHawkEye();
           renderOralProgress();
           updateMicHistory();
           renderCup();
@@ -4177,10 +4200,13 @@
       });
       state.activeTab = targetTab.id;
       if (!silent) persist();
-      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      try {
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      } catch (_) {
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
       if (moveFocus) targetTab.focus();
       if (targetTab.id === "tab-profile") { renderProfileView(); renderMicAnalytics(); renderOralProgress(); renderStudyRewards(); }
-      if (targetTab.id === "tab-study") renderStudy();
       if (targetTab.id === "tab-hawk") renderHawkEye();
       if (targetTab.id === "tab-hours") renderHoursPanel();
     }
@@ -5676,7 +5702,6 @@
       const oralSaved = saveOralBest();
       const saved = persist() && oralSaved;
       renderOralProgress();
-      renderTopicMap();
       renderMicAnalytics();
       renderHawkEye();
       renderProfileView();
@@ -5825,7 +5850,7 @@
         state.oralBest = mergeOralBest(state.oralBest, loadOralBest());
         updateHUD();
         renderOralProgress();
-        renderTopicMap();
+        renderHawkEye();
       }
       if (event.key === CONFIDENCE_KEY) {
         confidence = loadConfidence();
@@ -5855,103 +5880,6 @@
       b.addEventListener("click", () => speak(item.en));
       quickEm.appendChild(b);
     });
-
-    // =========================================================================
-    // TAB 2: TOPIC STAR MAP & ALL 15
-    // =========================================================================
-    let activeFilter = "all";
-    document.getElementById("show-pron").checked = state.showPron;
-    document.getElementById("show-es").checked = state.showEs;
-
-    function renderTopicMap() {
-      const map = document.getElementById("topic-map");
-      map.innerHTML = "";
-      TOPICS.forEach(t => {
-        const qs = QUESTIONS.filter(q => q.topic === t.id);
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "topic-tile";
-        btn.setAttribute("aria-pressed", String(activeFilter === String(t.id)));
-        btn.innerHTML = `<div class="t-num">Tópico ${t.id}</div><div class="t-name">${t.short}</div>${topicStars(qs)}`;
-        btn.addEventListener("click", () => { sfx.pop(); activeFilter = activeFilter === String(t.id) ? "all" : String(t.id); renderStudy(); });
-        map.appendChild(btn);
-      });
-      document.getElementById("filter-all-btn").className = "btn btn-sm " + (activeFilter === "all" ? "btn-primary" : "");
-      document.getElementById("filter-pending-btn").className = "btn btn-sm " + (activeFilter === "pending" ? "btn-primary" : "");
-    }
-
-    function renderStudy() {
-      renderTopicMap();
-      const showPron = document.getElementById("show-pron").checked;
-      const showEs = document.getElementById("show-es").checked;
-      const memMode = document.getElementById("memory-mode").checked;
-      const list = document.getElementById("study-list");
-      list.innerHTML = "";
-
-      const filtered = QUESTIONS.filter(q => {
-        if (activeFilter === "all") return true;
-        if (activeFilter === "pending") return !mastered.has(q.id);
-        return String(q.topic) === activeFilter;
-      });
-      if (!filtered.length) {
-        list.innerHTML = '<div class="card" style="text-align:center;"><strong>★ ¡Todas las preguntas de este filtro están dominadas!</strong></div>';
-        return;
-      }
-      filtered.forEach(q => {
-        const isDone = mastered.has(q.id);
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="row-between" style="margin-bottom:8px;">
-            <div class="row">
-              <span class="badge badge-solid">#${q.id} · T${q.topic}</span>
-              <span class="badge badge-lime">Clave: ${q.keyword}</span>
-            </div>
-            <button type="button" class="btn btn-sm ${isDone ? "btn-deep" : ""}" data-master="${q.id}">${isDone ? "★ Dominada" : "☆ Marcar Dominada (+25 XP)"}</button>
-          </div>
-          <div class="question-text" style="font-size:1.12rem;">${q.q}</div>
-          ${showPron ? `<div class="es-line"><strong>Pregunta suena:</strong> ${q.qPron}</div>` : ""}
-          ${showEs ? `<div class="es-line">${q.qEs}</div>` : ""}
-          <div class="row" style="margin:12px 0;">
-            <button type="button" class="btn btn-sm btn-primary" data-say-q="${q.id}">▶ Pregunta</button>
-            <button type="button" class="btn btn-sm" data-say-a="${q.id}">▶ Mi Respuesta</button>
-            <button type="button" class="btn btn-sm btn-soft" data-shadow-a="${q.id}">↻ Repetir 3×</button>
-          </div>
-          <div class="study-ans-wrap">
-            ${memMode ? `<div class="shield-cover" data-unmask="${q.id}" role="button" tabindex="0"><strong>Respuesta oculta (Modo Memoria)</strong><span>Dila en voz alta primero y haz clic aquí para verificar</span></div>` : `
-              <div class="answer-panel" style="margin-top:4px;">
-                <p class="answer-en" style="margin-top:0;">${q.a}</p>
-                ${showPron ? `<div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>` : ""}
-                ${showEs ? `<p class="es-line">${q.aEs}</p>` : ""}
-              </div>
-            `}
-          </div>
-        `;
-        card.querySelector(`[data-say-q="${q.id}"]`).addEventListener("click", () => playQuestion(q));
-        card.querySelector(`[data-say-a="${q.id}"]`).addEventListener("click", () => speak(q.a));
-        card.querySelector(`[data-shadow-a="${q.id}"]`).addEventListener("click", () => shadowRepeat(q.a, 3));
-        card.querySelector(`[data-master="${q.id}"]`).addEventListener("click", () => {
-          if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
-          else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
-          renderStudy();
-        });
-        const unmask = card.querySelector(`[data-unmask="${q.id}"]`);
-        if (unmask) {
-          const show = () => {
-            sfx.pop();
-            card.querySelector(".study-ans-wrap").innerHTML = `<div class="answer-panel paper-pop" style="margin-top:4px;"><p class="answer-en" style="margin-top:0;">${q.a}</p>${showPron ? `<div class="pron-strip"><strong>Pronunciación:</strong> ${q.aPron}</div>` : ""}${showEs ? `<p class="es-line">${q.aEs}</p>` : ""}</div>`;
-          };
-          unmask.addEventListener("click", show);
-          unmask.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
-        }
-        list.appendChild(card);
-      });
-    }
-
-    document.getElementById("filter-all-btn").addEventListener("click", () => { sfx.pop(); activeFilter = "all"; renderStudy(); });
-    document.getElementById("filter-pending-btn").addEventListener("click", () => { sfx.pop(); activeFilter = "pending"; renderStudy(); });
-    document.getElementById("show-pron").addEventListener("change", e => { sfx.pop(); state.showPron = e.target.checked; persist(); renderStudy(); });
-    document.getElementById("show-es").addEventListener("change", e => { sfx.pop(); state.showEs = e.target.checked; persist(); renderStudy(); });
-    document.getElementById("memory-mode").addEventListener("change", () => { sfx.pop(); renderStudy(); });
 
     // =========================================================================
     // TAB 3: RPG DIALOGUE SCENARIOS
@@ -6086,6 +6014,7 @@
     // TAB 2B: OJO DE HALCÓN (ULTRA-COMPACT 15/15 + LIVE KARAOKE VOICE TRACKER)
     // =========================================================================
     let hawkMode = "both";
+    let hawkFilter = "all";
     let hawkRevealed = new Set();
     const hawkAutoplay = { active: false, starting: false, runId: 0, timer: null, playingId: null };
 
@@ -6094,6 +6023,7 @@
       active: false,
       marathon: false,
       qId: null,
+      queue: [],
       recognition: null,
       tokens: [],
       lit: [],
@@ -6106,6 +6036,23 @@
       scoredCurrent: false,
       sessionSaved: 0
     };
+
+    function getHawkFilteredQuestions() {
+      const { oral } = getPreparation();
+      return QUESTIONS.filter(q => {
+        if (hawkFilter === "all") return true;
+        if (hawkFilter === "pending") return !mastered.has(q.id);
+        if (hawkFilter === "reps") {
+          const m = oral.byId.get(q.id);
+          return !m || m.cappedReps < ORAL_REPS_GOAL;
+        }
+        return String(q.topic) === hawkFilter;
+      });
+    }
+
+    function getHawkQueue() {
+      return hawkRec.queue && hawkRec.queue.length ? hawkRec.queue : QUESTIONS.map(q => q.id);
+    }
 
     const HAWK_STOPWORDS = new Set(["a", "an", "the", "to", "in", "at", "of", "and", "is", "am", "my", "i", "it", "for", "on", "we", "by", "as"]);
     const HAWK_ALIASES = {
@@ -6225,17 +6172,18 @@
       const saved = flushHawkCurrentRow();
       if (!saved) return;
       if (hawkRec.marathon) {
-        const idx = QUESTIONS.findIndex(q => q.id === qId);
-        if (idx >= 0 && idx < QUESTIONS.length - 1) {
+        const queue = getHawkQueue();
+        const idx = queue.indexOf(qId);
+        if (idx >= 0 && idx < queue.length - 1) {
           hawkRec.advanceTimer = setTimeout(() => {
-            if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(QUESTIONS[idx + 1].id);
+            if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(queue[idx + 1]);
           }, 700);
         } else {
           hawkRec.advanceTimer = setTimeout(() => {
             stopHawkRec(false);
             sfx.fanfare();
             spawnConfetti();
-            showToast("¡MARATÓN 15/15 COMPLETADO! Todo guardado en tu historial.");
+            showToast(`¡MARATÓN ${queue.length}/${queue.length} COMPLETADO! Todo guardado en tu historial.`);
           }, 700);
         }
       } else {
@@ -6357,12 +6305,15 @@
       hawkRec.carriedTranscript = "";
       hawkRec.scoredCurrent = false;
 
-      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
+      const queue = getHawkQueue();
+      const qIdx = queue.indexOf(q.id);
+      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon
+        ? `Maratón · #${q.id} (${qIdx + 1}/${queue.length})`
+        : `Grabando #${q.id}`;
       const nextHawkBtn = document.getElementById("hawk-rec-next");
       if (nextHawkBtn) {
-        const qIdx = QUESTIONS.findIndex(x => x.id === q.id);
         nextHawkBtn.style.display = "";
-        nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
+        nextHawkBtn.textContent = qIdx >= 0 && qIdx < queue.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
       }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
       updateHawkRecSavedBadge();
@@ -6462,7 +6413,12 @@
       sfx.pop();
       hawkRec.active = true;
       hawkRec.marathon = singleQId === null;
-      const targetId = singleQId ?? QUESTIONS[0].id;
+      const filtered = getHawkFilteredQuestions();
+      const filteredIds = filtered.length ? filtered.map(x => x.id) : QUESTIONS.map(x => x.id);
+      hawkRec.queue = singleQId === null
+        ? filteredIds
+        : (filteredIds.includes(singleQId) ? filteredIds : QUESTIONS.map(x => x.id));
+      const targetId = singleQId ?? hawkRec.queue[0];
       const q = QUESTIONS.find(x => x.id === targetId) || QUESTIONS[0];
       hawkRec.qId = q.id;
       hawkRec.tokens = q.a.split(/\s+/);
@@ -6475,12 +6431,15 @@
 
       document.getElementById("hawk-rec-bar").hidden = false;
       document.getElementById("hawk-rec-all-btn").textContent = "■ Detener grabación";
-      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
+      const queue = getHawkQueue();
+      const qIdx = queue.indexOf(q.id);
+      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon
+        ? `Maratón · #${q.id} (${qIdx + 1}/${queue.length})`
+        : `Grabando #${q.id}`;
       const nextHawkBtn = document.getElementById("hawk-rec-next");
       if (nextHawkBtn) {
-        const qIdx = QUESTIONS.findIndex(x => x.id === q.id);
         nextHawkBtn.style.display = "";
-        nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
+        nextHawkBtn.textContent = qIdx >= 0 && qIdx < queue.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
       }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
       updateHawkRecSavedBadge();
@@ -6512,8 +6471,12 @@
       hawkRec.carriedTranscript = "";
       const bar = document.getElementById("hawk-rec-bar");
       if (bar) bar.hidden = true;
+      hawkRec.queue = [];
       const allBtn = document.getElementById("hawk-rec-all-btn");
-      if (allBtn) allBtn.textContent = "● Grabar en vivo (15)";
+      if (allBtn) {
+        const n = getHawkFilteredQuestions().length || QUESTIONS.length;
+        allBtn.textContent = `● Grabar en vivo (${n})`;
+      }
 
       if (wasActive) renderHawkEye();
     }
@@ -6534,29 +6497,34 @@
       if (hawkAutoplay.timer) { clearTimeout(hawkAutoplay.timer); hawkAutoplay.timer = null; }
       setHawkPlayingHighlight(null);
       const btn = document.getElementById("hawk-autoplay-btn");
-      if (btn) btn.textContent = "▶ Escuchar las 15 seguidas";
+      if (btn) {
+        const n = getHawkFilteredQuestions().length || QUESTIONS.length;
+        btn.textContent = `▶ Escuchar (${n})`;
+      }
       if (alsoStopAudio) stopSpeech();
     }
 
     function startHawkAutoplay() {
       if (hawkAutoplay.active) { stopHawkAutoplay(true); return; }
       if (hawkRec.active) stopHawkRec(true);
+      const list = getHawkFilteredQuestions();
+      const queue = list.length ? list : QUESTIONS;
       sfx.draw();
       stopSpeech();
       hawkAutoplay.active = true;
       const myRun = ++hawkAutoplay.runId;
       const btn = document.getElementById("hawk-autoplay-btn");
-      if (btn) btn.textContent = "■ Detener reproducción (15)";
+      if (btn) btn.textContent = `■ Detener audio (${queue.length})`;
 
       function playStep(idx) {
         if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
-        if (idx >= QUESTIONS.length) {
+        if (idx >= queue.length) {
           stopHawkAutoplay(false);
           sfx.fanfare();
-          showToast("¡Completaste las 15 preguntas seguidas!");
+          showToast(`¡Completaste las ${queue.length} preguntas seguidas!`);
           return;
         }
-        const q = QUESTIONS[idx];
+        const q = queue[idx];
         setHawkPlayingHighlight(q.id);
         const afterAnswer = () => {
           if (!hawkAutoplay.active || hawkAutoplay.runId !== myRun) return;
@@ -6594,37 +6562,103 @@
       }).join(" ");
     }
 
+    function renderHawkTopicMap() {
+      const map = document.getElementById("hawk-topic-map");
+      if (!map) return;
+      const { oral } = getPreparation();
+      map.innerHTML = "";
+      TOPICS.forEach(t => {
+        const qs = QUESTIONS.filter(q => q.topic === t.id);
+        const tb = oral.byTopic.find(x => x.topic.id === t.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-tile";
+        btn.setAttribute("aria-pressed", String(hawkFilter === String(t.id)));
+        btn.innerHTML = `
+          <div class="t-num">Tópico ${t.id}</div>
+          <div class="t-name">${t.short}</div>
+          ${topicStars(qs)}
+          <div class="hawk-topic-pts">${tb ? `${tb.pts}/${tb.max} pts` : ""}</div>
+        `;
+        btn.addEventListener("click", () => {
+          sfx.pop();
+          hawkFilter = hawkFilter === String(t.id) ? "all" : String(t.id);
+          renderHawkEye();
+        });
+        map.appendChild(btn);
+      });
+    }
+
     function renderHawkEye() {
       const sheet = document.getElementById("hawk-sheet");
       const extras = document.getElementById("hawk-extras");
       if (!sheet) return;
+      renderHawkTopicMap();
+      const { oral } = getPreparation();
       const showPron = document.getElementById("hawk-pron").checked;
       const showEs = document.getElementById("hawk-es").checked;
+      const filtered = getHawkFilteredQuestions();
+      const pendingCount = QUESTIONS.filter(q => !mastered.has(q.id)).length;
+      const repsMissingCount = oral.items.filter(it => it.cappedReps < ORAL_REPS_GOAL).length;
+
       document.getElementById("hawk-mastery-badge").textContent = `★ ${mastered.size} / 15`;
+      document.querySelectorAll("[data-hawk-filter]").forEach(btn => {
+        const f = btn.dataset.hawkFilter;
+        const active = hawkFilter === f;
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("btn-primary", active);
+        if (f === "all") btn.textContent = `Todas (${QUESTIONS.length})`;
+        if (f === "pending") btn.textContent = `Solo Pendientes (${pendingCount})`;
+        if (f === "reps") btn.textContent = `Faltan reps (${repsMissingCount})`;
+      });
+      const recAllBtn = document.getElementById("hawk-rec-all-btn");
+      if (recAllBtn && !hawkRec.active) recAllBtn.textContent = `● Grabar en vivo (${filtered.length || QUESTIONS.length})`;
+      const autoBtn = document.getElementById("hawk-autoplay-btn");
+      if (autoBtn && !hawkAutoplay.active) autoBtn.textContent = `▶ Escuchar (${filtered.length || QUESTIONS.length})`;
+      const copyBtn = document.getElementById("hawk-copy-btn");
+      if (copyBtn) copyBtn.textContent = `Copiar (${filtered.length || QUESTIONS.length})`;
+
       sheet.innerHTML = "";
+      if (!filtered.length) {
+        sheet.innerHTML = `<div class="card" style="text-align:center;">
+          <strong>★ ¡Todas las preguntas de este filtro están completadas!</strong>
+          <div style="margin-top:10px;"><button type="button" class="btn btn-sm btn-primary" id="hawk-clear-filter">Ver las 15 preguntas</button></div>
+        </div>`;
+        document.getElementById("hawk-clear-filter")?.addEventListener("click", () => { sfx.pop(); hawkFilter = "all"; renderHawkEye(); });
+        return;
+      }
 
       TOPICS.forEach(t => {
-        const qs = QUESTIONS.filter(q => q.topic === t.id);
-        const doneCount = qs.filter(q => mastered.has(q.id)).length;
+        const qs = filtered.filter(q => q.topic === t.id);
+        if (!qs.length) return;
+        const allInTopic = QUESTIONS.filter(q => q.topic === t.id);
+        const doneCount = allInTopic.filter(q => mastered.has(q.id)).length;
+        const tb = oral.byTopic.find(x => x.topic.id === t.id);
         const block = document.createElement("section");
         block.className = "hawk-topic";
-        block.innerHTML = `<div class="hawk-topic-head"><span>${t.full}</span><span>★ ${doneCount} / ${qs.length}</span></div>`;
+        block.innerHTML = `<div class="hawk-topic-head"><span>${t.full}</span><span>${tb ? `${tb.pts}/${tb.max} pts · ` : ""}★ ${doneCount} / ${allInTopic.length}</span></div>`;
 
         qs.forEach(q => {
           const isDone = mastered.has(q.id);
           const isPlaying = hawkAutoplay.playingId === q.id;
           const isRecRow = hawkRec.active && hawkRec.qId === q.id;
           const best = state.oralBest?.[q.id];
-          const bestPill = best != null ? `<span class="hawk-score-pill ${best >= ORAL_TARGET ? "hit" : ""}">${best}%</span>` : `<span class="hawk-score-pill" style="display:none;"></span>`;
+          const m = oral.byId.get(q.id);
+          const bestPill = best != null
+            ? `<span class="hawk-score-pill ${best >= ORAL_TARGET ? "hit" : ""}">${best}%</span>`
+            : `<span class="hawk-score-pill" style="display:none;"></span>`;
+          const ptsPill = m
+            ? `<span class="hawk-pts-pill" title="Dominio Tryhard y repeticiones limpias">${m.points}/${ORAL_MAX_PER_Q} pts · ${m.cappedReps}/${ORAL_REPS_GOAL}</span>`
+            : "";
 
           const row = document.createElement("div");
           row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "") + (isRecRow ? " is-recording" : "") + (isRecRow && hawkRec.scoredCurrent ? " is-cleared" : "");
           row.dataset.qid = q.id;
 
           const qHtml = hawkMode === "answers"
-            ? `<div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}</div>`
+            ? `<div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}${ptsPill}</div>`
             : `<div class="hawk-q-col">
-                 <div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}</div>
+                 <div class="hawk-q-meta"><span class="hawk-num">#${q.id}</span><span class="hawk-kw">${q.keyword}</span>${bestPill}${ptsPill}</div>
                  <div class="hawk-q-text">${q.q}</div>
                  ${showPron ? `<div class="hawk-sub"><strong>Suena:</strong> ${q.qPron}</div>` : ""}
                  ${showEs ? `<div class="hawk-sub">${q.qEs}</div>` : ""}
@@ -6633,7 +6667,6 @@
           const revealed = hawkMode !== "test" || hawkRevealed.has(q.id);
           let aHtml = "";
           if (isRecRow) {
-            // Live word-by-word illumination (even in Test Rápido, words appear in bright lime as you speak them!)
             aHtml = `<div class="hawk-a-col">
               <div class="hawk-a-text">${renderHawkAnswerTokens(q, true, !revealed)}</div>
               ${showPron && revealed ? `<div class="hawk-sub pron"><strong>Pron:</strong> ${q.aPron}</div>` : ""}
@@ -6646,14 +6679,15 @@
               ${showEs ? `<div class="hawk-sub">${q.aEs}</div>` : ""}
             </div>`;
           } else {
-            aHtml = `<div class="hawk-a-col"><button type="button" class="hawk-mask" data-hawk-peek="${q.id}">Toca para revelar #${q.id} — o presiona ● para decirla en vivo…</button></div>`;
+            aHtml = `<div class="hawk-a-col"><button type="button" class="hawk-mask" data-hawk-peek="${q.id}">Modo Memoria · Toca para revelar #${q.id} o presiona ● para decirla en vivo…</button></div>`;
           }
 
           const actHtml = `<div class="hawk-actions">
-            <button type="button" class="hawk-mini ${isRecRow ? "rec-live" : "rec"}" data-hrec="${q.id}" title="${isRecRow ? "Detener grabación" : "Grabar y iluminar en vivo"}">${isRecRow ? "■" : "●"}</button>
+            <button type="button" class="hawk-mini ${isRecRow ? "rec-live" : "rec"}" data-hrec="${q.id}" title="${isRecRow ? "Detener y guardar" : "Grabar y iluminar en vivo"}">${isRecRow ? "■" : "●"}</button>
             ${hawkMode !== "answers" ? `<button type="button" class="hawk-mini play" data-hq="${q.id}" title="Escuchar pregunta">▶P</button>` : ""}
             <button type="button" class="hawk-mini" data-ha="${q.id}" title="Escuchar mi respuesta">▶R</button>
-            <button type="button" class="hawk-mini ${isDone ? "star-on" : ""}" data-hm="${q.id}" title="${isDone ? "Dominada" : "Marcar dominada"}">${isDone ? "★" : "☆"}</button>
+            <button type="button" class="hawk-mini shadow" data-hs="${q.id}" title="Shadowing: repetir respuesta 3 veces">↻3×</button>
+            <button type="button" class="hawk-mini ${isDone ? "star-on" : ""}" data-hm="${q.id}" title="${isDone ? "Dominada" : "Marcar dominada (+25 XP)"}">${isDone ? "★" : "☆"}</button>
           </div>`;
 
           row.innerHTML = qHtml + aHtml + actHtml;
@@ -6662,6 +6696,7 @@
           const qBtn = row.querySelector(`[data-hq="${q.id}"]`);
           if (qBtn) qBtn.addEventListener("click", () => { if (hawkRec.active) stopHawkRec(true); stopHawkAutoplay(false); playQuestion(q); });
           row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { if (hawkRec.active) stopHawkRec(true); stopHawkAutoplay(false); speak(q.a); });
+          row.querySelector(`[data-hs="${q.id}"]`).addEventListener("click", () => { if (hawkRec.active) stopHawkRec(true); stopHawkAutoplay(false); shadowRepeat(q.a, 3); });
           row.querySelector(`[data-hm="${q.id}"]`).addEventListener("click", () => {
             if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
             else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
@@ -6669,7 +6704,6 @@
           });
           const peek = row.querySelector(`[data-hawk-peek="${q.id}"]`);
           if (peek) peek.addEventListener("click", () => { sfx.pop(); hawkRevealed.add(q.id); renderHawkEye(); });
-          // In live Test Rápido mode, clicking any hidden word reveals that word if stuck
           row.querySelectorAll(".hw.hw-cloze").forEach(sp => {
             sp.addEventListener("click", () => { sp.classList.remove("hw-cloze"); });
           });
@@ -6707,8 +6741,17 @@
         if (hawkRec.active) paintHawkLiveRow();
       });
     });
-    document.getElementById("hawk-pron").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
-    document.getElementById("hawk-es").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
+    document.querySelectorAll("[data-hawk-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.pop();
+        hawkFilter = btn.dataset.hawkFilter || "all";
+        renderHawkEye();
+      });
+    });
+    document.getElementById("hawk-pron").checked = Boolean(state.hawkPron);
+    document.getElementById("hawk-es").checked = Boolean(state.hawkEs);
+    document.getElementById("hawk-pron").addEventListener("change", e => { sfx.pop(); state.hawkPron = e.target.checked; persist(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
+    document.getElementById("hawk-es").addEventListener("change", e => { sfx.pop(); state.hawkEs = e.target.checked; persist(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
     document.getElementById("hawk-history-btn")?.addEventListener("click", openProfilePage);
     document.getElementById("hawk-autoplay-btn").addEventListener("click", startHawkAutoplay);
     document.getElementById("hawk-rec-all-btn").addEventListener("click", () => startHawkRec(null));
@@ -6729,11 +6772,12 @@
     document.getElementById("hawk-rec-next").addEventListener("click", () => {
       if (!hawkRec.active || !hawkRec.qId) return;
       const curId = hawkRec.qId;
-      const idx = QUESTIONS.findIndex(q => q.id === curId);
-      if (idx >= 0 && idx < QUESTIONS.length - 1) {
+      const queue = getHawkQueue();
+      const idx = queue.indexOf(curId);
+      if (idx >= 0 && idx < queue.length - 1) {
         flushHawkCurrentRow();
         sfx.draw();
-        switchHawkRecRow(QUESTIONS[idx + 1].id);
+        switchHawkRecRow(queue[idx + 1]);
       } else {
         stopHawkRec(true);
       }
@@ -6743,10 +6787,12 @@
     });
     document.getElementById("hawk-copy-btn").addEventListener("click", async () => {
       sfx.pop();
-      const lines = QUESTIONS.map(q => hawkMode === "answers" ? `${q.id}. ${q.a}` : `${q.id}. Q: ${q.q}\n   A: ${q.a}`).join("\n\n");
+      const list = getHawkFilteredQuestions();
+      const source = list.length ? list : QUESTIONS;
+      const lines = source.map(q => hawkMode === "answers" ? `${q.id}. ${q.a}` : `${q.id}. Q: ${q.q}\n   A: ${q.a}`).join("\n\n");
       try {
         await navigator.clipboard.writeText(lines);
-        showToast("15 preguntas y respuestas copiadas");
+        showToast(`${source.length} preguntas y respuestas copiadas`);
       } catch (_) {
         showToast("No se pudo copiar automáticamente");
       }
@@ -6763,10 +6809,10 @@
     renderOralProgress();
     updateMicHistory();
     startNewCupDraw(false);
-    renderStudy();
     renderHawkEye();
     nextEarQuestion(false);
 
+    if (state.activeTab === "tab-study") state.activeTab = "tab-hawk";
     const savedTab = document.getElementById(state.activeTab);
     if (savedTab) selectTab(savedTab, false, true);
   </script>
