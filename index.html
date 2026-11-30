@@ -1574,6 +1574,133 @@
       flex: none;
       width: 100%;
     }
+    /* Native semantic <progress> bar (modern-web-guidance: separate vendor rules) */
+    progress.game-progress {
+      appearance: none;
+      border: 0 solid;
+      overflow: clip;
+      width: 100%;
+      height: 11px;
+      flex: none;
+      --progress-bar-radius: 999px;
+      border-radius: var(--progress-bar-radius);
+      background: var(--white);
+      box-shadow: inset 0 1px 2px rgba(20, 38, 5, 0.14);
+      border: 1.5px solid var(--lime-border-strong);
+    }
+    progress.game-progress::-webkit-progress-bar {
+      background: transparent;
+    }
+    progress.game-progress::-webkit-progress-value {
+      background: linear-gradient(90deg, var(--lime) 0%, var(--lime-bright) 100%);
+      border-radius: var(--progress-bar-radius);
+      transition: inline-size 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    progress.game-progress::-moz-progress-bar {
+      background: linear-gradient(90deg, var(--lime) 0%, var(--lime-bright) 100%);
+      border-radius: var(--progress-bar-radius);
+      transition: inline-size 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      border: 1.5px solid var(--lime-ledge);
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .combo-pill[hidden] { display: none; }
+    .tryhard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tryhard-quest-card {
+      container-type: inline-size;
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border-strong);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tryhard-quest-card:hover { border-color: var(--lime); }
+    .tryhard-quest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+    .tryhard-quest-head .badge {
+      white-space: nowrap;
+      flex: none;
+    }
+    .btn[hidden] { display: none !important; }
+    .tryhard-quest-desc {
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+    .roulette-box {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--lime-tint) 0%, var(--white) 55%, var(--lime-soft) 100%);
+      border: 2px solid var(--lime-border-strong);
+      border-bottom: 4px solid var(--lime-ledge);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .roulette-slot {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .roulette-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 3px 0 2px;
+    }
+    .roulette-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .grade-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 9px;
+      background: var(--lime);
+      border: 1.5px solid var(--lime-ledge);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+    .grade-chip.grade-b { background: var(--lime-soft); border-color: var(--lime-border-strong); color: var(--lime-deep); }
+    .grade-chip.grade-c { background: var(--white); border-color: var(--lime-border); color: var(--ink-muted); }
     .pillar-help {
       font-size: 0.77rem;
       color: var(--ink-muted);
@@ -1942,6 +2069,7 @@
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           <strong id="hud-streak">0</strong>
         </div>
+        <span class="combo-pill" id="hud-combo-pill" hidden title="Multiplicador activo de XP por racha">×1.5</span>
         <div class="stat-chip" title="Preguntas dominadas (≥90% o marcadas)">
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
           <strong id="mastery-text">0 / 15</strong>
@@ -2006,16 +2134,16 @@
     </div>
 
     <main class="panels-wrap">
-      <!-- PANEL -1: GAMIFIED PROFILE, 1,500-PT ORAL MASTERY & FULL MIC ANALYTICS -->
+      <!-- PANEL -1: GAMIFIED PROFILE, 5,000-PT TRYHARD RPG ENGINE & FULL MIC ANALYTICS -->
       <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden="until-found">
         <div class="card profile-hero-shell">
           <div class="row-between" style="margin-bottom:14px;">
             <div>
-              <h2 style="margin:0; font-size:1.24rem;">Perfil de Candidato · Brandon Burgos</h2>
-              <p class="es-line" style="margin:2px 0 0;">Escala expandida de <strong>2.000 pts</strong>: <strong>Dominio con Micrófono (1.500 pts · 15 respuestas × 100 pts)</strong> + <strong>Horas de Estudio (500 pts · 20 h)</strong>.</p>
+              <h2 style="margin:0; font-size:1.24rem;">Perfil Tryhard · Brandon Burgos</h2>
+              <p class="es-line" style="margin:2px 0 0;">Escala desafiante de <strong>5.000 pts</strong> en 4 pilares: <strong>Micrófono (2.250)</strong> + <strong>Horas (1.250)</strong> + <strong>Combate Real (1.000)</strong> + <strong>Disciplina (500)</strong>.</p>
             </div>
             <div class="row" style="gap:6px;">
-              <button type="button" class="btn btn-primary btn-sm" id="profile-practice-weak">⚡ Practicar prioridad</button>
+              <button type="button" class="btn btn-primary btn-sm" id="profile-practice-weak">⚡ Subir prioridad</button>
               <button type="button" class="btn btn-sm" id="profile-go-hawk">Ojo de Halcón →</button>
               <button type="button" class="btn btn-sm btn-deep" id="profile-back-cup">← Misión Vaso</button>
             </div>
@@ -2030,8 +2158,8 @@
               <div class="ring-center">
                 <span class="ring-lv" id="profile-ring-lv">NVL 1</span>
                 <span class="ring-pct" id="profile-ring-pct">0%</span>
-                <span class="ring-pts" id="profile-ring-pts">0 / 2.000 pts</span>
-                <span class="ring-rank" id="profile-ring-rank">Novato</span>
+                <span class="ring-pts" id="profile-ring-pts">0 / 5.000 pts</span>
+                <span class="ring-rank" id="profile-ring-rank">Aspirante</span>
               </div>
             </div>
 
@@ -2039,37 +2167,70 @@
               <div class="pillars-grid">
                 <article class="pillar-card pillar-primary">
                   <div class="pillar-head">
-                    <span>1. Micrófono (15 resp.)</span>
-                    <span class="pillar-score-big" id="profile-m-pts">0 / 1.500 pts</span>
+                    <span>1. Micrófono (15 resp. × 150)</span>
+                    <span class="pillar-score-big" id="profile-m-pts">0 / 2.250 pts</span>
                   </div>
-                  <p class="pillar-help" id="profile-m-help">0/15 en Maestría 7.0 · Cada respuesta vale 100 pts (mejor puntaje, 5 repeticiones ≥90%, calidad reciente y nivel Pro 95%+).</p>
-                  <div class="xp-track" style="height:12px;"><div class="xp-fill" id="profile-m-bar"></div></div>
+                  <p class="pillar-help" id="profile-m-help">0/15 en Maestría 7.0 (≥125/150 pts) · Exige 8 reps limpias + consistencia real + S-Rank 95%+.</p>
+                  <progress class="game-progress" id="profile-m-bar" max="2250" value="0" aria-label="Puntos de Dominio con Micrófono"></progress>
                   <div class="pillar-subgrid">
-                    <div class="pillar-chip"><span>Mejor puntaje</span><strong id="prof-sub-best">0 / 600</strong></div>
-                    <div class="pillar-chip"><span>5× Reps ≥90%</span><strong id="prof-sub-reps">0 / 450</strong></div>
-                    <div class="pillar-chip"><span>Calidad reciente</span><strong id="prof-sub-qual">0 / 300</strong></div>
-                    <div class="pillar-chip"><span>Nivel Pro 95%+</span><strong id="prof-sub-pro">0 / 150</strong></div>
+                    <div class="pillar-chip"><span>Desbloqueo</span><strong id="prof-sub-best">0 / 375</strong></div>
+                    <div class="pillar-chip"><span>8× Reps ≥90%</span><strong id="prof-sub-reps">0 / 960</strong></div>
+                    <div class="pillar-chip"><span>Consistencia 5×</span><strong id="prof-sub-qual">0 / 465</strong></div>
+                    <div class="pillar-chip"><span>S-Rank &amp; Guía</span><strong id="prof-sub-pro">0 / 450</strong></div>
                   </div>
                 </article>
 
                 <article class="pillar-card">
                   <div class="pillar-head">
-                    <span>2. Horas de Estudio</span>
-                    <span class="pillar-score-big" id="profile-h-pts">0 / 500 pts</span>
+                    <span>2. Horas Tryhard (20 h)</span>
+                    <span class="pillar-score-big" id="profile-h-pts">0 / 1.250 pts</span>
                   </div>
-                  <p class="pillar-help" id="profile-h-help">0.0 de 20.0 h · Cada hora suma +25 pts al nivel · Hoy: 0.0 / 4.0 h.</p>
-                  <div class="xp-track" style="height:12px;"><div class="xp-fill" id="profile-h-bar"></div></div>
-                  <div class="row-between" style="margin-top:auto; padding-top:4px;">
-                    <span class="badge" id="profile-next-rank-badge">Faltan 150 pts para NVL 2</span>
-                    <button type="button" class="btn btn-sm btn-primary" id="profile-add-30m">+30 min</button>
+                  <p class="pillar-help" id="profile-h-help">0.0 de 20.0 h · Cada hora vale +62,5 pts · Meta diaria: 4,0 h (+250 pts/día).</p>
+                  <progress class="game-progress" id="profile-h-bar" max="1250" value="0" aria-label="Puntos de Horas de Estudio"></progress>
+                  <div class="row-between" style="margin-top:auto; padding-top:4px; gap:6px;">
+                    <span class="badge" id="profile-next-rank-badge">Faltan 250 pts para NVL 2</span>
+                    <div class="row" style="gap:5px;">
+                      <button type="button" class="btn btn-sm" id="profile-start-pomodoro" title="Abrir cronómetro en Mis 20 Horas">⏱️ Timer</button>
+                      <button type="button" class="btn btn-sm btn-primary" id="profile-add-30m">+30 min</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="pillar-card">
+                  <div class="pillar-head">
+                    <span>3. Combate Real (Vaso · Oído · Halcón)</span>
+                    <span class="pillar-score-big" id="profile-c-pts">0 / 1.000 pts</span>
+                  </div>
+                  <p class="pillar-help" id="profile-c-help">Simulacros completos, Entrevistas Finales, Duelo de Oído, Maratones en vivo y Escalera.</p>
+                  <progress class="game-progress" id="profile-c-bar" max="1000" value="0" aria-label="Puntos de Combate Real"></progress>
+                  <div class="pillar-subgrid">
+                    <div class="pillar-chip"><span>Simulacros/Final</span><strong id="prof-sub-sims">0 / 350</strong></div>
+                    <div class="pillar-chip"><span>Duelo de Oído</span><strong id="prof-sub-ear">0 / 300</strong></div>
+                    <div class="pillar-chip"><span>Ojo Halcón vivo</span><strong id="prof-sub-hawk">0 / 200</strong></div>
+                    <div class="pillar-chip"><span>Escalera sin guía</span><strong id="prof-sub-conf">0 / 150</strong></div>
+                  </div>
+                </article>
+
+                <article class="pillar-card">
+                  <div class="pillar-head">
+                    <span>4. Disciplina, Combos y Retos</span>
+                    <span class="pillar-score-big" id="profile-d-pts">0 / 500 pts</span>
+                  </div>
+                  <p class="pillar-help" id="profile-d-help">Racha récord hasta 30×, medallas ganadas, volumen de 100 grabaciones y días de 4h.</p>
+                  <progress class="game-progress" id="profile-d-bar" max="500" value="0" aria-label="Puntos de Disciplina y Combos"></progress>
+                  <div class="pillar-subgrid">
+                    <div class="pillar-chip"><span>Racha (30×)</span><strong id="prof-sub-streak">0 / 150</strong></div>
+                    <div class="pillar-chip"><span>Medallas/Retos</span><strong id="prof-sub-medals">0 / 200</strong></div>
+                    <div class="pillar-chip"><span>Volumen &amp; 4h</span><strong id="prof-sub-vol">0 / 150</strong></div>
+                    <div class="pillar-chip"><span>Combo activo</span><strong id="prof-sub-combo">×1</strong></div>
                   </div>
                 </article>
               </div>
 
               <div class="profile-stats-row">
-                <div class="profile-stat"><strong id="prof-stat-total-pts">0</strong><span>de 2.000 pts totales</span></div>
+                <div class="profile-stat"><strong id="prof-stat-total-pts">0</strong><span>de 5.000 pts totales</span></div>
                 <div class="profile-stat"><strong id="prof-stat-quality">0%</strong><span>Calidad oral (<em id="prof-stat-mastered">0/15</em> Maestría)</span></div>
-                <div class="profile-stat"><strong id="prof-stat-reps">0 / 75</strong><span>Repeticiones limpias ≥90%</span></div>
+                <div class="profile-stat"><strong id="prof-stat-reps">0 / 120</strong><span>Repeticiones limpias ≥90%</span></div>
                 <div class="profile-stat"><strong id="prof-stat-attempts">0</strong><span>Grabaciones guardadas</span></div>
                 <div class="profile-stat"><strong id="prof-stat-time">0.0 h</strong><span>Estudio (Hoy: <em id="prof-stat-today">0.0 h</em>)</span></div>
                 <div class="profile-stat"><strong id="prof-stat-xp">0 XP</strong><span>Racha <em id="prof-stat-streak">0</em> · Récord <em id="prof-stat-best-streak">0</em></span></div>
@@ -2078,27 +2239,82 @@
           </div>
 
           <details style="margin-top:14px;">
-            <summary style="cursor:pointer; font-weight:900; font-size:0.86rem; color:var(--lime-deep);">Ver ruta de los 10 niveles de dominio (0 → 2.000 pts)</summary>
+            <summary style="cursor:pointer; font-weight:900; font-size:0.86rem; color:var(--lime-deep);">Ver ruta de los 15 niveles Tryhard (0 → 5.000 pts)</summary>
             <div class="profile-rank-strip" id="profile-rank-strip"></div>
           </details>
+        </div>
+
+        <!-- TRYHARD MISSION BOARD & DOPAMINE ROULETTE -->
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem;">Modo Tryhard · Formas Rápidas de Farmear Puntos Ahora</h3>
+              <p class="es-line" style="margin:2px 0 0;">Combina misiones para subir rápido los 4 pilares y mantener tu multiplicador de <strong>COMBO (hasta ×3 XP)</strong>.</p>
+            </div>
+            <span class="combo-pill" id="profile-combo-pill">⚡ COMBO ×1</span>
+          </div>
+
+          <div class="tryhard-grid" id="tryhard-quest-grid">
+            <article class="tryhard-quest-card">
+              <div>
+                <div class="tryhard-quest-head"><span>🏆 Boss Rush · Entrevista Final</span><span class="badge badge-lime">+70 pts</span></div>
+                <p class="tryhard-quest-desc">5 preguntas al azar con voz del profe. Al terminar sumas +70 pts directo a Combate Real + puntos de Micrófono.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="th-go-exam">Iniciar Entrevista Final →</button>
+            </article>
+            <article class="tryhard-quest-card">
+              <div>
+                <div class="tryhard-quest-head"><span>🎯 Caza S-Rank (95%+)</span><span class="badge badge-lime">+14 a +45 pts</span></div>
+                <p class="tryhard-quest-desc" id="th-weak-desc">Ataca tu respuesta con menos puntos para ganar +8 pts por rep ≥90% y +6 pts por S-Rank (95%+).</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="th-go-weak">Cazar S-Rank ahora →</button>
+            </article>
+            <article class="tryhard-quest-card">
+              <div>
+                <div class="tryhard-quest-head"><span>🦅 Corrida Ojo de Halcón</span><span class="badge badge-lime">+8 pts/rep</span></div>
+                <p class="tryhard-quest-desc">Graba las 15 respuestas de corrida en vivo: cada una ≥90% suma al Micrófono y al bono de Maratón en Combate.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="th-go-marathon">Iniciar Corrida 15/15 →</button>
+            </article>
+            <article class="tryhard-quest-card">
+              <div>
+                <div class="tryhard-quest-head"><span>🎧 Duelo de Oído (Reflejos)</span><span class="badge badge-lime">+4 pts/hit</span></div>
+                <p class="tryhard-quest-desc">Entrena tu comprensión real al vuelo. Cada acierto vale +4 pts y llegar a racha 10× desbloquea +60 pts extra.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="th-go-ear">Entrar a Duelo de Oído →</button>
+            </article>
+          </div>
+
+          <div class="roulette-box">
+            <div class="roulette-slot" role="status" aria-live="polite">
+              <span class="badge badge-solid" id="roulette-tag">🎲 Ruleta de Reto Relámpago</span>
+              <div class="roulette-title" id="roulette-title">¿Sin saber qué atacar ahora? Gira la ruleta y haz un sprint Tryhard.</div>
+              <p class="roulette-sub" id="roulette-sub">Completa el reto relámpago para sumar +50 XP extra (multiplicados por tu combo) y desbloquear puntos reales.</p>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-deep" id="roulette-spin-btn">🎲 Girar Ruleta</button>
+              <button type="button" class="btn btn-sm btn-primary" id="roulette-accept-btn" hidden>▶ Aceptar reto</button>
+              <button type="button" class="btn btn-sm" id="roulette-claim-btn" hidden>✓ ¡Lo cumplí! (+50 XP)</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
           <div class="row-between">
             <div>
-              <h3 style="margin:0; font-size:1.12rem;">Dominio Real de tus 15 Respuestas (100 pts c/u · 1.500 pts)</h3>
-              <p class="es-line" style="margin:2px 0 0;">Para llegar a <strong>100/100 pts</strong> en cada respuesta: <strong>40 pts</strong> mejor puntaje + <strong>30 pts</strong> por 5 repeticiones al 90%+ + <strong>20 pts</strong> calidad promedio reciente + <strong>10 pts</strong> nivel Pro (95%+ / sin guía).</p>
+              <h3 style="margin:0; font-size:1.12rem;">Dominio Real de tus 15 Respuestas (150 pts c/u · 2.250 pts)</h3>
+              <p class="es-line" style="margin:2px 0 0;">Para llegar a <strong>150/150 pts</strong> por respuesta: <strong>25 pts</strong> desbloqueo + <strong>64 pts</strong> por 8 repeticiones ≥90% + <strong>31 pts</strong> consistencia real (5+ intentos) + <strong>30 pts</strong> S-Rank (3× 95%+) y Escalera sin guía.</p>
             </div>
-            <span class="badge badge-lime" id="profile-mastery-pill">0 / 1.500 pts</span>
+            <span class="badge badge-lime" id="profile-mastery-pill">0 / 2.250 pts</span>
           </div>
 
           <div class="topic-mastery-grid" id="profile-topic-grid"></div>
 
           <div class="mastery-filter-bar" role="group" aria-label="Filtrar las 15 respuestas">
             <button type="button" class="mastery-filter-btn" data-prof-filter="all" aria-pressed="true">Todas (15)</button>
-            <button type="button" class="mastery-filter-btn" data-prof-filter="improve" aria-pressed="false">Por subir (&lt;90 pts)</button>
-            <button type="button" class="mastery-filter-btn" data-prof-filter="reps" aria-pressed="false">Faltan repeticiones (&lt;5×)</button>
-            <button type="button" class="mastery-filter-btn" data-prof-filter="master" aria-pressed="false">★ Maestría 7.0 (90+ pts)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="improve" aria-pressed="false">Por subir (&lt;125 pts)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="reps" aria-pressed="false">Faltan reps (&lt;8×)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="master" aria-pressed="false">★ Maestría 7.0 (125+ pts)</button>
           </div>
 
           <div class="mastery-q-grid" id="profile-mastery-grid"></div>
@@ -2407,23 +2623,31 @@
 
     const ORAL_TARGET = 90;
     const ORAL_PERFECTION_TARGET = 95;
-    const ORAL_REPS_GOAL = 5;
-    const ORAL_MAX_PER_Q = 100;
-    const ORAL_MAX_POINTS = 15 * ORAL_MAX_PER_Q; // 1.500 pts (15 respuestas × 100 pts)
-    const HOURS_MAX_POINTS = 500; // 20 h × 25 pts/h
-    const TOTAL_MAX_POINTS = ORAL_MAX_POINTS + HOURS_MAX_POINTS; // 2.000 pts
+    const ORAL_REPS_GOAL = 8;
+    const ORAL_MAX_PER_Q = 150;
+    const ORAL_MASTERY_THRESHOLD = 125;
+    const ORAL_MAX_POINTS = 15 * ORAL_MAX_PER_Q; // 2.250 pts (15 respuestas × 150 pts)
+    const HOURS_MAX_POINTS = 1250; // 20 h × 62,5 pts/h
+    const COMBAT_MAX_POINTS = 1000; // Simulacros (350) + Oído (300) + Halcón (200) + Escalera (150)
+    const DISCIPLINE_MAX_POINTS = 500; // Racha 30× (150) + Medallas/Retos (200) + Volumen/4h (150)
+    const TOTAL_MAX_POINTS = ORAL_MAX_POINTS + HOURS_MAX_POINTS + COMBAT_MAX_POINTS + DISCIPLINE_MAX_POINTS; // 5.000 pts
 
     const PREPARATION_LEVELS = [
-      { lv: 1, minPts: 0, min: 0, name: "Novato" },
-      { lv: 2, minPts: 150, min: 7.5, name: "Calentando" },
-      { lv: 3, minPts: 350, min: 17.5, name: "Aprendiz Oral" },
-      { lv: 4, minPts: 600, min: 30, name: "En Ritmo" },
-      { lv: 5, minPts: 850, min: 42.5, name: "Fluido" },
-      { lv: 6, minPts: 1100, min: 55, name: "Seguro" },
-      { lv: 7, minPts: 1350, min: 67.5, name: "Entrevistado Pro" },
-      { lv: 8, minPts: 1600, min: 80, name: "Élite INACAP" },
-      { lv: 9, minPts: 1820, min: 91, name: "Casi Imparable" },
-      { lv: "MAX", minPts: 2000, min: 100, name: "¡Leyenda 7.0!" }
+      { lv: 1, minPts: 0, min: 0, name: "Aspirante" },
+      { lv: 2, minPts: 250, min: 5, name: "Calentando" },
+      { lv: 3, minPts: 550, min: 11, name: "Aprendiz Oral" },
+      { lv: 4, minPts: 900, min: 18, name: "En Ritmo" },
+      { lv: 5, minPts: 1300, min: 26, name: "Voz Firme" },
+      { lv: 6, minPts: 1750, min: 35, name: "Fluido" },
+      { lv: 7, minPts: 2200, min: 44, name: "Sin Miedo" },
+      { lv: 8, minPts: 2650, min: 53, name: "Seguro" },
+      { lv: 9, minPts: 3100, min: 62, name: "Entrevistado Pro" },
+      { lv: 10, minPts: 3550, min: 71, name: "Dominio Total" },
+      { lv: 11, minPts: 3950, min: 79, name: "Élite INACAP" },
+      { lv: 12, minPts: 4300, min: 86, name: "Imparable" },
+      { lv: 13, minPts: 4600, min: 92, name: "Maestro Oral" },
+      { lv: 14, minPts: 4850, min: 97, name: "Jefe Final" },
+      { lv: "MAX", minPts: 5000, min: 100, name: "¡LEYENDA 7.0!" }
     ];
 
     const TOPICS = [
@@ -2496,9 +2720,11 @@
       { id: "first-voice", title: "Primer paso oral", goal: "Evalúa tu primera respuesta con el micrófono.", xp: 25, met: ({ oralPracticed }) => oralPracticed > 0 },
       { id: "voice-five", title: "Cinco al objetivo", goal: "Llega al 90% de coincidencia en 5 preguntas.", xp: 75, met: ({ oralMet }) => oralMet >= 5 },
       { id: "voice-all", title: "Las 15 al objetivo", goal: "Llega al 90% de coincidencia en las 15 preguntas.", xp: 200, met: ({ oralMet }) => oralMet === QUESTIONS.length },
-      { id: "oral-750", title: "750 pts en Micrófono", goal: "Alcanza 750 de 1.500 puntos reales en Dominio con Micrófono.", xp: 100, met: ({ oralPoints }) => oralPoints >= 750 },
-      { id: "oral-1200", title: "Fluidez Élite (1.200 pts)", goal: "Supera 1.200 de 1.500 puntos con repeticiones y calidad.", xp: 180, met: ({ oralPoints }) => oralPoints >= 1200 },
-      { id: "oral-mastery-all", title: "15/15 Maestría 7.0", goal: "Lleva las 15 respuestas a ≥90/100 pts (repetición + calidad).", xp: 300, met: ({ oralMasteredCount }) => oralMasteredCount === QUESTIONS.length },
+      { id: "oral-750", title: "1.000 pts en Micrófono", goal: "Alcanza 1.000 de 2.250 puntos reales en Dominio con Micrófono.", xp: 120, met: ({ oralPoints }) => oralPoints >= 1000 },
+      { id: "oral-1200", title: "Fluidez Élite (1.750 pts)", goal: "Supera 1.750 de 2.250 puntos con 8 repeticiones y S-Rank.", xp: 200, met: ({ oralPoints }) => oralPoints >= 1750 },
+      { id: "oral-mastery-all", title: "15/15 Maestría 7.0", goal: "Lleva las 15 respuestas a ≥125/150 pts de dominio Tryhard.", xp: 350, met: ({ oralMasteredCount }) => oralMasteredCount === QUESTIONS.length },
+      { id: "combo-15", title: "Modo Dios (Combo 15×)", goal: "Logra una racha de 15 respuestas seguidas ≥80%.", xp: 150, met: () => Math.max(state.bestStreak || 0, state.streak || 0) >= 15 },
+      { id: "boss-exam", title: "Cazador de Entrevista Final", goal: "Completa tu primera Entrevista Final de 5 preguntas.", xp: 120, met: () => (state.examsCompleted || 0) >= 1 },
       { id: "ear-five", title: "Oído en racha", goal: "Acierta 5 rondas de oído seguidas.", xp: 60, met: () => state.earStreak >= 5 },
       { id: "streak-three", title: "Tres días de práctica", goal: "Estudia 3 días seguidos.", xp: 80, met: ({ streak }) => streak >= 3 },
       { id: "streak-seven", title: "Una semana de práctica", goal: "Estudia 7 días seguidos y gana un comodín de racha.", xp: 150, met: ({ streak }) => streak >= 7 },
@@ -2538,11 +2764,14 @@
         timerAccumSec: 0,
         timerStartedAt: null,
         cupCompletedRuns: 0,
+        examsCompleted: 0,
         cupBestScore: 0,
         oralBest: {},
         earCorrect: 0,
         earTotal: 0,
         earStreak: 0,
+        bestEarStreak: 0,
+        rouletteCompleted: 0,
         activeTab: "tab-cup"
       };
     }
@@ -3009,7 +3238,7 @@
     }, 30000);
 
     // =========================================================================
-    // PREPARATION LEVEL (2,000 PTS: 1,500 MIC MASTERY + 500 HOURS) & HUD
+    // PREPARATION LEVEL (5,000 PTS TRYHARD RPG: 4 BALANCED PILLARS) & COMBOS
     // =========================================================================
     let profileMasteryFilter = "all";
 
@@ -3017,10 +3246,26 @@
       return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(Math.round(n || 0));
     }
 
+    function getComboInfo(streak = state.streak || 0) {
+      if (streak >= 15) return { mult: 3, label: "×3 MODO DIOS" };
+      if (streak >= 10) return { mult: 2.5, label: "×2.5 IMPARABLE" };
+      if (streak >= 6) return { mult: 2, label: "×2 ON FIRE" };
+      if (streak >= 3) return { mult: 1.5, label: "×1.5 EN RACHA" };
+      return { mult: 1, label: "×1" };
+    }
+
+    function getScoreRank(score) {
+      if (score >= 100) return { grade: "S+", cls: "grade-s", label: "★ PERFECCIÓN S+" };
+      if (score >= ORAL_PERFECTION_TARGET) return { grade: "S", cls: "grade-s", label: "★ RANGO S (Élite)" };
+      if (score >= ORAL_TARGET) return { grade: "A", cls: "grade-s", label: "✓ RANGO A (Objetivo)" };
+      if (score >= 80) return { grade: "B", cls: "grade-b", label: "RANGO B · Casi al 90%" };
+      return { grade: "C", cls: "grade-c", label: "A pulir · Sigue intentando" };
+    }
+
     function getMasteryTier(points, attemptsCount, best) {
-      if (points >= 90) return { key: "master", label: "★ Maestría 7.0", cls: "tier-master" };
-      if (points >= 70) return { key: "solid", label: "Sólida", cls: "tier-solid" };
-      if (points >= 40) return { key: "progress", label: "En progreso", cls: "tier-progress" };
+      if (points >= ORAL_MASTERY_THRESHOLD) return { key: "master", label: "★ Maestría 7.0", cls: "tier-master" };
+      if (points >= 90) return { key: "solid", label: "Sólida", cls: "tier-solid" };
+      if (points >= 50) return { key: "progress", label: "En progreso", cls: "tier-progress" };
       if (attemptsCount > 0 || best > 0) return { key: "start", label: "Iniciando", cls: "tier-start" };
       return { key: "none", label: "Sin intento", cls: "tier-none" };
     }
@@ -3044,6 +3289,7 @@
       let oralMasteredCount = 0;
       let cleanRepsCapped = 0;
       let cleanRepsRawTotal = 0;
+      let totalConfSteps = 0;
       const items = [];
 
       for (const q of QUESTIONS) {
@@ -3055,16 +3301,24 @@
         const cappedReps = Math.min(ORAL_REPS_GOAL, cleanReps);
         const proRaw = list.filter(a => a.score >= ORAL_PERFECTION_TARGET).length;
         const proReps = best >= ORAL_PERFECTION_TARGET ? Math.max(1, proRaw) : proRaw;
-        const recent = list.slice(-3);
+        const recent = list.slice(-5);
         const recentAvg = recent.length
           ? Math.round(recent.reduce((s, a) => s + a.score, 0) / recent.length)
           : best;
-        const confLevel = confMap[q.id] ?? 0;
+        const confLevel = Math.min(3, confMap[q.id] ?? 0);
+        totalConfSteps += confLevel;
 
-        const bestPts = Math.round((40 * Math.min(best, 100)) / 100);
-        const repsPts = cappedReps * 6;
-        const qualityPts = Math.round((20 * Math.min(recentAvg, 100)) / 100);
-        const proPts = (best >= ORAL_PERFECTION_TARGET ? 5 : 0) + (proReps >= 2 || confLevel >= 2 ? 5 : 0);
+        // Tryhard anti-cheese 150-pt formula per answer:
+        // 1) Desbloqueo (0-25): rewards passing 40%->100%, no giant handout on 1 try
+        const bestPts = best >= 40 ? Math.round((25 * (Math.min(best, 100) - 40)) / 60) : Math.round(best / 10);
+        // 2) Músculo de memoria (0-64): 8 clean reps >=90% (+8 pts each!)
+        const repsPts = cappedReps * 8;
+        // 3) Consistencia real (0-31): gated by volume (needs 5 attempts for full weight!)
+        const effectiveCount = Math.max(list.length, best > 0 ? 1 : 0);
+        const volumeFactor = Math.min(1, effectiveCount / 5);
+        const qualityPts = Math.round(31 * (Math.min(recentAvg, 100) / 100) * volumeFactor);
+        // 4) S-Rank 95%+ & Escalera sin guía (0-30): up to 3x 95%+ (18 pts) + 3 confidence steps (12 pts)
+        const proPts = Math.min(3, proReps) * 6 + confLevel * 4;
         const points = Math.min(ORAL_MAX_PER_Q, bestPts + repsPts + qualityPts + proPts);
         const tier = getMasteryTier(points, list.length, best);
 
@@ -3074,7 +3328,7 @@
         proTotal += proPts;
         oralPoints += points;
         if (best >= ORAL_TARGET) oralMet++;
-        if (points >= 90) oralMasteredCount++;
+        if (points >= ORAL_MASTERY_THRESHOLD) oralMasteredCount++;
         cleanRepsCapped += cappedReps;
         cleanRepsRawTotal += cleanReps;
 
@@ -3100,9 +3354,11 @@
         const qs = items.filter(it => it.q.topic === t.id);
         const pts = qs.reduce((s, it) => s + it.points, 0);
         const max = qs.length * ORAL_MAX_PER_Q;
-        const masteredInTopic = qs.filter(it => it.points >= 90).length;
+        const masteredInTopic = qs.filter(it => it.points >= ORAL_MASTERY_THRESHOLD).length;
         return { topic: t, pts, max, pct: Math.round((pts / max) * 100), masteredInTopic, count: qs.length };
       });
+
+      const hawkCleanCount = ordered.filter(r => (r.source === "hawk-marathon" || r.source === "hawk-single") && r.score >= 85).length;
 
       return {
         items,
@@ -3117,7 +3373,10 @@
         oralMasteredCount,
         cleanRepsCapped,
         cleanRepsGoalTotal: QUESTIONS.length * ORAL_REPS_GOAL,
-        cleanRepsRawTotal
+        cleanRepsRawTotal,
+        totalConfSteps,
+        hawkCleanCount,
+        historyCount: ordered.length
       };
     }
 
@@ -3128,12 +3387,32 @@
       const oral = getOralMasteryBreakdown();
       const oralPoints = oral.oralPoints;
       const oralMet = oral.oralMet;
-      const totalPoints = hourPoints + oralPoints;
+
+      // Pillar 3: Combate Real (1,000 pts)
+      const simPts = Math.min(350, (state.cupCompletedRuns || 0) * 35 + (state.examsCompleted || 0) * 70);
+      const bestEar = Math.max(state.bestEarStreak || 0, state.earStreak || 0);
+      const earPts = Math.min(240, (state.earCorrect || 0) * 4) + Math.min(60, Math.min(10, bestEar) * 6);
+      const hawkPts = Math.min(200, Math.round((oral.hawkCleanCount / 75) * 200));
+      const confPts = Math.min(150, Math.round((oral.totalConfSteps / 45) * 150));
+      const combatPoints = Math.min(COMBAT_MAX_POINTS, simPts + earPts + hawkPts + confPts);
+
+      // Pillar 4: Disciplina, Combos y Retos (500 pts)
+      const peakStreak = Math.max(state.bestStreak || 0, state.streak || 0);
+      const streakPts = Math.min(150, peakStreak * 5);
+      const earnedCount = typeof studyRewards !== "undefined" && studyRewards?.earned ? Object.keys(studyRewards.earned).length : 0;
+      const medalPts = Math.min(200, earnedCount * 15);
+      const daysAt4h = Object.values(state.dailyMinutes || {}).filter(m => m >= DAILY_GOAL_HOURS * 60).length;
+      const volPts = Math.min(100, oral.historyCount) + Math.min(50, daysAt4h * 25);
+      const disciplinePoints = Math.min(DISCIPLINE_MAX_POINTS, streakPts + medalPts + volPts);
+
+      const totalPoints = hourPoints + oralPoints + combatPoints + disciplinePoints;
       const pct = (totalPoints / TOTAL_MAX_POINTS) * 100;
       const nextIndex = PREPARATION_LEVELS.findIndex(lv => lv.minPts > totalPoints);
       const next = PREPARATION_LEVELS[nextIndex];
       const level = PREPARATION_LEVELS[next ? nextIndex - 1 : PREPARATION_LEVELS.length - 1];
       const ptsToNext = next ? Math.max(1, Math.ceil(next.minPts - totalPoints)) : 0;
+      const combo = getComboInfo(state.streak || 0);
+
       return {
         hours,
         hourPoints,
@@ -3141,6 +3420,11 @@
         oralMet,
         oralMasteredCount: oral.oralMasteredCount,
         oral,
+        combatPoints,
+        combat: { simPts, earPts, hawkPts, confPts },
+        disciplinePoints,
+        discipline: { streakPts, medalPts, volPts, peakStreak, earnedCount, daysAt4h },
+        combo,
         totalPoints,
         pct,
         level,
@@ -3226,7 +3510,7 @@
     }
 
     function renderProfileView() {
-      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, oral, totalPoints, pct, level, next, ptsToNext } = getPreparation();
+      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, oral, combatPoints, combat, disciplinePoints, discipline, combo, totalPoints, pct, level, next, ptsToNext } = getPreparation();
       const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
       const bonusXP = earnedStudyRewards().reduce((sum, entry) => sum + entry.reward.xp, 0);
       const totalXP = state.xp + bonusXP;
@@ -3249,41 +3533,52 @@
       const rkEl = document.getElementById("profile-ring-rank");
       if (rkEl) rkEl.textContent = level.name;
 
-      // Dynamic priority button
+      // Dynamic priority CTAs
       const weakCta = document.getElementById("profile-practice-weak");
       if (weakCta && topPriority) {
         weakCta.dataset.priorityQid = String(topPriority.q.id);
-        weakCta.textContent = topPriority.points >= 90
-          ? `⚡ Repasar #${topPriority.q.id} (${topPriority.points}/100)`
-          : `⚡ Subir #${topPriority.q.id} (${topPriority.points}/100 pts)`;
+        weakCta.textContent = topPriority.points >= ORAL_MASTERY_THRESHOLD
+          ? `⚡ Repasar #${topPriority.q.id} (${topPriority.points}/${ORAL_MAX_PER_Q})`
+          : `⚡ Subir #${topPriority.q.id} (${topPriority.points}/${ORAL_MAX_PER_Q} pts)`;
+      }
+      const thWeakDesc = document.getElementById("th-weak-desc");
+      const thWeakBtn = document.getElementById("th-go-weak");
+      if (topPriority && thWeakDesc && thWeakBtn) {
+        thWeakDesc.textContent = `Tu prioridad ahora es #${topPriority.q.id} (${topPriority.q.keyword} · ${topPriority.points}/${ORAL_MAX_PER_Q} pts, ${topPriority.cappedReps}/${ORAL_REPS_GOAL} reps). Saca 95%+ para un salto fuerte.`;
+        thWeakBtn.dataset.priorityQid = String(topPriority.q.id);
+        thWeakBtn.textContent = `Cazar S-Rank en #${topPriority.q.id} →`;
+      }
+      const profCombo = document.getElementById("profile-combo-pill");
+      if (profCombo) {
+        profCombo.textContent = combo.mult > 1 ? `⚡ COMBO ${combo.label} (Racha ${state.streak})` : `⚡ COMBO ×1 · Haz 3 seguidas ≥80% para ×1.5`;
       }
 
-      // Pillar 1: Microphone Mastery (1,500 pts)
+      // Pillar 1: Microphone Mastery (2,250 pts)
       const mPts = document.getElementById("profile-m-pts");
       if (mPts) mPts.textContent = `${formatInt(oralPoints)} / ${formatInt(ORAL_MAX_POINTS)} pts`;
       const mHelp = document.getElementById("profile-m-help");
       if (mHelp) {
-        mHelp.textContent = `${oralMasteredCount}/${QUESTIONS.length} en Maestría 7.0 (≥90 pts) · ${oralMet}/${QUESTIONS.length} al 90%+ · ${oral.cleanRepsCapped}/${oral.cleanRepsGoalTotal} repeticiones limpias.`;
+        mHelp.textContent = `${oralMasteredCount}/${QUESTIONS.length} en Maestría 7.0 (≥${ORAL_MASTERY_THRESHOLD} pts) · ${oralMet}/${QUESTIONS.length} al 90%+ · ${oral.cleanRepsCapped}/${oral.cleanRepsGoalTotal} reps limpias.`;
       }
       const mBar = document.getElementById("profile-m-bar");
-      if (mBar) mBar.style.width = `${Math.min(100, (oralPoints / ORAL_MAX_POINTS) * 100)}%`;
+      if (mBar) { mBar.max = ORAL_MAX_POINTS; mBar.value = oralPoints; }
 
       const subBest = document.getElementById("prof-sub-best");
-      if (subBest) subBest.textContent = `${formatInt(oral.bestTotal)} / 600`;
+      if (subBest) subBest.textContent = `${formatInt(oral.bestTotal)} / 375`;
       const subReps = document.getElementById("prof-sub-reps");
-      if (subReps) subReps.textContent = `${formatInt(oral.repsTotal)} / 450`;
+      if (subReps) subReps.textContent = `${formatInt(oral.repsTotal)} / 960`;
       const subQual = document.getElementById("prof-sub-qual");
-      if (subQual) subQual.textContent = `${formatInt(oral.qualityTotal)} / 300`;
+      if (subQual) subQual.textContent = `${formatInt(oral.qualityTotal)} / 465`;
       const subPro = document.getElementById("prof-sub-pro");
-      if (subPro) subPro.textContent = `${formatInt(oral.proTotal)} / 150`;
+      if (subPro) subPro.textContent = `${formatInt(oral.proTotal)} / 450`;
 
-      // Pillar 2: Study Hours (500 pts)
+      // Pillar 2: Study Hours (1,250 pts)
       const hPts = document.getElementById("profile-h-pts");
       if (hPts) hPts.textContent = `${formatInt(hourPoints)} / ${formatInt(HOURS_MAX_POINTS)} pts`;
       const hHelp = document.getElementById("profile-h-help");
-      if (hHelp) hHelp.textContent = `${hours.toFixed(1)} de ${GOAL_HOURS} h · Cada hora suma +25 pts · Hoy: ${todayH.toFixed(1)} / ${DAILY_GOAL_HOURS} h.`;
+      if (hHelp) hHelp.textContent = `${hours.toFixed(1)} de ${GOAL_HOURS} h · +62,5 pts por hora · Hoy: ${todayH.toFixed(1)} / ${DAILY_GOAL_HOURS} h.`;
       const hBar = document.getElementById("profile-h-bar");
-      if (hBar) hBar.style.width = `${Math.min(100, (hourPoints / HOURS_MAX_POINTS) * 100)}%`;
+      if (hBar) { hBar.max = HOURS_MAX_POINTS; hBar.value = hourPoints; }
       const nextRankBadge = document.getElementById("profile-next-rank-badge");
       if (nextRankBadge) {
         nextRankBadge.textContent = next
@@ -3291,11 +3586,39 @@
           : "★ ¡Nivel máximo alcanzado!";
       }
 
+      // Pillar 3: Combate Real (1,000 pts)
+      const cPts = document.getElementById("profile-c-pts");
+      if (cPts) cPts.textContent = `${formatInt(combatPoints)} / ${formatInt(COMBAT_MAX_POINTS)} pts`;
+      const cBar = document.getElementById("profile-c-bar");
+      if (cBar) { cBar.max = COMBAT_MAX_POINTS; cBar.value = combatPoints; }
+      const sSims = document.getElementById("prof-sub-sims");
+      if (sSims) sSims.textContent = `${formatInt(combat.simPts)} / 350`;
+      const sEar = document.getElementById("prof-sub-ear");
+      if (sEar) sEar.textContent = `${formatInt(combat.earPts)} / 300`;
+      const sHawk = document.getElementById("prof-sub-hawk");
+      if (sHawk) sHawk.textContent = `${formatInt(combat.hawkPts)} / 200`;
+      const sConf = document.getElementById("prof-sub-conf");
+      if (sConf) sConf.textContent = `${formatInt(combat.confPts)} / 150`;
+
+      // Pillar 4: Disciplina & Combos (500 pts)
+      const dPts = document.getElementById("profile-d-pts");
+      if (dPts) dPts.textContent = `${formatInt(disciplinePoints)} / ${formatInt(DISCIPLINE_MAX_POINTS)} pts`;
+      const dBar = document.getElementById("profile-d-bar");
+      if (dBar) { dBar.max = DISCIPLINE_MAX_POINTS; dBar.value = disciplinePoints; }
+      const sStrP = document.getElementById("prof-sub-streak");
+      if (sStrP) sStrP.textContent = `${formatInt(discipline.streakPts)} / 150`;
+      const sMed = document.getElementById("prof-sub-medals");
+      if (sMed) sMed.textContent = `${formatInt(discipline.medalPts)} / 200`;
+      const sVol = document.getElementById("prof-sub-vol");
+      if (sVol) sVol.textContent = `${formatInt(discipline.volPts)} / 150`;
+      const sCmb = document.getElementById("prof-sub-combo");
+      if (sCmb) sCmb.textContent = combo.label;
+
       // 6 Gamified stat cards
       const sTotPts = document.getElementById("prof-stat-total-pts");
       if (sTotPts) sTotPts.textContent = formatInt(totalPoints);
       const sQual = document.getElementById("prof-stat-quality");
-      if (sQual) sQual.textContent = globalAvg != null ? `${globalAvg}%` : `${Math.round((oral.bestTotal / 600) * 100)}%`;
+      if (sQual) sQual.textContent = globalAvg != null ? `${globalAvg}%` : `${Math.round((oral.bestTotal / 375) * 100)}%`;
       const sMast = document.getElementById("prof-stat-mastered");
       if (sMast) sMast.textContent = `${oralMasteredCount}/${QUESTIONS.length}`;
       const sReps = document.getElementById("prof-stat-reps");
@@ -3313,7 +3636,7 @@
       const sXp = document.getElementById("prof-stat-xp");
       if (sXp) sXp.textContent = `${formatInt(totalXP)} XP`;
 
-      // 10-rank visual roadmap inside profile
+      // 15-rank visual roadmap inside profile
       const rankStrip = document.getElementById("profile-rank-strip");
       if (rankStrip) {
         rankStrip.innerHTML = PREPARATION_LEVELS.map(lv => {
@@ -3327,7 +3650,7 @@
         }).join("");
       }
 
-      // 5 Topic Mastery Cards (300 pts each)
+      // 5 Topic Mastery Cards (450 pts each)
       const mastPill = document.getElementById("profile-mastery-pill");
       if (mastPill) mastPill.textContent = `${formatInt(oralPoints)} / ${formatInt(ORAL_MAX_POINTS)} pts`;
       const topicGrid = document.getElementById("profile-topic-grid");
@@ -3344,52 +3667,52 @@
         `).join("");
       }
 
-      // Filterable 15-Answer Mastery Skill Matrix
+      // Filterable 15-Answer Mastery Skill Matrix (/150 pts + 8 rep dots)
       const qGrid = document.getElementById("profile-mastery-grid");
       if (qGrid) {
         const filtered = oral.items.filter(it => {
-          if (profileMasteryFilter === "improve") return it.points < 90;
+          if (profileMasteryFilter === "improve") return it.points < ORAL_MASTERY_THRESHOLD;
           if (profileMasteryFilter === "reps") return it.cappedReps < ORAL_REPS_GOAL;
-          if (profileMasteryFilter === "master") return it.points >= 90;
+          if (profileMasteryFilter === "master") return it.points >= ORAL_MASTERY_THRESHOLD;
           return true;
         });
 
-        // Update filter button counts
         document.querySelectorAll("[data-prof-filter]").forEach(btn => {
           const f = btn.dataset.profFilter;
           btn.setAttribute("aria-pressed", String(f === profileMasteryFilter));
           if (f === "all") btn.textContent = `Todas (${oral.items.length})`;
-          if (f === "improve") btn.textContent = `Por subir (${oral.items.filter(x => x.points < 90).length})`;
+          if (f === "improve") btn.textContent = `Por subir (${oral.items.filter(x => x.points < ORAL_MASTERY_THRESHOLD).length})`;
           if (f === "reps") btn.textContent = `Faltan reps (${oral.items.filter(x => x.cappedReps < ORAL_REPS_GOAL).length})`;
           if (f === "master") btn.textContent = `★ Maestría (${oralMasteredCount})`;
         });
 
         if (!filtered.length) {
-          qGrid.innerHTML = `<p class="es-line" style="grid-column:1/-1; margin:4px 0;">¡No hay respuestas pendientes en este filtro! Sigue subiendo tus puntos hacia 1.500/1.500.</p>`;
+          qGrid.innerHTML = `<p class="es-line" style="grid-column:1/-1; margin:4px 0;">¡No hay respuestas pendientes en este filtro! Sigue subiendo tus puntos hacia 2.250/2.250.</p>`;
         } else {
           qGrid.innerHTML = filtered.map(it => {
             const dots = Array.from({ length: ORAL_REPS_GOAL }, (_, idx) =>
               `<i class="rep-dot ${idx < it.cappedReps ? "on" : ""}" aria-hidden="true"></i>`
             ).join("");
+            const barPct = Math.round((it.points / ORAL_MAX_PER_Q) * 100);
             return `<article class="mastery-q-card ${it.tier.cls}">
               <header class="mastery-q-head">
                 <span class="mastery-q-id">#${it.q.id} · T${it.q.topic}</span>
-                <span class="badge ${it.points >= 90 ? "badge-lime" : it.points >= 70 ? "badge-solid" : ""}" style="font-size:0.68rem; padding:2px 7px;">${it.tier.label}</span>
+                <span class="badge ${it.points >= ORAL_MASTERY_THRESHOLD ? "badge-lime" : it.points >= 90 ? "badge-solid" : ""}" style="font-size:0.68rem; padding:2px 7px;">${it.tier.label}</span>
               </header>
               <div>
                 <div class="row-between" style="margin-bottom:4px;">
                   <p class="mastery-q-kw">${it.q.keyword}</p>
-                  <span class="mastery-q-pts">${it.points}<small>/100</small></span>
+                  <span class="mastery-q-pts">${it.points}<small>/${ORAL_MAX_PER_Q}</small></span>
                 </div>
-                <div class="xp-track" style="height:8px; margin-bottom:7px;"><div class="xp-fill" style="width:${it.points}%;"></div></div>
+                <div class="xp-track" style="height:8px; margin-bottom:7px;"><div class="xp-fill" style="width:${barPct}%;"></div></div>
                 <div class="rep-dots-row">
                   <span>Reps ≥90%: ${it.cappedReps}/${ORAL_REPS_GOAL}</span>
                   <span class="rep-dots" aria-label="${it.cappedReps} de ${ORAL_REPS_GOAL} repeticiones limpias">${dots}</span>
                 </div>
                 <div class="mastery-q-meta" style="margin-top:5px;">
                   <span>Mejor: <strong>${it.best}%</strong></span>
-                  <span>Calidad: <strong>${it.recentAvg}%</strong></span>
-                  <span>95%+: <strong>${it.proReps}×</strong></span>
+                  <span>Prom 5×: <strong>${it.recentAvg}%</strong></span>
+                  <span>S-Rank: <strong>${it.proReps}×</strong></span>
                 </div>
               </div>
               <footer class="mastery-q-footer">
@@ -3412,25 +3735,26 @@
       const strip = document.getElementById("cup-strip-summary");
       if (strip) {
         if (!ordered.length && oralPoints === 0) {
-          strip.textContent = `0 / 1.500 pts Micrófono · Graba tu primera respuesta y mira tu evolución`;
+          strip.textContent = `0 / 5.000 pts · Graba tu primera respuesta y activa tu Combo Tryhard`;
         } else {
-          const nextQ = topPriority && topPriority.points < 100
-            ? ` · Prioridad: #${topPriority.q.id} (${topPriority.points}/100)`
-            : ` · ¡1.500/1.500 perfecto!`;
-          strip.textContent = `${formatInt(oralPoints)}/${formatInt(ORAL_MAX_POINTS)} pts Mic · ${ordered.length} ${ordered.length === 1 ? "intento" : "intentos"} · ${oralMasteredCount}/15 Maestría${nextQ}`;
+          const nextQ = topPriority && topPriority.points < ORAL_MAX_PER_Q
+            ? ` · Prioridad: #${topPriority.q.id} (${topPriority.points}/${ORAL_MAX_PER_Q})`
+            : ` · ¡2.250/2.250 perfecto!`;
+          const cmbStr = combo.mult > 1 ? ` · ⚡ ${combo.label}` : "";
+          strip.textContent = `${formatInt(totalPoints)}/5.000 pts · Mic ${formatInt(oralPoints)}/2.250${cmbStr}${nextQ}`;
         }
       }
     }
 
     function updateHUD() {
       syncMasteryFromOral();
-      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, totalPoints, pct, level, next, ptsToNext } = getPreparation();
+      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, combatPoints, disciplinePoints, combo, totalPoints, pct, level, next, ptsToNext } = getPreparation();
       const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
 
       document.getElementById("hud-level").textContent = level.lv;
       document.getElementById("hud-rank").textContent = level.name;
       document.getElementById("hud-preparation").textContent = `${formatInt(totalPoints)} / ${formatInt(TOTAL_MAX_POINTS)} pts (${formatPoints(pct)}%)`;
-      document.getElementById("hud-hours").textContent = `Horas · ${hours.toFixed(1)}/${GOAL_HOURS} h · ${formatInt(hourPoints)}/${formatInt(HOURS_MAX_POINTS)} pts`;
+      document.getElementById("hud-hours").textContent = `Horas ${hours.toFixed(1)}/${GOAL_HOURS}h (${formatInt(hourPoints)}) · Combate ${formatInt(combatPoints)} · Disc. ${formatInt(disciplinePoints)}`;
       document.getElementById("hud-oral").textContent = `Micrófono · ${formatInt(oralPoints)}/${formatInt(ORAL_MAX_POINTS)} pts · ${oralMasteredCount}/${QUESTIONS.length} Maestría (${oralMet} al 90%+)`;
       document.getElementById("hours-fill").style.width = `${Math.min(100, pct)}%`;
       document.getElementById("hours-bar-wrap").setAttribute("aria-valuenow", String(Math.floor(pct * 10) / 10));
@@ -3441,9 +3765,14 @@
 
       document.getElementById("hud-next-lv").textContent = next
         ? `Faltan ${formatInt(ptsToNext)} pts para NVL ${next.lv}`
-        : "¡NIVEL MÁXIMO ALCANZADO!";
+        : "¡LEYENDA 7.0 ALCANZADA!";
 
       document.getElementById("hud-streak").textContent = state.streak;
+      const hudCombo = document.getElementById("hud-combo-pill");
+      if (hudCombo) {
+        hudCombo.hidden = combo.mult <= 1;
+        hudCombo.textContent = `⚡ ${combo.label}`;
+      }
       document.getElementById("mastery-text").textContent = `${mastered.size} / 15`;
 
       const sfxBtn = document.getElementById("sfx-toggle-btn");
@@ -3889,9 +4218,112 @@
     document.getElementById("profile-add-30m")?.addEventListener("click", () => {
       addStudyMinutes(30, "Bloque rápido (+30 min)");
     });
+    document.getElementById("profile-start-pomodoro")?.addEventListener("click", () => {
+      const hTab = document.getElementById("tab-hours");
+      if (hTab) selectTab(hTab);
+      if (!state.timerStartedAt) document.getElementById("timer-toggle-btn")?.click();
+    });
     document.getElementById("profile-practice-weak")?.addEventListener("click", e => {
       const qid = Number(e.currentTarget.dataset.priorityQid) || 1;
       jumpToCupQuestion(qid);
+    });
+    document.getElementById("th-go-exam")?.addEventListener("click", () => {
+      const cupTab = document.getElementById("tab-cup");
+      if (cupTab) selectTab(cupTab, false, true);
+      startCupExam();
+      document.getElementById("cup-stage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("th-go-weak")?.addEventListener("click", e => {
+      const qid = Number(e.currentTarget.dataset.priorityQid) || 1;
+      jumpToCupQuestion(qid);
+    });
+    document.getElementById("th-go-marathon")?.addEventListener("click", () => {
+      const hawkTab = document.getElementById("tab-hawk");
+      if (hawkTab) selectTab(hawkTab, false, true);
+      startHawkRec(null);
+    });
+    document.getElementById("th-go-ear")?.addEventListener("click", () => {
+      const earTab = document.getElementById("tab-ear");
+      if (earTab) selectTab(earTab);
+    });
+
+    // Interactive Tryhard Roulette (Dopamine Surprise Mini-Quests)
+    let activeRouletteQuest = null;
+    let rouletteSpinning = false;
+    function buildRoulettePool() {
+      const { oral } = getPreparation();
+      const weakest = [...oral.items].sort((a, b) => a.points - b.points || a.cappedReps - b.cappedReps)[0]?.q || QUESTIONS[0];
+      const weakTopic = [...oral.byTopic].sort((a, b) => a.pts - b.pts)[0]?.topic || TOPICS[0];
+      return [
+        { tag: "🔥 S-RANK HUNT", title: `Saca 95%+ (Rango S) en #${weakest.id} (${weakest.keyword})`, sub: "Suma +8 pts rep + +6 pts S-Rank + bono Combo en Misión Vaso.", action: () => jumpToCupQuestion(weakest.id) },
+        { tag: "🏆 BOSS RUSH", title: "Completa 1 Entrevista Final completa (5 preguntas)", sub: "Bono directo de +70 pts a Combate Real + puntos de Micrófono.", action: () => { const t = document.getElementById("tab-cup"); if (t) selectTab(t, false, true); startCupExam(); } },
+        { tag: "🦅 MARATÓN EN VIVO", title: "Graba 5 respuestas seguidas de corrida en Ojo de Halcón", sub: "Cada respuesta ≥90% suma +8 pts de Micrófono + progreso Maratón.", action: () => { const t = document.getElementById("tab-hawk"); if (t) selectTab(t, false, true); startHawkRec(null); } },
+        { tag: "🎧 REFLEJOS PRO", title: "Logra 5 aciertos seguidos en Duelo de Oído", sub: "+4 pts por acierto + avanza hacia los +60 pts de racha 10×.", action: () => { const t = document.getElementById("tab-ear"); if (t) selectTab(t); } },
+        { tag: "⚡ REVANCHA 3×", title: "Gana una Revancha de tus 3 preguntas más flojas", sub: "Ataca directo los puntos débiles y dispara tu promedio reciente.", action: () => { const t = document.getElementById("tab-cup"); if (t) selectTab(t, false, true); startCupRematch(); } },
+        { tag: "🧠 SIN GUÍA", title: `Supera un paso de Escalera sin guía en #${weakest.id}`, sub: "Suma +4 pts directo a S-Rank/Sin Guía + puntos de Escalera en Combate.", action: () => { const t = document.getElementById("tab-cup"); if (t) selectTab(t, false, true); startPracticeRun("confidence", [weakest], confidence[weakest.id] ?? 0); } },
+        { tag: "🎯 FOCO DE TÓPICO", title: `Domina Tópico ${weakTopic.id} (${weakTopic.short}) en Ojo de Halcón`, sub: "Graba sus 3 respuestas en vivo para subir tu barra de Tópico.", action: () => jumpToHawkQuestion(QUESTIONS.find(q => q.topic === weakTopic.id)?.id || 1) },
+        { tag: "⏱️ SPRINT TRYHARD", title: "Activa el cronómetro y haz un bloque de 25 min sin parar", sub: "Cada hora suma +62,5 pts al Pilar de Horas hacia tu meta de 20 h.", action: () => { const t = document.getElementById("tab-hours"); if (t) selectTab(t); if (!state.timerStartedAt) document.getElementById("timer-toggle-btn")?.click(); } }
+      ];
+    }
+
+    document.getElementById("roulette-spin-btn")?.addEventListener("click", () => {
+      if (rouletteSpinning) return;
+      rouletteSpinning = true;
+      const pool = buildRoulettePool();
+      const tagEl = document.getElementById("roulette-tag");
+      const titleEl = document.getElementById("roulette-title");
+      const subEl = document.getElementById("roulette-sub");
+      const acceptBtn = document.getElementById("roulette-accept-btn");
+      const claimBtn = document.getElementById("roulette-claim-btn");
+      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+
+      const finishSpin = () => {
+        activeRouletteQuest = winner;
+        tagEl.textContent = `🎲 ${winner.tag}`;
+        titleEl.textContent = winner.title;
+        subEl.textContent = winner.sub;
+        acceptBtn.hidden = false;
+        claimBtn.hidden = false;
+        sfx.win();
+        rouletteSpinning = false;
+      };
+
+      if (reduceMotion) {
+        finishSpin();
+        return;
+      }
+      let ticks = 0;
+      const iv = setInterval(() => {
+        const sample = pool[ticks % pool.length];
+        tagEl.textContent = `🎲 Girando… ${sample.tag}`;
+        titleEl.textContent = sample.title;
+        sfx.pop();
+        ticks++;
+        if (ticks >= 7) {
+          clearInterval(iv);
+          finishSpin();
+        }
+      }, 95);
+    });
+    document.getElementById("roulette-accept-btn")?.addEventListener("click", () => {
+      if (!activeRouletteQuest) return;
+      sfx.draw();
+      activeRouletteQuest.action();
+    });
+    document.getElementById("roulette-claim-btn")?.addEventListener("click", () => {
+      if (!activeRouletteQuest) return;
+      const combo = getComboInfo(state.streak || 0);
+      const rewardXp = Math.round(50 * combo.mult);
+      state.rouletteCompleted = (state.rouletteCompleted || 0) + 1;
+      activeRouletteQuest = null;
+      document.getElementById("roulette-accept-btn").hidden = true;
+      document.getElementById("roulette-claim-btn").hidden = true;
+      document.getElementById("roulette-tag").textContent = "★ Reto Relámpago Completado";
+      document.getElementById("roulette-title").textContent = `¡Brutal! +${rewardXp} XP ganados (${combo.label}). ¡Gira de nuevo para otro reto!`;
+      sfx.fanfare();
+      spawnConfetti();
+      addXP(rewardXp, "Reto Relámpago");
     });
     document.querySelectorAll("[data-prof-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -4131,11 +4563,11 @@
         .slice(0, 3);
 
       const focusLabel = topNeeds.length
-        ? `#${topNeeds[0].q.id} (${topNeeds[0].points}/100 pts)`
-        : "¡1.500 / 1.500!";
+        ? `#${topNeeds[0].q.id} (${topNeeds[0].points}/${ORAL_MAX_PER_Q})`
+        : "¡2.250 / 2.250!";
 
       const weakBtns = topNeeds.map(it =>
-        `<button type="button" class="btn btn-sm btn-primary" data-focus-q="${it.q.id}">Subir #${it.q.id} · ${it.q.keyword} (${it.points}/100 · ${it.cappedReps}/${ORAL_REPS_GOAL} reps)</button>`
+        `<button type="button" class="btn btn-sm btn-primary" data-focus-q="${it.q.id}">Subir #${it.q.id} · ${it.q.keyword} (${it.points}/${ORAL_MAX_PER_Q} · ${it.cappedReps}/${ORAL_REPS_GOAL} reps)</button>`
       ).join("");
 
       const missedHtml = topMissed.length
@@ -4150,10 +4582,11 @@
         const m = oral.byId.get(r.q.id);
         const pts = m ? m.points : 0;
         const reps = m ? m.cappedReps : 0;
+        const barW = Math.round((pts / ORAL_MAX_PER_Q) * 100);
         const deltaStr = r.delta == null ? "" : r.delta > 0 ? ` <small>(↑+${r.delta}%)</small>` : r.delta < 0 ? ` <small>(↓${r.delta}%)</small>` : "";
         return `<tr>
           <th scope="row"><strong>#${r.q.id}</strong> <span class="es-line">${r.q.keyword}</span></th>
-          <td><span class="analytics-bar"><span class="analytics-bar-fill" style="width:${pts}%"></span></span><strong>${pts}/100</strong></td>
+          <td><span class="analytics-bar"><span class="analytics-bar-fill" style="width:${barW}%"></span></span><strong>${pts}/${ORAL_MAX_PER_Q}</strong></td>
           <td><strong>${reps}/${ORAL_REPS_GOAL}</strong></td>
           <td><strong>${n}×</strong></td>
           <td>${n ? `<strong>${pct}%</strong>${deltaStr}` : "—"}</td>
@@ -4189,7 +4622,7 @@
 
         <div class="analytics-coach">
           <h4>Plan de mejora automático</h4>
-          ${topNeeds.length ? `<div class="row">${weakBtns}</div>` : `<p class="es-line" style="margin:0;"><strong>★ ¡Impecable! Alcanzaste 100/100 pts en las 15 respuestas (1.500/1.500 pts).</strong></p>`}
+          ${topNeeds.length ? `<div class="row">${weakBtns}</div>` : `<p class="es-line" style="margin:0;"><strong>★ ¡Impecable! Alcanzaste 150/150 pts en las 15 respuestas (2.250/2.250 pts).</strong></p>`}
           <div>
             <div style="font-size:0.78rem; font-weight:800; color:var(--lime-deep);">Palabras que más se te escapan (toca para escucharlas):</div>
             ${missedHtml}
@@ -4236,15 +4669,18 @@
 
     function downloadMicHistory() {
       const { ordered, rows, globalAvg, metTarget, weak, topMissed } = computeMicAnalytics();
-      const oral = getOralMasteryBreakdown();
+      const prep = getPreparation();
+      const oral = prep.oral;
       const lines = [
-        "# Análisis e Historial de Práctica Oral · Brandon Burgos (Escala 1.500 pts)",
+        "# Análisis e Historial de Práctica Oral · Brandon Burgos (Escala Tryhard 5.000 pts)",
         "",
         "Compara mis intentos de cada pregunta. Indica qué mejoró en claridad, gramática y vocabulario, y qué debería practicar después.",
         "",
         "## Resumen Global",
-        `- Dominio con Micrófono: **${oral.oralPoints} / ${ORAL_MAX_POINTS} pts** (${oral.oralMasteredCount}/15 en Maestría 7.0)`,
-        `- Desglose: Mejor puntaje ${oral.bestTotal}/600 · Consistencia 5×≥90% ${oral.repsTotal}/450 · Calidad reciente ${oral.qualityTotal}/300 · Nivel Pro 95%+ ${oral.proTotal}/150`,
+        `- Nivel Tryhard Total: **${prep.totalPoints} / ${TOTAL_MAX_POINTS} pts** (NVL ${prep.level.lv} · ${prep.level.name})`,
+        `- Dominio con Micrófono: **${oral.oralPoints} / ${ORAL_MAX_POINTS} pts** (${oral.oralMasteredCount}/15 en Maestría 7.0 ≥${ORAL_MASTERY_THRESHOLD}/${ORAL_MAX_PER_Q} pts)`,
+        `- Desglose Micrófono: Desbloqueo ${oral.bestTotal}/375 · 8× Reps ≥90% ${oral.repsTotal}/960 · Consistencia 5× ${oral.qualityTotal}/465 · S-Rank/Escalera ${oral.proTotal}/450`,
+        `- Otros pilares: Horas ${prep.hourPoints}/${HOURS_MAX_POINTS} · Combate Real ${prep.combatPoints}/${COMBAT_MAX_POINTS} · Disciplina ${prep.disciplinePoints}/${DISCIPLINE_MAX_POINTS}`,
         `- Total de intentos guardados: **${ordered.length}**`,
         `- Promedio global de coincidencia: **${globalAvg ?? 0}%**`,
         `- Preguntas al objetivo (≥${ORAL_TARGET}%): **${metTarget} / 15**`,
@@ -4253,13 +4689,13 @@
         "",
         "## Rendimiento por Pregunta (1 a 15)",
         "",
-        "| # | Clave | Puntos (/100) | Reps ≥90% | Intentos | Promedio | Último | Mejor | Evolución |",
+        `| # | Clave | Puntos (/${ORAL_MAX_PER_Q}) | Reps ≥90% | Intentos | Promedio | Último | Mejor | Evolución |`,
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
         ...rows.map(r => {
           const n = r.attempts.length;
           const m = oral.byId.get(r.q.id);
           const d = r.delta == null ? "—" : r.delta > 0 ? `+${r.delta}%` : `${r.delta}%`;
-          return `| #${r.q.id} | ${r.q.keyword} | ${m ? m.points : 0}/100 | ${m ? m.cappedReps : 0}/${ORAL_REPS_GOAL} | ${n} | ${r.avg != null ? r.avg + "%" : "—"} | ${r.last != null ? r.last + "%" : "—"} | ${r.best != null ? r.best + "%" : "—"} | ${d} |`;
+          return `| #${r.q.id} | ${r.q.keyword} | ${m ? m.points : 0}/${ORAL_MAX_PER_Q} | ${m ? m.cappedReps : 0}/${ORAL_REPS_GOAL} | ${n} | ${r.avg != null ? r.avg + "%" : "—"} | ${r.last != null ? r.last + "%" : "—"} | ${r.best != null ? r.best + "%" : "—"} | ${d} |`;
         }),
         "",
         "---",
@@ -4682,8 +5118,10 @@
         if (step.type === "summary" && !practiceRun.finished) {
           practiceRun.finished = true;
           if (practiceRun.kind === "exam" && practiceRun.attempts.size) {
+            state.examsCompleted = (state.examsCompleted || 0) + 1;
             const { rewards, saved } = applySpokenResults([...practiceRun.attempts.values()]);
-            showToast(saved ? "Entrevista final evaluada" : "No se pudo guardar todo el progreso", rewards);
+            spawnConfetti();
+            showToast(saved ? "🏆 Entrevista Final completada · +70 pts Combate" : "No se pudo guardar todo el progreso", rewards);
           }
           if (practiceRun.attempts.size) sfx.fanfare();
         }
@@ -4766,11 +5204,8 @@
 
       const score = micDraft.attempt.score;
       const missedWords = micDraft.feedback.words.filter(w => !w.matched).map(w => w.text);
-      const mood = score >= ORAL_TARGET
-        ? "★ ¡Dominada! Nivel entrevista"
-        : score >= 75
-          ? "¡Muy bien! Un poco más y llegas al 90%"
-          : "Buen intento · Escucha las palabras faltantes";
+      const rank = getScoreRank(score);
+      const combo = getComboInfo(state.streak || 0);
 
       const result = document.createElement("div");
       result.className = "mic-box score-pop-in";
@@ -4779,11 +5214,13 @@
       header.className = "mic-score-hero";
       header.innerHTML = `
         <div class="mic-score-big">
+          <span class="grade-chip ${rank.cls}">${rank.grade}</span>
           <span>${score}%</span>
-          <span class="badge ${score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${mood}</span>
+          <span class="badge ${score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${rank.label}</span>
         </div>
         <div class="row" style="gap:6px;">
-          <span class="badge">+${micDraft.xp} XP</span>
+          ${micDraft.ptsDelta > 0 ? `<span class="badge badge-lime">+${micDraft.ptsDelta} pts Nivel</span>` : ""}
+          <span class="badge">+${micDraft.xp} XP${combo.mult > 1 ? ` (${combo.label})` : ""}</span>
           ${record ? `<span class="badge badge-lime">${record}</span>` : ""}
         </div>
       `;
@@ -5137,9 +5574,13 @@
     }
 
     function evaluateSpokenAnswer(question, transcript) {
+      const beforePts = getPreparation().totalPoints;
       const feedback = compareAnswer(question.a, transcript);
       const score = Math.round(100 * feedback.matches / feedback.words.length);
-      const xp = Math.round(score * 20 / 100);
+      const nextStreak = score >= 80 ? (state.streak || 0) + 1 : 0;
+      const combo = getComboInfo(nextStreak);
+      const baseXp = Math.round(score * 20 / 100);
+      const xp = Math.round(baseXp * combo.mult);
       micDraft = {
         attempt: {
           date: new Date().toISOString(),
@@ -5153,6 +5594,7 @@
         },
         feedback,
         xp,
+        ptsDelta: 0,
         saved: false
       };
 
@@ -5181,25 +5623,37 @@
             if (circle) circle.textContent = "✓";
           }
         }
+      } else {
+        state.streak = 0;
       }
       const { previousLevel, level, saved, rewards } = applySpokenResults([micDraft]);
+      const ptsDelta = Math.max(0, getPreparation().totalPoints - beforePts);
+      micDraft.ptsDelta = ptsDelta;
+      const rank = getScoreRank(score);
+      const ptsTag = ptsDelta > 0 ? ` · +${ptsDelta} pts` : "";
+      const cmbTag = combo.mult > 1 ? ` · ⚡${combo.label}` : "";
       micNotice = !saved || !confidenceSaved || !historySaved
         ? "El navegador no pudo guardar todo el progreso."
         : confidencePassed
-          ? `✓ Paso de confianza completado (${score}%) y guardado automáticamente en Mi Perfil.`
-          : `✓ Evaluada (${score}%) y guardada automáticamente en Mi Perfil.`;
+          ? `✓ Paso de confianza completado (${rank.grade} ${score}%${ptsTag}) y guardado en Mi Perfil.`
+          : `✓ Evaluada (${rank.grade} ${score}%${ptsTag}) y guardada automáticamente en Mi Perfil.`;
       const record = personalRecord(micDraft);
+      const milestone = [5, 10, 15, 20, 30].includes(state.streak);
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
-        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!${record ? ` · ${record}` : ""}`, rewards);
+        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!${ptsTag}`, rewards);
+      } else if (score >= 100 || milestone) {
+        sfx.fanfare();
+        spawnConfetti();
+        showToast(`${rank.grade} #${question.id} (${score}%)${ptsTag} · +${xp} XP${cmbTag}`, rewards);
       } else if (score >= ORAL_TARGET) {
         sfx.win();
-        showToast(record || `★ #${question.id} dominada al ${score}% (+${xp} XP)`, rewards);
+        showToast(`${rank.grade} #${question.id} al ${score}%${ptsTag} · +${xp} XP${cmbTag}`, rewards);
       } else if (xp > 0 || rewards.length || record || confidencePassed) {
         sfx.win();
-        showToast(record || (confidencePassed ? "Paso de confianza completado" :
-          xp > 0 ? `Guardado en Mi Perfil · +${xp} XP` : "Intento guardado en Mi Perfil"), rewards);
+        showToast(record || (confidencePassed ? `Paso de confianza completado${ptsTag}` :
+          `Guardado en Mi Perfil (${score}%)${ptsTag} · +${xp} XP`), rewards);
       } else {
         sfx.soft();
         showToast(`Intento guardado en Mi Perfil (${score}%)`, rewards);
@@ -5591,8 +6045,13 @@
           const ok = opt.id === earCurrent.id;
           if (ok) {
             state.earCorrect++; state.earStreak++; state.streak++;
+            if (state.earStreak > (state.bestEarStreak || 0)) state.bestEarStreak = state.earStreak;
+            if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+            const combo = getComboInfo(state.streak);
             const rewards = collectStudyRewards({ earCorrect: true });
-            b.classList.add("correct"); sfx.win(); addXP(20, "¡Oído afilado!", rewards);
+            b.classList.add("correct");
+            if (state.earStreak === 10) { sfx.fanfare(); spawnConfetti(); } else { sfx.win(); }
+            addXP(Math.round(20 * combo.mult), state.earStreak >= 10 ? "¡Oído Élite (+4 pts)!" : "¡Oído afilado (+4 pts)!", rewards);
           } else {
             state.earStreak = 0; state.streak = 0;
             collectStudyRewards({ earCorrect: false });
@@ -5830,7 +6289,10 @@
     function commitHawkRowScore(qId, pct, transcript, source = null) {
       const q = QUESTIONS.find(x => x.id === qId);
       if (!q || (pct <= 0 && !String(transcript || "").trim())) return;
-      const xp = Math.round((pct * 20) / 100);
+      const beforePts = getPreparation().totalPoints;
+      const nextStreak = pct >= 80 ? (state.streak || 0) + 1 : 0;
+      const combo = getComboInfo(nextStreak);
+      const xp = Math.round(((pct * 20) / 100) * combo.mult);
       const attemptSource = source || (hawkRec.marathon ? "hawk-marathon" : "hawk-single");
       const draft = {
         attempt: {
@@ -5848,19 +6310,29 @@
       if (pct >= 80) {
         state.streak++;
         if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
       }
       appendMicAttempt(draft.attempt);
       if (pct >= ORAL_TARGET) mastered.add(q.id);
       const { previousLevel, level, rewards } = applySpokenResults([draft]);
+      const ptsDelta = Math.max(0, getPreparation().totalPoints - beforePts);
+      const rank = getScoreRank(pct);
+      const ptsTag = ptsDelta > 0 ? ` · +${ptsDelta} pts` : "";
+      const cmbTag = combo.mult > 1 ? ` · ⚡${combo.label}` : "";
       hawkRec.sessionSaved++;
       updateHawkRecSavedBadge();
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
-        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!`, rewards);
+        showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!${ptsTag}`, rewards);
+      } else if (pct >= 100) {
+        sfx.fanfare();
+        spawnConfetti();
+        showToast(`${rank.grade} #${q.id} (${pct}%)${ptsTag}${xp ? ` · +${xp} XP` : ""}${cmbTag}`, rewards);
       } else {
         sfx.win();
-        showToast(`✓ #${q.id} guardada en historial (${pct}%)${xp ? ` · +${xp} XP` : ""}`, rewards);
+        showToast(`${rank.grade} #${q.id} guardada (${pct}%)${ptsTag}${xp ? ` · +${xp} XP` : ""}${cmbTag}`, rewards);
       }
       // Update score badge on this row without destroying live spans
       const scorePill = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${qId}"] .hawk-score-pill`);
