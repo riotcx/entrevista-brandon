@@ -1305,34 +1305,132 @@
       cursor: pointer;
     }
     .missed-word-btn:hover { background: var(--lime-tint); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
     .analytics-table-wrap {
-      overflow-x: auto;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(540px, 78vh);
+      container-type: inline-size;
       border: 1.5px solid var(--lime-border);
-      border-radius: 13px;
+      border-radius: 14px;
       background: var(--white);
       margin-top: 8px;
     }
+    .analytics-table-wrap:focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 2px;
+    }
     .analytics-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.8rem;
+      --label-2: "Puntos";
+      --label-3: "Reps ≥90%";
+      --label-4: "Intentos";
+      --label-5: "Promedio";
+      --label-6: "Último";
+      --label-7: "Mejor";
+      --label-8: "Acción";
     }
-    .analytics-table th {
+    .analytics-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    .analytics-table thead th {
       background: var(--lime-deep);
       color: var(--white);
       text-align: left;
-      padding: 7px 9px;
-      font-size: 0.72rem;
+      padding: 8px 10px;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       white-space: nowrap;
     }
+    .analytics-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--white);
+      text-align: left;
+      font-weight: 800;
+      color: var(--ink);
+      padding: 8px 10px;
+      border-top: 1px solid var(--lime-border);
+      white-space: nowrap;
+    }
     .analytics-table td {
-      padding: 7px 9px;
+      padding: 8px 10px;
       border-top: 1px solid var(--lime-border);
       vertical-align: middle;
+      white-space: nowrap;
     }
-    .analytics-table tr:nth-child(even) td { background: var(--lime-tint); }
+    .analytics-table tbody tr:nth-child(even) th,
+    .analytics-table tbody tr:nth-child(even) td { background: var(--lime-tint); }
+    @container (width < 600px) {
+      .analytics-table,
+      .analytics-table thead,
+      .analytics-table tbody,
+      .analytics-table tr,
+      .analytics-table th,
+      .analytics-table td {
+        display: block;
+      }
+      .analytics-table thead { display: none; }
+      .analytics-table tbody tr {
+        margin: 8px;
+        border: 1.5px solid var(--lime-border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--white);
+      }
+      .analytics-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background: var(--lime-soft);
+        border-top: 0;
+        border-bottom: 1.5px solid var(--lime-border);
+        color: var(--lime-deep);
+        white-space: normal;
+      }
+      .analytics-table tbody tr:nth-child(even) th { background: var(--lime-soft); }
+      .analytics-table tbody tr:nth-child(even) td { background: var(--white); }
+      .analytics-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        white-space: normal;
+        padding: 6px 10px;
+      }
+      .analytics-table td::before {
+        font-size: 0.72rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--ink-muted);
+      }
+      .analytics-table td:nth-child(2)::before { content: var(--label-2); }
+      .analytics-table td:nth-child(3)::before { content: var(--label-3); }
+      .analytics-table td:nth-child(4)::before { content: var(--label-4); }
+      .analytics-table td:nth-child(5)::before { content: var(--label-5); }
+      .analytics-table td:nth-child(6)::before { content: var(--label-6); }
+      .analytics-table td:nth-child(7)::before { content: var(--label-7); }
+      .analytics-table td:nth-child(8)::before { content: var(--label-8); }
+    }
     .analytics-bar {
       width: 66px;
       height: 8px;
@@ -1356,26 +1454,33 @@
     .attempt-log-item:first-child { border-top: 0; }
 
     /* =====================================================================
-       GAMIFIED PROFILE VIEW & ANIMATED SCORE FEEDBACK
+       GAMIFIED PROFILE VIEW & 1,500-PT MICROPHONE MASTERY ENGINE
        ===================================================================== */
+    .profile-hero-shell {
+      container-type: inline-size;
+    }
     .profile-hero {
       display: grid;
       grid-template-columns: auto 1fr;
       gap: 20px;
       align-items: center;
     }
+    @container (width < 640px) {
+      .profile-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
     .ring-wrap {
       position: relative;
-      width: 132px;
-      height: 132px;
+      width: 152px;
+      height: 152px;
       display: grid;
       place-items: center;
       flex: none;
     }
     .ring-svg {
-      width: 132px;
-      height: 132px;
+      width: 152px;
+      height: 152px;
       transform: rotate(-90deg);
+      filter: drop-shadow(0 4px 10px rgba(101, 212, 0, 0.2));
     }
     .ring-bg {
       fill: none;
@@ -1398,6 +1503,7 @@
       justify-content: center;
       text-align: center;
       line-height: 1.1;
+      padding: 12px;
     }
     .ring-center .ring-lv {
       font-size: 0.72rem;
@@ -1407,9 +1513,16 @@
       letter-spacing: 0.05em;
     }
     .ring-center .ring-pct {
-      font-size: 1.55rem;
+      font-size: 1.4rem;
       font-weight: 900;
       color: var(--ink);
+    }
+    .ring-center .ring-pts {
+      font-size: 0.69rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      margin-top: 2px;
+      white-space: nowrap;
     }
     .ring-center .ring-rank {
       font-size: 0.68rem;
@@ -1419,59 +1532,297 @@
     }
     .pillars-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 6px;
     }
     .pillar-card {
+      container-type: inline-size;
       background: var(--lime-tint);
       border: 2px solid var(--lime-border);
-      border-radius: 15px;
-      padding: 12px 14px;
+      border-bottom: 4px solid var(--lime-border-strong);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pillar-card.pillar-primary {
+      background: linear-gradient(180deg, var(--white) 0%, var(--lime-tint) 100%);
+      border-color: var(--lime-border-strong);
+      border-bottom-color: var(--lime-ledge);
     }
     .pillar-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
       font-weight: 900;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--lime-deep);
     }
+    .pillar-score-big {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+      flex: none;
+    }
+    .pillar-card .xp-track,
+    .topic-mastery-card .xp-track,
+    .mastery-q-card .xp-track {
+      flex: none;
+      width: 100%;
+    }
     .pillar-help {
-      font-size: 0.76rem;
+      font-size: 0.77rem;
       color: var(--ink-muted);
       font-weight: 700;
-      margin: 4px 0 8px;
-      line-height: 1.3;
+      margin: 0;
+      line-height: 1.35;
+    }
+    .pillar-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+    @container (width < 290px) {
+      .pillar-subgrid { grid-template-columns: 1fr; }
+    }
+    .pillar-chip {
+      background: var(--white);
+      border: 1.5px solid var(--lime-border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .pillar-chip strong {
+      color: var(--lime-deep);
+      font-weight: 900;
+      white-space: nowrap;
     }
     .profile-stats-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
+    }
+    @container (width < 520px) {
+      .profile-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .profile-stat {
       background: var(--white);
       border: 2px solid var(--lime-border);
       border-bottom: 4px solid var(--lime-border);
       border-radius: 15px;
-      padding: 11px 13px;
+      padding: 10px 12px;
     }
     .profile-stat strong {
       display: block;
-      font-size: 1.24rem;
+      font-size: 1.18rem;
       font-weight: 900;
       color: var(--lime-deep);
       line-height: 1.15;
     }
     .profile-stat span {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       color: var(--ink-muted);
       margin-top: 2px;
     }
+    .profile-rank-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .rank-pip {
+      background: var(--white);
+      border: 1.5px solid var(--lime-border);
+      border-radius: 12px;
+      padding: 7px 9px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .rank-pip.reached {
+      background: var(--lime-tint);
+      border-color: var(--lime-border-strong);
+      color: var(--lime-deep);
+    }
+    .rank-pip.current {
+      background: var(--lime);
+      border-color: var(--lime-ledge);
+      border-bottom: 3px solid var(--lime-ledge);
+      color: var(--ink);
+    }
+    .rank-pip strong { display: block; font-size: 0.78rem; font-weight: 900; }
+
+    /* 5-Topic Mastery & 15-Answer Skill Matrix */
+    .topic-mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+      gap: 9px;
+      margin: 12px 0 14px;
+    }
+    .topic-mastery-card {
+      background: var(--lime-tint);
+      border: 1.5px solid var(--lime-border);
+      border-bottom: 3px solid var(--lime-border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .topic-mastery-card.is-full {
+      background: var(--lime-soft);
+      border-color: var(--lime-ledge);
+    }
+    .topic-mastery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+    }
+    .topic-mastery-head span:last-child {
+      white-space: nowrap;
+      flex: none;
+    }
+    .mastery-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mastery-filter-btn {
+      border: 1.5px solid var(--lime-border-strong);
+      border-bottom: 3px solid var(--lime-border-strong);
+      background: var(--white);
+      color: var(--lime-deep);
+      font: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mastery-filter-btn[aria-pressed="true"] {
+      background: var(--lime);
+      color: var(--ink);
+      border-color: var(--lime-ledge);
+    }
+    .mastery-q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .mastery-q-card {
+      container-type: inline-size;
+      background: var(--white);
+      border: 2px solid var(--lime-border);
+      border-bottom: 4px solid var(--lime-border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .mastery-q-card:hover {
+      border-color: var(--lime-border-strong);
+      transform: translateY(-1px);
+    }
+    .mastery-q-card.tier-master {
+      background: linear-gradient(180deg, var(--white) 0%, var(--lime-tint) 100%);
+      border-color: var(--lime);
+      border-bottom-color: var(--lime-ledge);
+    }
+    .mastery-q-card.tier-solid {
+      border-color: var(--lime-border-strong);
+    }
+    .mastery-q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .mastery-q-id {
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .mastery-q-pts {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--lime-deep);
+      line-height: 1;
+    }
+    .mastery-q-pts small {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .mastery-q-kw {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .rep-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .rep-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .rep-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--lime-border-strong);
+      background: var(--white);
+      display: inline-block;
+    }
+    .rep-dot.on {
+      background: var(--lime);
+      border-color: var(--lime-ledge);
+    }
+    .mastery-q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .mastery-q-footer {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .mastery-q-footer .btn { flex: 1; justify-content: center; padding: 5px 8px; font-size: 0.74rem; }
     .cup-profile-strip {
       background: var(--white);
       border: 2px solid var(--lime-border);
@@ -1655,15 +2006,19 @@
     </div>
 
     <main class="panels-wrap">
-      <!-- PANEL -1: GAMIFIED PROFILE, ACHIEVEMENTS & FULL MIC ANALYTICS -->
+      <!-- PANEL -1: GAMIFIED PROFILE, 1,500-PT ORAL MASTERY & FULL MIC ANALYTICS -->
       <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden="until-found">
-        <div class="card">
+        <div class="card profile-hero-shell">
           <div class="row-between" style="margin-bottom:14px;">
             <div>
-              <h2 style="margin:0; font-size:1.22rem;">Perfil de Candidato · Brandon Burgos</h2>
-              <p class="es-line" style="margin:2px 0 0;">Tu progreso real explicado de forma simple: mitad <strong>Horas de estudio (50 pts)</strong> + mitad <strong>Dominio con micrófono (50 pts)</strong>.</p>
+              <h2 style="margin:0; font-size:1.24rem;">Perfil de Candidato · Brandon Burgos</h2>
+              <p class="es-line" style="margin:2px 0 0;">Escala expandida de <strong>2.000 pts</strong>: <strong>Dominio con Micrófono (1.500 pts · 15 respuestas × 100 pts)</strong> + <strong>Horas de Estudio (500 pts · 20 h)</strong>.</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="profile-back-cup">← Volver a Misión Vaso</button>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" id="profile-practice-weak">⚡ Practicar prioridad</button>
+              <button type="button" class="btn btn-sm" id="profile-go-hawk">Ojo de Halcón →</button>
+              <button type="button" class="btn btn-sm btn-deep" id="profile-back-cup">← Misión Vaso</button>
+            </div>
           </div>
 
           <div class="profile-hero">
@@ -1675,38 +2030,78 @@
               <div class="ring-center">
                 <span class="ring-lv" id="profile-ring-lv">NVL 1</span>
                 <span class="ring-pct" id="profile-ring-pct">0%</span>
+                <span class="ring-pts" id="profile-ring-pts">0 / 2.000 pts</span>
                 <span class="ring-rank" id="profile-ring-rank">Novato</span>
               </div>
             </div>
 
             <div style="width:100%;">
               <div class="pillars-grid">
-                <div class="pillar-card">
+                <article class="pillar-card pillar-primary">
                   <div class="pillar-head">
-                    <span>1. Horas de Estudio</span>
-                    <span id="profile-h-pts">0 / 50 pts</span>
+                    <span>1. Micrófono (15 resp.)</span>
+                    <span class="pillar-score-big" id="profile-m-pts">0 / 1.500 pts</span>
                   </div>
-                  <div class="pillar-help" id="profile-h-help">0.0 de 20.0 h · Cada hora estudiada suma +2,5 pts al nivel.</div>
-                  <div class="xp-track" style="height:11px;"><div class="xp-fill" id="profile-h-bar"></div></div>
-                </div>
-                <div class="pillar-card">
+                  <p class="pillar-help" id="profile-m-help">0/15 en Maestría 7.0 · Cada respuesta vale 100 pts (mejor puntaje, 5 repeticiones ≥90%, calidad reciente y nivel Pro 95%+).</p>
+                  <div class="xp-track" style="height:12px;"><div class="xp-fill" id="profile-m-bar"></div></div>
+                  <div class="pillar-subgrid">
+                    <div class="pillar-chip"><span>Mejor puntaje</span><strong id="prof-sub-best">0 / 600</strong></div>
+                    <div class="pillar-chip"><span>5× Reps ≥90%</span><strong id="prof-sub-reps">0 / 450</strong></div>
+                    <div class="pillar-chip"><span>Calidad reciente</span><strong id="prof-sub-qual">0 / 300</strong></div>
+                    <div class="pillar-chip"><span>Nivel Pro 95%+</span><strong id="prof-sub-pro">0 / 150</strong></div>
+                  </div>
+                </article>
+
+                <article class="pillar-card">
                   <div class="pillar-head">
-                    <span>2. Dominio con Micrófono</span>
-                    <span id="profile-m-pts">0 / 50 pts</span>
+                    <span>2. Horas de Estudio</span>
+                    <span class="pillar-score-big" id="profile-h-pts">0 / 500 pts</span>
                   </div>
-                  <div class="pillar-help" id="profile-m-help">0 de 15 preguntas al 90%+ · Promedio real de tus mejores intentos.</div>
-                  <div class="xp-track" style="height:11px;"><div class="xp-fill" id="profile-m-bar"></div></div>
-                </div>
+                  <p class="pillar-help" id="profile-h-help">0.0 de 20.0 h · Cada hora suma +25 pts al nivel · Hoy: 0.0 / 4.0 h.</p>
+                  <div class="xp-track" style="height:12px;"><div class="xp-fill" id="profile-h-bar"></div></div>
+                  <div class="row-between" style="margin-top:auto; padding-top:4px;">
+                    <span class="badge" id="profile-next-rank-badge">Faltan 150 pts para NVL 2</span>
+                    <button type="button" class="btn btn-sm btn-primary" id="profile-add-30m">+30 min</button>
+                  </div>
+                </article>
               </div>
 
               <div class="profile-stats-row">
-                <div class="profile-stat"><strong id="prof-stat-time">0.0 h</strong><span>Tiempo total (Hoy: <em id="prof-stat-today">0.0 h</em>)</span></div>
+                <div class="profile-stat"><strong id="prof-stat-total-pts">0</strong><span>de 2.000 pts totales</span></div>
+                <div class="profile-stat"><strong id="prof-stat-quality">0%</strong><span>Calidad oral (<em id="prof-stat-mastered">0/15</em> Maestría)</span></div>
+                <div class="profile-stat"><strong id="prof-stat-reps">0 / 75</strong><span>Repeticiones limpias ≥90%</span></div>
                 <div class="profile-stat"><strong id="prof-stat-attempts">0</strong><span>Grabaciones guardadas</span></div>
-                <div class="profile-stat"><strong id="prof-stat-streak">0</strong><span>Racha (Récord: <em id="prof-stat-best-streak">0</em>)</span></div>
-                <div class="profile-stat"><strong id="prof-stat-xp">0 XP</strong><span>XP Práctica + Logros</span></div>
+                <div class="profile-stat"><strong id="prof-stat-time">0.0 h</strong><span>Estudio (Hoy: <em id="prof-stat-today">0.0 h</em>)</span></div>
+                <div class="profile-stat"><strong id="prof-stat-xp">0 XP</strong><span>Racha <em id="prof-stat-streak">0</em> · Récord <em id="prof-stat-best-streak">0</em></span></div>
               </div>
             </div>
           </div>
+
+          <details style="margin-top:14px;">
+            <summary style="cursor:pointer; font-weight:900; font-size:0.86rem; color:var(--lime-deep);">Ver ruta de los 10 niveles de dominio (0 → 2.000 pts)</summary>
+            <div class="profile-rank-strip" id="profile-rank-strip"></div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem;">Dominio Real de tus 15 Respuestas (100 pts c/u · 1.500 pts)</h3>
+              <p class="es-line" style="margin:2px 0 0;">Para llegar a <strong>100/100 pts</strong> en cada respuesta: <strong>40 pts</strong> mejor puntaje + <strong>30 pts</strong> por 5 repeticiones al 90%+ + <strong>20 pts</strong> calidad promedio reciente + <strong>10 pts</strong> nivel Pro (95%+ / sin guía).</p>
+            </div>
+            <span class="badge badge-lime" id="profile-mastery-pill">0 / 1.500 pts</span>
+          </div>
+
+          <div class="topic-mastery-grid" id="profile-topic-grid"></div>
+
+          <div class="mastery-filter-bar" role="group" aria-label="Filtrar las 15 respuestas">
+            <button type="button" class="mastery-filter-btn" data-prof-filter="all" aria-pressed="true">Todas (15)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="improve" aria-pressed="false">Por subir (&lt;90 pts)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="reps" aria-pressed="false">Faltan repeticiones (&lt;5×)</button>
+            <button type="button" class="mastery-filter-btn" data-prof-filter="master" aria-pressed="false">★ Maestría 7.0 (90+ pts)</button>
+          </div>
+
+          <div class="mastery-q-grid" id="profile-mastery-grid"></div>
         </div>
 
         <details class="card study-rewards" id="study-rewards" open>
@@ -2011,13 +2406,24 @@
     const DAILY_GOAL_HOURS = 4;
 
     const ORAL_TARGET = 90;
+    const ORAL_PERFECTION_TARGET = 95;
+    const ORAL_REPS_GOAL = 5;
+    const ORAL_MAX_PER_Q = 100;
+    const ORAL_MAX_POINTS = 15 * ORAL_MAX_PER_Q; // 1.500 pts (15 respuestas × 100 pts)
+    const HOURS_MAX_POINTS = 500; // 20 h × 25 pts/h
+    const TOTAL_MAX_POINTS = ORAL_MAX_POINTS + HOURS_MAX_POINTS; // 2.000 pts
+
     const PREPARATION_LEVELS = [
-      { lv: 1, min: 0, name: "Novato" },
-      { lv: 2, min: 20, name: "Calentando" },
-      { lv: 3, min: 40, name: "Fluido" },
-      { lv: 4, min: 60, name: "Seguro" },
-      { lv: 5, min: 80, name: "Entrevistado Pro" },
-      { lv: "MAX", min: 100, name: "¡Listo para el 7.0!" }
+      { lv: 1, minPts: 0, min: 0, name: "Novato" },
+      { lv: 2, minPts: 150, min: 7.5, name: "Calentando" },
+      { lv: 3, minPts: 350, min: 17.5, name: "Aprendiz Oral" },
+      { lv: 4, minPts: 600, min: 30, name: "En Ritmo" },
+      { lv: 5, minPts: 850, min: 42.5, name: "Fluido" },
+      { lv: 6, minPts: 1100, min: 55, name: "Seguro" },
+      { lv: 7, minPts: 1350, min: 67.5, name: "Entrevistado Pro" },
+      { lv: 8, minPts: 1600, min: 80, name: "Élite INACAP" },
+      { lv: 9, minPts: 1820, min: 91, name: "Casi Imparable" },
+      { lv: "MAX", minPts: 2000, min: 100, name: "¡Leyenda 7.0!" }
     ];
 
     const TOPICS = [
@@ -2090,6 +2496,9 @@
       { id: "first-voice", title: "Primer paso oral", goal: "Evalúa tu primera respuesta con el micrófono.", xp: 25, met: ({ oralPracticed }) => oralPracticed > 0 },
       { id: "voice-five", title: "Cinco al objetivo", goal: "Llega al 90% de coincidencia en 5 preguntas.", xp: 75, met: ({ oralMet }) => oralMet >= 5 },
       { id: "voice-all", title: "Las 15 al objetivo", goal: "Llega al 90% de coincidencia en las 15 preguntas.", xp: 200, met: ({ oralMet }) => oralMet === QUESTIONS.length },
+      { id: "oral-750", title: "750 pts en Micrófono", goal: "Alcanza 750 de 1.500 puntos reales en Dominio con Micrófono.", xp: 100, met: ({ oralPoints }) => oralPoints >= 750 },
+      { id: "oral-1200", title: "Fluidez Élite (1.200 pts)", goal: "Supera 1.200 de 1.500 puntos con repeticiones y calidad.", xp: 180, met: ({ oralPoints }) => oralPoints >= 1200 },
+      { id: "oral-mastery-all", title: "15/15 Maestría 7.0", goal: "Lleva las 15 respuestas a ≥90/100 pts (repetición + calidad).", xp: 300, met: ({ oralMasteredCount }) => oralMasteredCount === QUESTIONS.length },
       { id: "ear-five", title: "Oído en racha", goal: "Acierta 5 rondas de oído seguidas.", xp: 60, met: () => state.earStreak >= 5 },
       { id: "streak-three", title: "Tres días de práctica", goal: "Estudia 3 días seguidos.", xp: 80, met: ({ streak }) => streak >= 3 },
       { id: "streak-seven", title: "Una semana de práctica", goal: "Estudia 7 días seguidos y gana un comodín de racha.", xp: 150, met: ({ streak }) => streak >= 7 },
@@ -2600,21 +3009,144 @@
     }, 30000);
 
     // =========================================================================
-    // PREPARATION LEVEL & HUD
+    // PREPARATION LEVEL (2,000 PTS: 1,500 MIC MASTERY + 500 HOURS) & HUD
     // =========================================================================
+    let profileMasteryFilter = "all";
+
+    function formatInt(n) {
+      return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(Math.round(n || 0));
+    }
+
+    function getMasteryTier(points, attemptsCount, best) {
+      if (points >= 90) return { key: "master", label: "★ Maestría 7.0", cls: "tier-master" };
+      if (points >= 70) return { key: "solid", label: "Sólida", cls: "tier-solid" };
+      if (points >= 40) return { key: "progress", label: "En progreso", cls: "tier-progress" };
+      if (attemptsCount > 0 || best > 0) return { key: "start", label: "Iniciando", cls: "tier-start" };
+      return { key: "none", label: "Sin intento", cls: "tier-none" };
+    }
+
+    function getOralMasteryBreakdown() {
+      const history = typeof micHistory !== "undefined" && Array.isArray(micHistory) ? micHistory : [];
+      const confMap = typeof confidence !== "undefined" && confidence ? confidence : {};
+      const byQ = new Map();
+      for (const q of QUESTIONS) byQ.set(q.id, []);
+      const ordered = [...history].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+      for (const rec of ordered) {
+        if (byQ.has(rec.questionId)) byQ.get(rec.questionId).push(rec);
+      }
+
+      let bestTotal = 0;
+      let repsTotal = 0;
+      let qualityTotal = 0;
+      let proTotal = 0;
+      let oralPoints = 0;
+      let oralMet = 0;
+      let oralMasteredCount = 0;
+      let cleanRepsCapped = 0;
+      let cleanRepsRawTotal = 0;
+      const items = [];
+
+      for (const q of QUESTIONS) {
+        const list = byQ.get(q.id) || [];
+        const histBest = list.length ? Math.max(...list.map(a => a.score)) : 0;
+        const best = Math.max(state.oralBest?.[q.id] ?? 0, histBest);
+        const cleanRaw = list.filter(a => a.score >= ORAL_TARGET).length;
+        const cleanReps = best >= ORAL_TARGET ? Math.max(1, cleanRaw) : cleanRaw;
+        const cappedReps = Math.min(ORAL_REPS_GOAL, cleanReps);
+        const proRaw = list.filter(a => a.score >= ORAL_PERFECTION_TARGET).length;
+        const proReps = best >= ORAL_PERFECTION_TARGET ? Math.max(1, proRaw) : proRaw;
+        const recent = list.slice(-3);
+        const recentAvg = recent.length
+          ? Math.round(recent.reduce((s, a) => s + a.score, 0) / recent.length)
+          : best;
+        const confLevel = confMap[q.id] ?? 0;
+
+        const bestPts = Math.round((40 * Math.min(best, 100)) / 100);
+        const repsPts = cappedReps * 6;
+        const qualityPts = Math.round((20 * Math.min(recentAvg, 100)) / 100);
+        const proPts = (best >= ORAL_PERFECTION_TARGET ? 5 : 0) + (proReps >= 2 || confLevel >= 2 ? 5 : 0);
+        const points = Math.min(ORAL_MAX_PER_Q, bestPts + repsPts + qualityPts + proPts);
+        const tier = getMasteryTier(points, list.length, best);
+
+        bestTotal += bestPts;
+        repsTotal += repsPts;
+        qualityTotal += qualityPts;
+        proTotal += proPts;
+        oralPoints += points;
+        if (best >= ORAL_TARGET) oralMet++;
+        if (points >= 90) oralMasteredCount++;
+        cleanRepsCapped += cappedReps;
+        cleanRepsRawTotal += cleanReps;
+
+        items.push({
+          q,
+          attemptsCount: list.length,
+          best,
+          recentAvg,
+          cleanReps,
+          cappedReps,
+          proReps,
+          confLevel,
+          bestPts,
+          repsPts,
+          qualityPts,
+          proPts,
+          points,
+          tier
+        });
+      }
+
+      const byTopic = TOPICS.map(t => {
+        const qs = items.filter(it => it.q.topic === t.id);
+        const pts = qs.reduce((s, it) => s + it.points, 0);
+        const max = qs.length * ORAL_MAX_PER_Q;
+        const masteredInTopic = qs.filter(it => it.points >= 90).length;
+        return { topic: t, pts, max, pct: Math.round((pts / max) * 100), masteredInTopic, count: qs.length };
+      });
+
+      return {
+        items,
+        byId: new Map(items.map(it => [it.q.id, it])),
+        byTopic,
+        bestTotal,
+        repsTotal,
+        qualityTotal,
+        proTotal,
+        oralPoints,
+        oralMet,
+        oralMasteredCount,
+        cleanRepsCapped,
+        cleanRepsGoalTotal: QUESTIONS.length * ORAL_REPS_GOAL,
+        cleanRepsRawTotal
+      };
+    }
+
     function getPreparation() {
       const minutes = Number(state.studyMinutesTotal);
       const hours = Number.isFinite(minutes) ? Math.max(minutes, 0) / 60 : 0;
-      const hourPoints = 50 * Math.min(hours / GOAL_HOURS, 1);
-      const scores = QUESTIONS.map(q => state.oralBest[q.id] ?? 0);
-      const oralPoints = 50 * scores.reduce((sum, score) => sum + Math.min(score, ORAL_TARGET), 0) /
-        (ORAL_TARGET * QUESTIONS.length);
-      const oralMet = scores.filter(score => score >= ORAL_TARGET).length;
-      const pct = hourPoints + oralPoints;
-      const nextIndex = PREPARATION_LEVELS.findIndex(lv => lv.min > pct);
+      const hourPoints = Math.round(HOURS_MAX_POINTS * Math.min(hours / GOAL_HOURS, 1));
+      const oral = getOralMasteryBreakdown();
+      const oralPoints = oral.oralPoints;
+      const oralMet = oral.oralMet;
+      const totalPoints = hourPoints + oralPoints;
+      const pct = (totalPoints / TOTAL_MAX_POINTS) * 100;
+      const nextIndex = PREPARATION_LEVELS.findIndex(lv => lv.minPts > totalPoints);
       const next = PREPARATION_LEVELS[nextIndex];
       const level = PREPARATION_LEVELS[next ? nextIndex - 1 : PREPARATION_LEVELS.length - 1];
-      return { hours, hourPoints, oralPoints, oralMet, pct, level, next };
+      const ptsToNext = next ? Math.max(1, Math.ceil(next.minPts - totalPoints)) : 0;
+      return {
+        hours,
+        hourPoints,
+        oralPoints,
+        oralMet,
+        oralMasteredCount: oral.oralMasteredCount,
+        oral,
+        totalPoints,
+        pct,
+        level,
+        next,
+        ptsToNext
+      };
     }
 
     function formatPoints(points) {
@@ -2687,12 +3219,22 @@
       return changed;
     }
 
+    function jumpToHawkQuestion(qId) {
+      const hawkTab = document.getElementById("tab-hawk");
+      if (hawkTab) selectTab(hawkTab, false, true);
+      startHawkRec(qId);
+    }
+
     function renderProfileView() {
-      const { hours, hourPoints, oralPoints, oralMet, pct, level, next } = getPreparation();
+      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, oral, totalPoints, pct, level, next, ptsToNext } = getPreparation();
       const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
       const bonusXP = earnedStudyRewards().reduce((sum, entry) => sum + entry.reward.xp, 0);
       const totalXP = state.xp + bonusXP;
-      const { ordered, globalAvg, weak } = computeMicAnalytics();
+      const { ordered, globalAvg } = computeMicAnalytics();
+
+      // Priority question = lowest mastery points (tie-break by fewest reps, then id)
+      const priorityList = [...oral.items].sort((a, b) => a.points - b.points || a.cappedReps - b.cappedReps || a.q.id - b.q.id);
+      const topPriority = priorityList[0];
 
       // Animated circular ring (r = 50 -> circumference = 314.16)
       const circ = 314.16;
@@ -2702,69 +3244,203 @@
       if (lvEl) lvEl.textContent = `NVL ${level.lv}`;
       const pctEl = document.getElementById("profile-ring-pct");
       if (pctEl) pctEl.textContent = `${formatPoints(pct)}%`;
+      const ptsRingEl = document.getElementById("profile-ring-pts");
+      if (ptsRingEl) ptsRingEl.textContent = `${formatInt(totalPoints)} / ${formatInt(TOTAL_MAX_POINTS)} pts`;
       const rkEl = document.getElementById("profile-ring-rank");
       if (rkEl) rkEl.textContent = level.name;
 
-      // Two-pillar breakdown
-      const hPts = document.getElementById("profile-h-pts");
-      if (hPts) hPts.textContent = `${formatPoints(hourPoints)} / 50 pts`;
-      const hHelp = document.getElementById("profile-h-help");
-      if (hHelp) hHelp.textContent = `${hours.toFixed(1)} de ${GOAL_HOURS} h · Cada hora suma +2,5 pts · Hoy: ${todayH.toFixed(1)}/${DAILY_GOAL_HOURS} h.`;
-      const hBar = document.getElementById("profile-h-bar");
-      if (hBar) hBar.style.width = `${Math.min(100, (hourPoints / 50) * 100)}%`;
+      // Dynamic priority button
+      const weakCta = document.getElementById("profile-practice-weak");
+      if (weakCta && topPriority) {
+        weakCta.dataset.priorityQid = String(topPriority.q.id);
+        weakCta.textContent = topPriority.points >= 90
+          ? `⚡ Repasar #${topPriority.q.id} (${topPriority.points}/100)`
+          : `⚡ Subir #${topPriority.q.id} (${topPriority.points}/100 pts)`;
+      }
 
+      // Pillar 1: Microphone Mastery (1,500 pts)
       const mPts = document.getElementById("profile-m-pts");
-      if (mPts) mPts.textContent = `${formatPoints(oralPoints)} / 50 pts`;
+      if (mPts) mPts.textContent = `${formatInt(oralPoints)} / ${formatInt(ORAL_MAX_POINTS)} pts`;
       const mHelp = document.getElementById("profile-m-help");
-      if (mHelp) mHelp.textContent = `${oralMet} de ${QUESTIONS.length} preguntas al ${ORAL_TARGET}%+ · ${next ? `Te faltan ${formatPoints(Math.ceil((next.min - pct) * 10) / 10)} pts para NVL ${next.lv}.` : "¡Nivel máximo alcanzado!"}`;
+      if (mHelp) {
+        mHelp.textContent = `${oralMasteredCount}/${QUESTIONS.length} en Maestría 7.0 (≥90 pts) · ${oralMet}/${QUESTIONS.length} al 90%+ · ${oral.cleanRepsCapped}/${oral.cleanRepsGoalTotal} repeticiones limpias.`;
+      }
       const mBar = document.getElementById("profile-m-bar");
-      if (mBar) mBar.style.width = `${Math.min(100, (oralPoints / 50) * 100)}%`;
+      if (mBar) mBar.style.width = `${Math.min(100, (oralPoints / ORAL_MAX_POINTS) * 100)}%`;
 
-      // Gamified stat cards
+      const subBest = document.getElementById("prof-sub-best");
+      if (subBest) subBest.textContent = `${formatInt(oral.bestTotal)} / 600`;
+      const subReps = document.getElementById("prof-sub-reps");
+      if (subReps) subReps.textContent = `${formatInt(oral.repsTotal)} / 450`;
+      const subQual = document.getElementById("prof-sub-qual");
+      if (subQual) subQual.textContent = `${formatInt(oral.qualityTotal)} / 300`;
+      const subPro = document.getElementById("prof-sub-pro");
+      if (subPro) subPro.textContent = `${formatInt(oral.proTotal)} / 150`;
+
+      // Pillar 2: Study Hours (500 pts)
+      const hPts = document.getElementById("profile-h-pts");
+      if (hPts) hPts.textContent = `${formatInt(hourPoints)} / ${formatInt(HOURS_MAX_POINTS)} pts`;
+      const hHelp = document.getElementById("profile-h-help");
+      if (hHelp) hHelp.textContent = `${hours.toFixed(1)} de ${GOAL_HOURS} h · Cada hora suma +25 pts · Hoy: ${todayH.toFixed(1)} / ${DAILY_GOAL_HOURS} h.`;
+      const hBar = document.getElementById("profile-h-bar");
+      if (hBar) hBar.style.width = `${Math.min(100, (hourPoints / HOURS_MAX_POINTS) * 100)}%`;
+      const nextRankBadge = document.getElementById("profile-next-rank-badge");
+      if (nextRankBadge) {
+        nextRankBadge.textContent = next
+          ? `Faltan ${formatInt(ptsToNext)} pts para NVL ${next.lv} (${next.name})`
+          : "★ ¡Nivel máximo alcanzado!";
+      }
+
+      // 6 Gamified stat cards
+      const sTotPts = document.getElementById("prof-stat-total-pts");
+      if (sTotPts) sTotPts.textContent = formatInt(totalPoints);
+      const sQual = document.getElementById("prof-stat-quality");
+      if (sQual) sQual.textContent = globalAvg != null ? `${globalAvg}%` : `${Math.round((oral.bestTotal / 600) * 100)}%`;
+      const sMast = document.getElementById("prof-stat-mastered");
+      if (sMast) sMast.textContent = `${oralMasteredCount}/${QUESTIONS.length}`;
+      const sReps = document.getElementById("prof-stat-reps");
+      if (sReps) sReps.textContent = `${oral.cleanRepsCapped} / ${oral.cleanRepsGoalTotal}`;
+      const sAtt = document.getElementById("prof-stat-attempts");
+      if (sAtt) sAtt.textContent = String(ordered.length);
       const sTime = document.getElementById("prof-stat-time");
       if (sTime) sTime.textContent = `${hours.toFixed(1)} h`;
       const sToday = document.getElementById("prof-stat-today");
       if (sToday) sToday.textContent = `${todayH.toFixed(1)} h`;
-      const sAtt = document.getElementById("prof-stat-attempts");
-      if (sAtt) sAtt.textContent = String(ordered.length);
       const sStr = document.getElementById("prof-stat-streak");
       if (sStr) sStr.textContent = String(state.streak);
       const sBest = document.getElementById("prof-stat-best-streak");
       if (sBest) sBest.textContent = String(Math.max(state.bestStreak || 0, state.streak || 0));
       const sXp = document.getElementById("prof-stat-xp");
-      if (sXp) sXp.textContent = `${totalXP} XP`;
+      if (sXp) sXp.textContent = `${formatInt(totalXP)} XP`;
+
+      // 10-rank visual roadmap inside profile
+      const rankStrip = document.getElementById("profile-rank-strip");
+      if (rankStrip) {
+        rankStrip.innerHTML = PREPARATION_LEVELS.map(lv => {
+          const isCur = lv.lv === level.lv;
+          const reached = totalPoints >= lv.minPts;
+          return `<div class="rank-pip ${isCur ? "current" : reached ? "reached" : ""}">
+            <span>NVL ${lv.lv}</span>
+            <strong>${lv.name}</strong>
+            <span>${formatInt(lv.minPts)} pts</span>
+          </div>`;
+        }).join("");
+      }
+
+      // 5 Topic Mastery Cards (300 pts each)
+      const mastPill = document.getElementById("profile-mastery-pill");
+      if (mastPill) mastPill.textContent = `${formatInt(oralPoints)} / ${formatInt(ORAL_MAX_POINTS)} pts`;
+      const topicGrid = document.getElementById("profile-topic-grid");
+      if (topicGrid) {
+        topicGrid.innerHTML = oral.byTopic.map(tb => `
+          <article class="topic-mastery-card ${tb.masteredInTopic === tb.count ? "is-full" : ""}">
+            <div class="topic-mastery-head">
+              <span>T${tb.topic.id} · ${tb.topic.short}</span>
+              <span>${tb.pts}/${tb.max}</span>
+            </div>
+            <div class="xp-track" style="height:8px;"><div class="xp-fill" style="width:${tb.pct}%;"></div></div>
+            <div style="font-size:0.71rem; font-weight:800; color:var(--ink-muted);">★ ${tb.masteredInTopic}/${tb.count} Maestría · ${tb.pct}%</div>
+          </article>
+        `).join("");
+      }
+
+      // Filterable 15-Answer Mastery Skill Matrix
+      const qGrid = document.getElementById("profile-mastery-grid");
+      if (qGrid) {
+        const filtered = oral.items.filter(it => {
+          if (profileMasteryFilter === "improve") return it.points < 90;
+          if (profileMasteryFilter === "reps") return it.cappedReps < ORAL_REPS_GOAL;
+          if (profileMasteryFilter === "master") return it.points >= 90;
+          return true;
+        });
+
+        // Update filter button counts
+        document.querySelectorAll("[data-prof-filter]").forEach(btn => {
+          const f = btn.dataset.profFilter;
+          btn.setAttribute("aria-pressed", String(f === profileMasteryFilter));
+          if (f === "all") btn.textContent = `Todas (${oral.items.length})`;
+          if (f === "improve") btn.textContent = `Por subir (${oral.items.filter(x => x.points < 90).length})`;
+          if (f === "reps") btn.textContent = `Faltan reps (${oral.items.filter(x => x.cappedReps < ORAL_REPS_GOAL).length})`;
+          if (f === "master") btn.textContent = `★ Maestría (${oralMasteredCount})`;
+        });
+
+        if (!filtered.length) {
+          qGrid.innerHTML = `<p class="es-line" style="grid-column:1/-1; margin:4px 0;">¡No hay respuestas pendientes en este filtro! Sigue subiendo tus puntos hacia 1.500/1.500.</p>`;
+        } else {
+          qGrid.innerHTML = filtered.map(it => {
+            const dots = Array.from({ length: ORAL_REPS_GOAL }, (_, idx) =>
+              `<i class="rep-dot ${idx < it.cappedReps ? "on" : ""}" aria-hidden="true"></i>`
+            ).join("");
+            return `<article class="mastery-q-card ${it.tier.cls}">
+              <header class="mastery-q-head">
+                <span class="mastery-q-id">#${it.q.id} · T${it.q.topic}</span>
+                <span class="badge ${it.points >= 90 ? "badge-lime" : it.points >= 70 ? "badge-solid" : ""}" style="font-size:0.68rem; padding:2px 7px;">${it.tier.label}</span>
+              </header>
+              <div>
+                <div class="row-between" style="margin-bottom:4px;">
+                  <p class="mastery-q-kw">${it.q.keyword}</p>
+                  <span class="mastery-q-pts">${it.points}<small>/100</small></span>
+                </div>
+                <div class="xp-track" style="height:8px; margin-bottom:7px;"><div class="xp-fill" style="width:${it.points}%;"></div></div>
+                <div class="rep-dots-row">
+                  <span>Reps ≥90%: ${it.cappedReps}/${ORAL_REPS_GOAL}</span>
+                  <span class="rep-dots" aria-label="${it.cappedReps} de ${ORAL_REPS_GOAL} repeticiones limpias">${dots}</span>
+                </div>
+                <div class="mastery-q-meta" style="margin-top:5px;">
+                  <span>Mejor: <strong>${it.best}%</strong></span>
+                  <span>Calidad: <strong>${it.recentAvg}%</strong></span>
+                  <span>95%+: <strong>${it.proReps}×</strong></span>
+                </div>
+              </div>
+              <footer class="mastery-q-footer">
+                <button type="button" class="btn btn-sm btn-primary" data-prof-cup="${it.q.id}">▶ Vaso</button>
+                <button type="button" class="btn btn-sm" data-prof-hawk="${it.q.id}">● En vivo</button>
+              </footer>
+            </article>`;
+          }).join("");
+
+          qGrid.querySelectorAll("[data-prof-cup]").forEach(btn => {
+            btn.addEventListener("click", () => jumpToCupQuestion(Number(btn.dataset.profCup)));
+          });
+          qGrid.querySelectorAll("[data-prof-hawk]").forEach(btn => {
+            btn.addEventListener("click", () => jumpToHawkQuestion(Number(btn.dataset.profHawk)));
+          });
+        }
+      }
 
       // Compact status strip in Misión Vaso
       const strip = document.getElementById("cup-strip-summary");
       if (strip) {
-        if (!ordered.length) {
-          strip.textContent = `0 intentos guardados · Graba tu primera respuesta y mira tu análisis`;
+        if (!ordered.length && oralPoints === 0) {
+          strip.textContent = `0 / 1.500 pts Micrófono · Graba tu primera respuesta y mira tu evolución`;
         } else {
-          const nextQ = weak.length ? ` · Prioridad: #${weak[0].q.id}` : ` · ¡Todas ≥${ORAL_TARGET}%!`;
-          strip.textContent = `${ordered.length} ${ordered.length === 1 ? "intento" : "intentos"} · Promedio ${globalAvg}% · ${oralMet}/15 al objetivo${nextQ}`;
+          const nextQ = topPriority && topPriority.points < 100
+            ? ` · Prioridad: #${topPriority.q.id} (${topPriority.points}/100)`
+            : ` · ¡1.500/1.500 perfecto!`;
+          strip.textContent = `${formatInt(oralPoints)}/${formatInt(ORAL_MAX_POINTS)} pts Mic · ${ordered.length} ${ordered.length === 1 ? "intento" : "intentos"} · ${oralMasteredCount}/15 Maestría${nextQ}`;
         }
       }
     }
 
     function updateHUD() {
       syncMasteryFromOral();
-      const { hours, hourPoints, oralPoints, oralMet, pct, level, next } = getPreparation();
+      const { hours, hourPoints, oralPoints, oralMet, oralMasteredCount, totalPoints, pct, level, next, ptsToNext } = getPreparation();
       const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
 
       document.getElementById("hud-level").textContent = level.lv;
       document.getElementById("hud-rank").textContent = level.name;
-      document.getElementById("hud-preparation").textContent = `${formatPoints(pct)}% nivel`;
-      document.getElementById("hud-hours").textContent = `Horas · ${hours.toFixed(1)} / ${GOAL_HOURS} h · ${formatPoints(hourPoints)}/50 pts`;
-      document.getElementById("hud-oral").textContent = `Micrófono · ${oralMet}/${QUESTIONS.length} al objetivo · ${formatPoints(oralPoints)}/50 pts`;
-      document.getElementById("hours-fill").style.width = `${pct}%`;
+      document.getElementById("hud-preparation").textContent = `${formatInt(totalPoints)} / ${formatInt(TOTAL_MAX_POINTS)} pts (${formatPoints(pct)}%)`;
+      document.getElementById("hud-hours").textContent = `Horas · ${hours.toFixed(1)}/${GOAL_HOURS} h · ${formatInt(hourPoints)}/${formatInt(HOURS_MAX_POINTS)} pts`;
+      document.getElementById("hud-oral").textContent = `Micrófono · ${formatInt(oralPoints)}/${formatInt(ORAL_MAX_POINTS)} pts · ${oralMasteredCount}/${QUESTIONS.length} Maestría (${oralMet} al 90%+)`;
+      document.getElementById("hours-fill").style.width = `${Math.min(100, pct)}%`;
       document.getElementById("hours-bar-wrap").setAttribute("aria-valuenow", String(Math.floor(pct * 10) / 10));
       document.getElementById("hud-today").textContent = `Hoy: ${todayH.toFixed(1)} / ${DAILY_GOAL_HOURS.toFixed(1)} h${todayH >= DAILY_GOAL_HOURS ? " ✓" : ""}`;
       const bonusXP = earnedStudyRewards().reduce((sum, entry) => sum + entry.reward.xp, 0);
-      document.getElementById("hud-xp-text").textContent = `XP Práctica: ${state.xp + bonusXP}`;
+      document.getElementById("hud-xp-text").textContent = `XP Práctica: ${formatInt(state.xp + bonusXP)}`;
       document.getElementById("hud-xp-text").title = `${state.xp} de práctica + ${bonusXP} de recompensas`;
 
       document.getElementById("hud-next-lv").textContent = next
-        ? `Faltan ${formatPoints(Math.ceil((next.min - pct) * 10) / 10)} pts para NVL ${next.lv}`
+        ? `Faltan ${formatInt(ptsToNext)} pts para NVL ${next.lv}`
         : "¡NIVEL MÁXIMO ALCANZADO!";
 
       document.getElementById("hud-streak").textContent = state.streak;
@@ -2852,21 +3528,21 @@
     });
 
     function renderHoursPanel() {
-      const { pct, level } = getPreparation();
-      document.getElementById("goal-pct-badge").textContent = `${formatPoints(pct)}% nivel`;
+      const { totalPoints, pct, level } = getPreparation();
+      document.getElementById("goal-pct-badge").textContent = `${formatInt(totalPoints)} / ${formatInt(TOTAL_MAX_POINTS)} pts (${formatPoints(pct)}%)`;
       document.getElementById("stats-summary-badge").textContent = `Simulacros: ${state.cupCompletedRuns} · Oído: ${state.earCorrect}/${state.earTotal}`;
 
       const lGrid = document.getElementById("levels-grid");
       lGrid.innerHTML = "";
       PREPARATION_LEVELS.forEach(lv => {
-        const reached = pct >= lv.min;
+        const reached = totalPoints >= lv.minPts;
         const isCurrent = lv.lv === level.lv;
         const tile = document.createElement("div");
         tile.className = "level-tile" + (isCurrent ? " current" : reached ? " reached" : "");
         tile.innerHTML = `
           <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase;">NVL ${lv.lv}</div>
-          <div style="font-size:0.95rem; font-weight:900; margin:2px 0;">${lv.name}</div>
-          <div style="font-size:0.78rem; font-weight:800;">${lv.min}%${lv.lv === "MAX" ? " ★" : ""}</div>
+          <div style="font-size:0.9rem; font-weight:900; margin:2px 0;">${lv.name}</div>
+          <div style="font-size:0.76rem; font-weight:800;">${formatInt(lv.minPts)} pts${lv.lv === "MAX" ? " ★" : ""}</div>
         `;
         lGrid.appendChild(tile);
       });
@@ -3206,6 +3882,24 @@
       const cupTab = document.getElementById("tab-cup");
       if (cupTab) selectTab(cupTab);
     });
+    document.getElementById("profile-go-hawk")?.addEventListener("click", () => {
+      const hawkTab = document.getElementById("tab-hawk");
+      if (hawkTab) selectTab(hawkTab);
+    });
+    document.getElementById("profile-add-30m")?.addEventListener("click", () => {
+      addStudyMinutes(30, "Bloque rápido (+30 min)");
+    });
+    document.getElementById("profile-practice-weak")?.addEventListener("click", e => {
+      const qid = Number(e.currentTarget.dataset.priorityQid) || 1;
+      jumpToCupQuestion(qid);
+    });
+    document.querySelectorAll("[data-prof-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.pop();
+        profileMasteryFilter = btn.dataset.profFilter || "all";
+        renderProfileView();
+      });
+    });
     document.getElementById("cup-open-profile-btn")?.addEventListener("click", openProfilePage);
 
     tabs.forEach((tab, idx) => {
@@ -3279,9 +3973,9 @@
     }
 
     function renderOralProgress() {
-      const { oralMet, oralPoints } = getPreparation();
+      const { oralMet, oralMasteredCount, oralPoints } = getPreparation();
       document.getElementById("oral-summary").textContent =
-        `${oralMet} de ${QUESTIONS.length} preguntas al objetivo de ${ORAL_TARGET}% · ${formatPoints(oralPoints)} de 50 puntos`;
+        `${formatInt(oralPoints)} de ${formatInt(ORAL_MAX_POINTS)} puntos · ${oralMasteredCount}/${QUESTIONS.length} en Maestría 7.0 · ${oralMet}/${QUESTIONS.length} al ${ORAL_TARGET}%+`;
       const grid = document.getElementById("oral-question-grid");
       grid.replaceChildren();
       for (const topic of TOPICS) {
@@ -3430,12 +4124,18 @@
         return;
       }
 
-      const focusLabel = weak.length
-        ? `#${weak[0].q.id} (${weak[0].avg == null ? "Sin intento" : `${weak[0].avg}%`})`
-        : "¡Todas ≥90%!";
+      const oral = getOralMasteryBreakdown();
+      const topNeeds = [...oral.items]
+        .filter(it => it.points < ORAL_MAX_PER_Q)
+        .sort((a, b) => a.points - b.points || a.cappedReps - b.cappedReps || a.q.id - b.q.id)
+        .slice(0, 3);
 
-      const weakBtns = weak.map(r =>
-        `<button type="button" class="btn btn-sm btn-primary" data-focus-q="${r.q.id}">Practicar #${r.q.id} · ${r.q.keyword} (${r.avg == null ? "0×" : `${r.avg}%`})</button>`
+      const focusLabel = topNeeds.length
+        ? `#${topNeeds[0].q.id} (${topNeeds[0].points}/100 pts)`
+        : "¡1.500 / 1.500!";
+
+      const weakBtns = topNeeds.map(it =>
+        `<button type="button" class="btn btn-sm btn-primary" data-focus-q="${it.q.id}">Subir #${it.q.id} · ${it.q.keyword} (${it.points}/100 · ${it.cappedReps}/${ORAL_REPS_GOAL} reps)</button>`
       ).join("");
 
       const missedHtml = topMissed.length
@@ -3447,14 +4147,18 @@
       const tableRows = rows.map(r => {
         const n = r.attempts.length;
         const pct = r.avg ?? 0;
-        const deltaStr = r.delta == null ? "—" : r.delta > 0 ? `↑ +${r.delta}%` : r.delta < 0 ? `↓ ${r.delta}%` : "= 0%";
+        const m = oral.byId.get(r.q.id);
+        const pts = m ? m.points : 0;
+        const reps = m ? m.cappedReps : 0;
+        const deltaStr = r.delta == null ? "" : r.delta > 0 ? ` <small>(↑+${r.delta}%)</small>` : r.delta < 0 ? ` <small>(↓${r.delta}%)</small>` : "";
         return `<tr>
-          <td><strong>#${r.q.id}</strong> <span class="es-line">${r.q.keyword}</span></td>
+          <th scope="row"><strong>#${r.q.id}</strong> <span class="es-line">${r.q.keyword}</span></th>
+          <td><span class="analytics-bar"><span class="analytics-bar-fill" style="width:${pts}%"></span></span><strong>${pts}/100</strong></td>
+          <td><strong>${reps}/${ORAL_REPS_GOAL}</strong></td>
           <td><strong>${n}×</strong></td>
-          <td>${n ? `<span class="analytics-bar"><span class="analytics-bar-fill" style="width:${pct}%"></span></span><strong>${pct}%</strong>` : "—"}</td>
+          <td>${n ? `<strong>${pct}%</strong>${deltaStr}` : "—"}</td>
           <td>${r.last != null ? `${r.last}%` : "—"}</td>
           <td><strong>${r.best != null ? `${r.best}%` : "—"}</strong></td>
-          <td>${deltaStr}</td>
           <td><button type="button" class="btn btn-sm" data-focus-q="${r.q.id}">Practicar</button></td>
         </tr>`;
       }).join("");
@@ -3477,15 +4181,15 @@
 
       host.innerHTML = `
         <div class="analytics-kpis">
-          <div class="analytics-kpi"><div class="analytics-kpi-val">${ordered.length}</div><div class="analytics-kpi-lbl">Intentos guardados</div></div>
-          <div class="analytics-kpi"><div class="analytics-kpi-val">${globalAvg}%</div><div class="analytics-kpi-lbl">Promedio global</div></div>
-          <div class="analytics-kpi"><div class="analytics-kpi-val">${metTarget} / 15</div><div class="analytics-kpi-lbl">Preguntas ≥${ORAL_TARGET}%</div></div>
-          <div class="analytics-kpi"><div class="analytics-kpi-val">${focusLabel}</div><div class="analytics-kpi-lbl">Prioridad de mejora</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${formatInt(oral.oralPoints)} / ${formatInt(ORAL_MAX_POINTS)}</div><div class="analytics-kpi-lbl">Puntos Micrófono</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${globalAvg}%</div><div class="analytics-kpi-lbl">Calidad promedio (${ordered.length}×)</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${oral.oralMasteredCount} / 15</div><div class="analytics-kpi-lbl">Maestría 7.0 (${oral.cleanRepsCapped}/${oral.cleanRepsGoalTotal} reps)</div></div>
+          <div class="analytics-kpi"><div class="analytics-kpi-val">${focusLabel}</div><div class="analytics-kpi-lbl">Siguiente objetivo</div></div>
         </div>
 
         <div class="analytics-coach">
           <h4>Plan de mejora automático</h4>
-          ${weak.length ? `<div class="row">${weakBtns}</div>` : `<p class="es-line" style="margin:0;"><strong>★ ¡Excelente! Todas tus preguntas ya alcanzaron el ${ORAL_TARGET}% o más.</strong></p>`}
+          ${topNeeds.length ? `<div class="row">${weakBtns}</div>` : `<p class="es-line" style="margin:0;"><strong>★ ¡Impecable! Alcanzaste 100/100 pts en las 15 respuestas (1.500/1.500 pts).</strong></p>`}
           <div>
             <div style="font-size:0.78rem; font-weight:800; color:var(--lime-deep);">Palabras que más se te escapan (toca para escucharlas):</div>
             ${missedHtml}
@@ -3493,11 +4197,12 @@
         </div>
 
         <details open>
-          <summary style="cursor:pointer; font-weight:900; color:var(--lime-deep);">Análisis detallado de las 15 preguntas (promedio, último, mejor y evolución)</summary>
-          <div class="analytics-table-wrap">
+          <summary style="cursor:pointer; font-weight:900; color:var(--lime-deep);">Análisis detallado de las 15 preguntas (puntos, repeticiones, promedio, último y mejor)</summary>
+          <div tabindex="0" role="region" aria-labelledby="analytics-table-caption" class="analytics-table-wrap">
             <table class="analytics-table">
+              <caption id="analytics-table-caption" class="sr-only">Análisis de dominio oral de las 15 preguntas de entrevista</caption>
               <thead>
-                <tr><th>Pregunta</th><th>Intentos</th><th>Promedio</th><th>Último</th><th>Mejor</th><th>Evolución</th><th>Acción</th></tr>
+                <tr><th>Pregunta</th><th>Puntos</th><th>Reps ≥90%</th><th>Intentos</th><th>Promedio</th><th>Último</th><th>Mejor</th><th>Acción</th></tr>
               </thead>
               <tbody>${tableRows}</tbody>
             </table>
@@ -3531,12 +4236,15 @@
 
     function downloadMicHistory() {
       const { ordered, rows, globalAvg, metTarget, weak, topMissed } = computeMicAnalytics();
+      const oral = getOralMasteryBreakdown();
       const lines = [
-        "# Análisis e Historial de Práctica Oral · Misión Vaso (Brandon Burgos)",
+        "# Análisis e Historial de Práctica Oral · Brandon Burgos (Escala 1.500 pts)",
         "",
         "Compara mis intentos de cada pregunta. Indica qué mejoró en claridad, gramática y vocabulario, y qué debería practicar después.",
         "",
         "## Resumen Global",
+        `- Dominio con Micrófono: **${oral.oralPoints} / ${ORAL_MAX_POINTS} pts** (${oral.oralMasteredCount}/15 en Maestría 7.0)`,
+        `- Desglose: Mejor puntaje ${oral.bestTotal}/600 · Consistencia 5×≥90% ${oral.repsTotal}/450 · Calidad reciente ${oral.qualityTotal}/300 · Nivel Pro 95%+ ${oral.proTotal}/150`,
         `- Total de intentos guardados: **${ordered.length}**`,
         `- Promedio global de coincidencia: **${globalAvg ?? 0}%**`,
         `- Preguntas al objetivo (≥${ORAL_TARGET}%): **${metTarget} / 15**`,
@@ -3545,12 +4253,13 @@
         "",
         "## Rendimiento por Pregunta (1 a 15)",
         "",
-        "| # | Clave | Intentos | Promedio | Último | Mejor | Evolución |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| # | Clave | Puntos (/100) | Reps ≥90% | Intentos | Promedio | Último | Mejor | Evolución |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
         ...rows.map(r => {
           const n = r.attempts.length;
+          const m = oral.byId.get(r.q.id);
           const d = r.delta == null ? "—" : r.delta > 0 ? `+${r.delta}%` : `${r.delta}%`;
-          return `| #${r.q.id} | ${r.q.keyword} | ${n} | ${r.avg != null ? r.avg + "%" : "—"} | ${r.last != null ? r.last + "%" : "—"} | ${r.best != null ? r.best + "%" : "—"} | ${d} |`;
+          return `| #${r.q.id} | ${r.q.keyword} | ${m ? m.points : 0}/100 | ${m ? m.cappedReps : 0}/${ORAL_REPS_GOAL} | ${n} | ${r.avg != null ? r.avg + "%" : "—"} | ${r.last != null ? r.last + "%" : "—"} | ${r.best != null ? r.best + "%" : "—"} | ${d} |`;
         }),
         "",
         "---",
