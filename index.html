@@ -124,6 +124,7 @@
 
     .portal-links {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
       background: var(--white);
       border: 2px solid var(--lime-border);
@@ -2057,7 +2058,8 @@
     <!-- PORTAL SWITCHER -->
     <nav class="portal-nav" aria-label="Cambiar de evaluación">
       <div class="portal-links">
-        <a class="portal-link" href="./index.html" aria-current="page">Entrevista Inglés (Mié 2 dic)</a>
+        <a class="portal-link" id="interview-brandon" href="./index.html" aria-current="page">Entrevista · Brandon</a>
+        <a class="portal-link" id="interview-nicolas" href="./index.html?perfil=nicolas">Entrevista · Nicolás</a>
         <a class="portal-link" href="./titulo.html">Proyecto de Título · FreezinTech</a>
       </div>
       <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
@@ -2167,7 +2169,7 @@
         <div class="card profile-hero-shell">
           <div class="row-between" style="margin-bottom:14px;">
             <div>
-              <h2 style="margin:0; font-size:1.24rem;">Perfil Tryhard · Brandon Burgos</h2>
+              <h2 id="interview-profile-heading" style="margin:0; font-size:1.24rem;">Perfil Tryhard · Brandon Burgos</h2>
               <p class="es-line" style="margin:2px 0 0;">Escala desafiante de <strong>5.000 pts</strong> en 4 pilares: <strong>Micrófono (2.250)</strong> + <strong>Horas (1.250)</strong> + <strong>Combate Real (1.000)</strong> + <strong>Disciplina (500)</strong>.</p>
             </div>
             <div class="row" style="gap:6px;">
@@ -2637,8 +2639,54 @@
 
   <script>
     // =========================================================================
-    // OFFICIAL DATA — BRANDON BURGOS (COMPACT VERSION)
+    // INTERVIEW PROFILES
     // =========================================================================
+    const isNicolas = new URLSearchParams(window.location.search).get("perfil") === "nicolas";
+    const profileId = isNicolas ? "nicolas" : "brandon";
+    const profileName = isNicolas ? "Nicolás Mejía" : "Brandon Burgos";
+    const nicolasInterview = {
+      answers: [
+        {"qEs": "Háblame de ti.", "a": "My name is Nicolas Mejia. I study Business Administration at INACAP. I like marketing. I am responsible.", "aEs": "Me llamo Nicolás Mejía. Estudio Administración de Empresas en INACAP. Me gusta el marketing. Soy responsable.", "aPron": "Mai neim is Nicolás Mejía. Ai stádi bísnes administreíshon at INACAP. Ai laik márketing. Ai am rispónsabol."},
+        {"qEs": "¿Por qué elegiste tu carrera?", "a": "I chose this career because I like business. I want to learn how companies work.", "aEs": "Elegí esta carrera porque me gustan los negocios. Quiero aprender cómo funcionan las empresas.", "aPron": "Ai chous dis karír bikós ai laik bísnes. Ai uant tu lern jau kámpanis work."},
+        {"qEs": "¿Qué haces en tu tiempo libre? ¿Cuáles son tus principales intereses?", "a": "In my free time, I work out and listen to music. I also like marketing.", "aEs": "En mi tiempo libre, hago ejercicio y escucho música. También me gusta el marketing.", "aPron": "In mai fri taim, ai work aut and lísen tu miúzik. Ai ólso laik márketing."},
+        {"qEs": "¿Qué habilidades has aprendido durante tus estudios?", "a": "I am in my sixth semester. I have developed teamwork and communication skills.", "aEs": "Estoy en mi sexto semestre. He desarrollado habilidades de trabajo en equipo y comunicación.", "aPron": "Ai am in mai siksth seméster. Ai jav divélopt tímwork and comuniquéishon skils."},
+        {"qEs": "¿Cómo te prepara tu carrera para este trabajo?", "a": "My studies have prepared me to work in teams and organize tasks.", "aEs": "Mis estudios me han preparado para trabajar en equipo y organizar tareas.", "aPron": "Mai stádis jav pripérd mi tu work in tims and órganaiz tasks."},
+        {"qEs": "¿Cuál es tu asignatura favorita y por qué?", "a": "My favorite subject is marketing because I like creative ideas and business.", "aEs": "Mi asignatura favorita es marketing porque me gustan las ideas creativas y los negocios.", "aPron": "Mai féivorit sábdyect is márketing bikós ai laik criéitiv aidías and bísnes."},
+        {"qEs": "¿Tienes experiencia laboral?", "a": "Yes, I do. I worked at the Municipality of Chañaral. I organized documents and helped with office work.", "aEs": "Sí, tengo. Trabajé en la Municipalidad de Chañaral. Organicé documentos y ayudé con tareas de oficina.", "aPron": "Yes, ai du. Ai werkt at de miunisipáliti ov Chañaral. Ai órganaizd dókiuments and jelpt uid ófis work."},
+        {"qEs": "¿Qué habilidades puedes aportar?", "a": "I can work in teams and organize tasks. I can also use Microsoft Office and Canva.", "aEs": "Puedo trabajar en equipo y organizar tareas. También sé usar Microsoft Office y Canva.", "aPron": "Ai kan work in tims and órganaiz tasks. Ai kan ólso ius Máicrosoft Ófis and Cánva."},
+        {"qEs": "¿Puedes trabajar bajo presión?", "a": "Yes, I can. I stay calm, organize my tasks, and manage my time.", "aEs": "Sí, puedo. Mantengo la calma, organizo mis tareas y administro mi tiempo.", "aPron": "Yes, ai kan. Ai stei kam, órganaiz mai tasks, and mánich mai taim."},
+        {"qEs": "¿Cuáles son tus fortalezas?", "a": "I am responsible, creative, and hardworking. I like learning new things.", "aEs": "Soy responsable, creativo y trabajador. Me gusta aprender cosas nuevas.", "aPron": "Ai am rispónsabol, criéitiv, and járdworking. Ai laik lérning niu zings."},
+        {"qEs": "¿Cuál es tu principal debilidad y cómo la manejas?", "a": "Sometimes I try to do too many things. I am improving by planning my day.", "aEs": "A veces intento hacer demasiadas cosas. Estoy mejorando al planificar mi día.", "aPron": "Sámtaims ai trai tu du tu méni zings. Ai am imprúving bai plánning mai dei."},
+        {"qEs": "¿Prefieres trabajar solo o en equipo?", "a": "I prefer working in a team because I like sharing ideas. I can work alone too.", "aEs": "Prefiero trabajar en equipo porque me gusta compartir ideas. También puedo trabajar solo.", "aPron": "Ai prifér wórking in a tim bikós ai laik shéring aidías. Ai kan work alóun tu."},
+        {"qEs": "¿Por qué quieres este trabajo?", "a": "I want this job because I want to learn and gain experience.", "aEs": "Quiero este trabajo porque quiero aprender y adquirir experiencia.", "aPron": "Ai uant dis yob bikós ai uant tu lern and guein ikspíriens."},
+        {"qEs": "¿Por qué deberíamos contratarte?", "a": "Because I am responsible and hardworking. I have office experience, and I like learning.", "aEs": "Porque soy responsable y trabajador. Tengo experiencia de oficina y me gusta aprender.", "aPron": "Bikós ai am rispónsabol and járdworking. Ai jav ófis ikspíriens, and ai laik lérning."},
+        {"qEs": "¿Dónde te ves en cinco años?", "a": "In five years, I want to work in business and start my own company.", "aEs": "En cinco años, quiero trabajar en el mundo de los negocios y crear mi propia empresa.", "aPron": "In faiv yirs, ai uant tu work in bísnes and start mai oun kámpani."}
+      ],
+      entrance: [
+        {"who": "TÚ", "side": "me", "en": "Good afternoon, sir. May I come in?", "pron": "Gud áfternun, ser. Mei ai kam in?", "es": "Buenas tardes, profesor. ¿Puedo entrar?"},
+        {"who": "PROFE", "side": "teacher", "en": "Yes, please. Have a seat.", "pron": "Yes, plis. Jav a sit.", "es": "Sí, por favor. Toma asiento."},
+        {"who": "TÚ", "side": "me", "en": "Thank you.", "pron": "Zénkiu.", "es": "Gracias."},
+        {"who": "PROFE", "side": "teacher", "en": "I will ask you some questions. Is that okay?", "pron": "Ai uil ask yu sam kuéschons. Is dat okéi?", "es": "Voy a hacerte algunas preguntas. ¿Está bien?"},
+        {"who": "TÚ", "side": "me", "en": "Yes, of course.", "pron": "Yes, of kors.", "es": "Sí, por supuesto."}
+      ],
+      ending: [
+        {"who": "PROFE", "side": "teacher", "en": "Thank you, Nicolas. We will call you.", "pron": "Zénkiu, Nicolás. Ui uil kol yu.", "es": "Gracias, Nicolás. Te llamaremos."},
+        {"who": "TÚ", "side": "me", "en": "Thank you for your time. Have a nice day.", "pron": "Zénkiu for yor taim. Jav a nais dei.", "es": "Gracias por su tiempo. Que tenga un buen día."}
+      ],
+      emergencies: [
+        {"en": "Sorry, could you repeat the question, please?", "es": "Disculpe, ¿puede repetir la pregunta, por favor?"},
+        {"en": "Could you speak more slowly, please?", "es": "¿Puede hablar más despacio, por favor?"}
+      ]
+    };
+
+    if (isNicolas) {
+      document.title = `Entrevista Inglés Quest — ${profileName} (INACAP)`;
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "Nicolás Quest";
+      document.getElementById("interview-profile-heading").textContent = `Perfil Tryhard · ${profileName}`;
+      document.getElementById("interview-brandon").removeAttribute("aria-current");
+      document.getElementById("interview-nicolas").setAttribute("aria-current", "page");
+    }
+
     const GOAL_HOURS = 20;
     const DAILY_GOAL_HOURS = 4;
 
@@ -2679,7 +2727,7 @@
       { id: 5, short: "Motivación", full: "Topic 5 — Job Motivation" }
     ];
 
-    const QUESTIONS = [
+    const brandonQuestions = [
       { id: 1, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "yourself", q: "Tell me about yourself.", qPron: "Tel mi abáut yorsélf.", qEs: "Háblame de ti.", a: "My name is Brandon Burgos. I am 22 years old. I study Computer Engineering at INACAP La Serena. I am organized and creative.", aPron: "Mai neim is Brándon Búrgos. Ai am tuénti-tu yirs ould. Ai stádi Compiúter Enyiníring at INACAP La Serena. Ai am órganaizd and criéitiv.", aEs: "Me llamo Brandon Burgos. Tengo 22 años. Estudio Ingeniería en Informática en INACAP La Serena. Soy organizado y creativo." },
       { id: 2, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "choose / career", q: "Why did you choose your career?", qPron: "Uai did yu chus yor karír?", qEs: "¿Por qué elegiste tu carrera?", a: "I chose this career because I like software development. I enjoy creating applications that help people.", aPron: "Ai chous dis karír bikós ai laik sóftuer divélopment. Ai enyói criéiting aplikéishons dat jelp pípol.", aEs: "Elegí esta carrera porque me gusta el desarrollo de software. Disfruto crear aplicaciones que ayuden a las personas." },
       { id: 3, topic: 1, topicName: "Topic 1 — Personal Background", keyword: "free time / interests", q: "What do you do in your free time? What are your main interests?", qPron: "Uat du yu du in yor fri taim? Uat ar yor mein íntrests?", qEs: "¿Qué haces en tu tiempo libre? ¿Cuáles son tus principales intereses?", a: "In my free time, I practice MMA, make videos, and learn about technology.", aPron: "In mai fri taim, ai práctis em-em-ei, meik vídios, and lern abáut tecnóloyi.", aEs: "En mi tiempo libre, practico MMA, hago videos y aprendo sobre tecnología." },
@@ -2697,7 +2745,7 @@
       { id: 15, topic: 5, topicName: "Topic 5 — Job Motivation", keyword: "five years", q: "Where do you see yourself in five years?", qPron: "Uer du yu si yorsélf in faiv yirs?", qEs: "¿Dónde te ves en cinco años?", a: "In five years, I see myself with a family and a stable job as a software developer.", aPron: "In faiv yirs, ai si maisélf uid a fámili and a stéibol yob as a sóftuer divéloper.", aEs: "En cinco años, me veo con una familia y un trabajo estable como desarrollador de software." }
     ];
 
-    const ENTRANCE = [
+    const brandonEntrance = [
       { who: "TÚ · Tocas la puerta", side: "me", en: "Good afternoon, sir. May I come in?", pron: "Gud áfternun, ser. Mei ai kam in?", es: "Buenas tardes, profesor. ¿Puedo entrar?" },
       { who: "PROFE", side: "teacher", en: "Good afternoon. Yes, please. Have a seat.", pron: "Gud áfternun. Yes, plis. Jav a sit.", es: "Buenas tardes. Sí, por favor. Toma asiento." },
       { who: "TÚ · Al sentarte", side: "me", en: "Thank you.", pron: "Zénkiu.", es: "Gracias." },
@@ -2707,14 +2755,14 @@
       { who: "TÚ", side: "me", en: "Yes, of course.", pron: "Yes, of kors.", es: "Sí, por supuesto." }
     ];
 
-    const ENDING = [
+    const brandonEnding = [
       { who: "PROFE", side: "teacher", en: "Do you have any questions?", pron: "Du yu jav éni kuéschons?", es: "¿Tienes alguna pregunta?" },
       { who: "TÚ", side: "me", en: "No, thank you. Everything is clear.", pron: "Nou, zénkiu. Évrizing is klir.", es: "No, gracias. Todo está claro." },
       { who: "PROFE", side: "teacher", en: "Thank you, Brandon. We will call you.", pron: "Zénkiu, Brándon. Ui uil kol yu.", es: "Gracias, Brandon. Te llamaremos." },
       { who: "TÚ · Al salir", side: "me", en: "Thank you for your time, sir. Have a nice day. Goodbye!", pron: "Zénkiu for yor taim, ser. Jav a nais dei. Gudbái!", es: "Gracias por su tiempo, profesor. Que tenga un buen día. ¡Adiós!" }
     ];
 
-    const EMERGENCIES = [
+    const brandonEmergencies = [
       { label: "Repetir pregunta", en: "Sorry, could you repeat the question, please?", pron: "Sóri, kud yu ripít de kuéschon, plis?", es: "Disculpe, ¿podría repetir la pregunta, por favor?" },
       { label: "Más lento", en: "Could you speak more slowly, please?", pron: "Kud yu spik mor slóuli, plis?", es: "¿Podría hablar más despacio, por favor?" },
       { label: "Pensar 3 seg.", en: "Let me think for a moment.", pron: "Let mi zink for a móument.", es: "Déjeme pensar un momento." },
@@ -2725,12 +2773,21 @@
     // =========================================================================
     // FULL PERSISTENT STATE (localStorage + JSON Backup)
     // =========================================================================
-    const STORE_KEY = "brandon_ingles_quest_v2";
-    const MIC_HISTORY_KEY = "brandon_ingles_mic_history_v1";
-    const ORAL_BEST_KEY = "brandon_ingles_oral_best_v1";
-    const LEGACY_MASTERED = "brandon_interview_mastered_v1";
-    const LEGACY_GAME = "brandon_interview_game_v1";
-    const REWARDS_KEY = "brandon_ingles_study_rewards_v1";
+    const QUESTIONS = isNicolas
+      ? brandonQuestions.map((question, index) => ({ ...question, ...nicolasInterview.answers[index] }))
+      : brandonQuestions;
+    const ENTRANCE = isNicolas ? nicolasInterview.entrance : brandonEntrance;
+    const ENDING = isNicolas ? nicolasInterview.ending : brandonEnding;
+    const EMERGENCIES = isNicolas
+      ? brandonEmergencies.map((item, index) => ({ ...item, ...nicolasInterview.emergencies[index] }))
+      : brandonEmergencies;
+
+    const STORE_KEY = `${profileId}_ingles_quest_v2`;
+    const MIC_HISTORY_KEY = `${profileId}_ingles_mic_history_v1`;
+    const ORAL_BEST_KEY = `${profileId}_ingles_oral_best_v1`;
+    const REWARDS_KEY = `${profileId}_ingles_study_rewards_v1`;
+    const DEFAULT_VOICE = isNicolas ? "audio:daniel" : "human:andrew";
+    const TITLE_STORE_KEY = "brandon_titulo_quest_v1";
     const DAILY_CHALLENGES = [
       { id: "voice", title: "Habla en inglés", goal: "Responde 3 preguntas distintas con el micrófono.", target: 3, xp: 45, tab: "tab-cup" },
       { id: "ear", title: "Entrena el oído", goal: "Acierta 3 rondas en Duelo de Oído.", target: 3, xp: 35, tab: "tab-ear" },
@@ -2775,7 +2832,7 @@
         bestStreak: 0,
         sfx: true,
         speechRate: 0.92,
-        voiceName: "human:andrew",
+        voiceName: DEFAULT_VOICE,
         humanVoiceMigrated: true,
         blindMode: true,
         showPron: true,
@@ -2804,9 +2861,10 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
         if (saved) return { ...base, ...saved, oralBest: mergeOralBest(base.oralBest, saved.oralBest) };
+        if (isNicolas) return base;
         // Migrate v1 progress seamlessly if present
-        const oldM = JSON.parse(localStorage.getItem(LEGACY_MASTERED) || "[]");
-        const oldG = JSON.parse(localStorage.getItem(LEGACY_GAME) || "{}");
+        const oldM = JSON.parse(localStorage.getItem("brandon_interview_mastered_v1") || "[]");
+        const oldG = JSON.parse(localStorage.getItem("brandon_interview_game_v1") || "{}");
         if (Array.isArray(oldM)) base.mastered = oldM;
         if (oldG.xp) base.xp = oldG.xp;
         if (oldG.streak) base.streak = oldG.streak;
@@ -3964,13 +4022,15 @@
         exportedAt: new Date().toISOString(),
         ingles: state,
         micHistory: loadMicHistory(),
-        titulo: JSON.parse(localStorage.getItem("brandon_titulo_quest_v1") || "null")
+        ...(isNicolas
+          ? { interviewProfile: profileId, studyRewards, confidence }
+          : { titulo: JSON.parse(localStorage.getItem(TITLE_STORE_KEY) || "null") })
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `brandon-quest-respaldo-${todayKey()}.json`;
+      a.download = `${profileId}-quest-respaldo-${todayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Respaldo JSON descargado");
@@ -3983,6 +4043,10 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
+          if ((data.interviewProfile ?? "brandon") !== profileId) {
+            alert(`Este respaldo pertenece a otro perfil. Abre la entrevista correspondiente para importarlo.`);
+            return;
+          }
           if (data.ingles) {
             const oralBest = mergeOralBest(state.oralBest, loadOralBest(), data.ingles.oralBest);
             state = { ...defaultState(), ...data.ingles, oralBest };
@@ -4003,8 +4067,14 @@
             localStorage.setItem(MIC_HISTORY_KEY, JSON.stringify(merged));
             micHistory = loadMicHistory();
           }
-          if (data.titulo) {
-            localStorage.setItem("brandon_titulo_quest_v1", JSON.stringify(data.titulo));
+          if (isNicolas) {
+            if (data.studyRewards && saveStudyRewards(data.studyRewards)) studyRewards = loadStudyRewards();
+            if (data.confidence) {
+              localStorage.setItem(CONFIDENCE_KEY, JSON.stringify(data.confidence));
+              confidence = loadConfidence();
+            }
+          } else if (data.titulo) {
+            localStorage.setItem(TITLE_STORE_KEY, JSON.stringify(data.titulo));
           }
           sfx.fanfare();
           collectStudyRewards();
@@ -4037,14 +4107,17 @@
       if (el) el.style.display = active ? "inline-flex" : "none";
     }
 
-    const HUMAN_VOICES = [
+    const RECORDED_VOICES = isNicolas ? [
+      { id: "audio:daniel", pack: "daniel", label: "Daniel · Voz sintetizada" },
+      { id: "audio:samantha", pack: "samantha", label: "Samantha · Voz sintetizada" }
+    ] : [
       { id: "human:andrew", pack: "andrew", label: "★ Andrew · Voz Humana (Hombre · Natural)" },
       { id: "human:ava", pack: "ava", label: "★ Ava · Voz Humana (Mujer · Clara)" }
     ];
 
     // Migrate users who previously had a robotic OS voice saved to Andrew HD Human once
     if (!state.humanVoiceMigrated) {
-      state.voiceName = "human:andrew";
+      state.voiceName = DEFAULT_VOICE;
       state.humanVoiceMigrated = true;
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
     }
@@ -4053,7 +4126,18 @@
       return String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
 
-    const HUMAN_SCENE_COMBOS = [
+    const nicolasSceneCombos = [
+      { slug: "ent-teacher", side: "teacher", items: ENTRANCE },
+      { slug: "ent-me", side: "me", items: ENTRANCE },
+      { slug: "end-teacher", side: "teacher", items: ENDING },
+      { slug: "end-me", side: "me", items: ENDING }
+    ].map(({ items, side, ...scene }) => ({
+      ...scene,
+      side,
+      text: items.filter(item => item.side === side).map(item => item.en).join(" ")
+    }));
+
+    const HUMAN_SCENE_COMBOS = isNicolas ? nicolasSceneCombos : [
       { slug: "ent-teacher", side: "teacher", text: "Good afternoon. Yes, please. Have a seat. How are you today? Are you ready?" },
       { slug: "ent-me", side: "me", text: "Good afternoon, sir. May I come in? Thank you. I am fine, thank you. Yes, I am ready. Yes, of course." },
       { slug: "end-teacher", side: "teacher", text: "Do you have any questions? Thank you, Brandon. We will call you." },
@@ -4061,43 +4145,52 @@
     ];
 
     const HUMAN_WORD_FILES = new Set(
-      QUESTIONS.flatMap(q => q.a.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9'-]/g, "").toLowerCase().replace(/[^a-z0-9_-]/g, "")))
+      brandonQuestions.flatMap(q => q.a.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9'-]/g, "").toLowerCase().replace(/[^a-z0-9_-]/g, "")))
         .filter(w => w.length >= 2)
+    );
+
+    function interviewAudio(pack, file) {
+      return isNicolas ? `./audio/nicolas/${pack}/${file}.mp3` : `./audio/${pack}/${file}.mp3`;
+    }
+
+    const NICOLAS_WORD_FILES = new Set(
+      nicolasInterview.answers.flatMap(answer => answer.a.split(/\s+/).map(speechClean))
+        .filter(word => word.length >= 2 && !HUMAN_WORD_FILES.has(word))
     );
 
     const HUMAN_TEXT_ROUTES = new Map();
     QUESTIONS.forEach(q => {
       const id = String(q.id).padStart(2, "0");
       HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(q.q), () => `./audio/profe/pregunta-${id}.mp3`);
-      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(q.a), pack => `./audio/${pack}/respuesta-${id}.mp3`);
+      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(q.a), pack => interviewAudio(pack, `respuesta-${id}`));
     });
     ENTRANCE.forEach((item, idx) => {
       const id = String(idx + 1).padStart(2, "0");
       HUMAN_TEXT_ROUTES.set(
         normalizeAudioLookupKey(item.en),
-        pack => item.side === "teacher" ? `./audio/escenas/entrada-${id}.mp3` : `./audio/${pack}/entrada-${id}.mp3`
+        pack => interviewAudio(item.side === "teacher" ? (isNicolas ? "daniel" : "escenas") : pack, `entrada-${id}`)
       );
     });
     ENDING.forEach((item, idx) => {
       const id = String(idx + 1).padStart(2, "0");
       HUMAN_TEXT_ROUTES.set(
         normalizeAudioLookupKey(item.en),
-        pack => item.side === "teacher" ? `./audio/escenas/salida-${id}.mp3` : `./audio/${pack}/salida-${id}.mp3`
+        pack => interviewAudio(item.side === "teacher" ? (isNicolas ? "daniel" : "escenas") : pack, `salida-${id}`)
       );
     });
     EMERGENCIES.forEach((item, idx) => {
       const id = String(idx + 1).padStart(2, "0");
-      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(item.en), pack => `./audio/${pack}/emergencia-${id}.mp3`);
+      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(item.en), pack => `./audio/${isNicolas ? "andrew" : pack}/emergencia-${id}.mp3`);
     });
     HUMAN_SCENE_COMBOS.forEach(item => {
       HUMAN_TEXT_ROUTES.set(
         normalizeAudioLookupKey(item.text),
-        pack => item.side === "teacher" ? `./audio/escenas/${item.slug}.mp3` : `./audio/${pack}/${item.slug}.mp3`
+        pack => interviewAudio(item.side === "teacher" ? (isNicolas ? "daniel" : "escenas") : pack, item.slug)
       );
     });
 
     function getActiveHumanPack() {
-      const found = HUMAN_VOICES.find(v => v.id === state.voiceName);
+      const found = RECORDED_VOICES.find(v => v.id === state.voiceName);
       return found ? found.pack : null;
     }
 
@@ -4106,9 +4199,13 @@
       const key = normalizeAudioLookupKey(text);
       const route = HUMAN_TEXT_ROUTES.get(key);
       if (route) return route(pack);
-      const wordKey = key.replace(/[^a-z0-9_-]/g, "");
-      if (wordKey && !key.includes(" ") && HUMAN_WORD_FILES.has(wordKey)) {
-        return `./audio/palabras/${wordKey}.mp3`;
+      if (!key.includes(" ")) {
+        const wordKey = key.replace(/[^a-z0-9_-]/g, "");
+        if (HUMAN_WORD_FILES.has(wordKey)) return `./audio/palabras/${wordKey}.mp3`;
+        const normalizedWord = speechClean(key);
+        if (isNicolas && NICOLAS_WORD_FILES.has(normalizedWord)) {
+          return interviewAudio("palabras", normalizedWord);
+        }
       }
       return null;
     }
@@ -4118,7 +4215,10 @@
       if (!badge) return;
       const pack = getActiveHumanPack();
       if (pack) {
-        badge.textContent = pack === "ava" ? "HD Humana · Ava" : "HD Humana · Andrew";
+        badge.textContent = isNicolas
+          ? (pack === "samantha" ? "Sintetizada · Samantha" : "Sintetizada · Daniel")
+          : (pack === "ava" ? "HD Humana · Ava" : "HD Humana · Andrew");
+        if (isNicolas) badge.title = "Grabación de voz sintetizada";
         badge.className = "badge badge-lime";
       } else {
         badge.textContent = "Voz del sistema";
@@ -4135,8 +4235,8 @@
       sel.innerHTML = "";
 
       const humanGroup = document.createElement("optgroup");
-      humanGroup.label = "★ Voces Humanas (HD Natural)";
-      HUMAN_VOICES.forEach(hv => {
+      humanGroup.label = isNicolas ? "Voces sintetizadas grabadas" : "★ Voces Humanas (HD Natural)";
+      RECORDED_VOICES.forEach(hv => {
         const opt = document.createElement("option");
         opt.value = hv.id;
         opt.textContent = hv.label;
@@ -4157,7 +4257,7 @@
       }
 
       // Restore selected human voice or browser voice
-      if (HUMAN_VOICES.some(hv => hv.id === state.voiceName)) {
+      if (RECORDED_VOICES.some(hv => hv.id === state.voiceName)) {
         sel.value = state.voiceName;
       } else if (state.voiceName) {
         const idx = voices.findIndex(v => v.name === state.voiceName);
@@ -4165,12 +4265,12 @@
           sel.value = `sys:${idx}`;
           selectedVoice = voices[idx];
         } else {
-          state.voiceName = "human:andrew";
-          sel.value = "human:andrew";
+          state.voiceName = DEFAULT_VOICE;
+          sel.value = DEFAULT_VOICE;
         }
       } else {
-        state.voiceName = "human:andrew";
-        sel.value = "human:andrew";
+        state.voiceName = DEFAULT_VOICE;
+        sel.value = DEFAULT_VOICE;
       }
 
       // Always keep a clean fallback system voice ready for unmapped words
@@ -4195,11 +4295,11 @@
 
     document.getElementById("voice-select").addEventListener("change", e => {
       const val = e.target.value;
-      if (val.startsWith("human:")) {
+      if (RECORDED_VOICES.some(voice => voice.id === val)) {
         state.voiceName = val;
       } else if (val.startsWith("sys:")) {
         selectedVoice = voices[Number(val.slice(4))] || null;
-        state.voiceName = selectedVoice ? selectedVoice.name : "human:andrew";
+        state.voiceName = selectedVoice ? selectedVoice.name : DEFAULT_VOICE;
       }
       updateHumanVoiceBadge();
       persist();
@@ -4543,7 +4643,7 @@
     let cupResults = {};
     let cupCelebrated = false;
     let practiceRun = null;
-    const CONFIDENCE_KEY = "brandon_ingles_confidence_v1";
+    const CONFIDENCE_KEY = `${profileId}_ingles_confidence_v1`;
     const CONFIDENCE_STEPS = [
       { name: "Guía", instruction: "Lee la respuesta de referencia mientras practicas." },
       { name: "Claves", instruction: "Responde usando solo la pista de la pregunta." },
@@ -4853,7 +4953,7 @@
       const prep = getPreparation();
       const oral = prep.oral;
       const lines = [
-        "# Análisis e Historial de Práctica Oral · Brandon Burgos (Escala Tryhard 5.000 pts)",
+        `# Análisis e Historial de Práctica Oral · ${profileName} (Escala Tryhard 5.000 pts)`,
         "",
         "Compara mis intentos de cada pregunta. Indica qué mejoró en claridad, gramática y vocabulario, y qué debería practicar después.",
         "",
@@ -4906,7 +5006,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `mision-vaso-analisis-${todayKey()}.md`;
+      link.download = `mision-vaso-analisis-${isNicolas ? "nicolas-" : ""}${todayKey()}.md`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -5067,6 +5167,12 @@
       });
     }
 
+    function cupSceneDialogue(items, field, separator) {
+      return items.filter(item => item.side === "me")
+        .map((item, index) => field === "en" ? `${index + 1}. ${item.en}` : item.pron)
+        .join(separator);
+    }
+
     function renderCup() {
       const stepper = document.getElementById("cup-stepper");
       stepper.innerHTML = "";
@@ -5112,7 +5218,7 @@
               <span class="npc-tag"><span class="npc-avatar">P</span> Profesor · Inicio de Entrevista</span>
               <span class="badge badge-lime">100% Inglés</span>
             </div>
-            <div class="question-text">Good afternoon. Yes, please. Have a seat. Are you ready?</div>
+            <div class="question-text">${isNicolas ? HUMAN_SCENE_COMBOS.find(scene => scene.slug === "ent-teacher").text : "Good afternoon. Yes, please. Have a seat. Are you ready?"}</div>
             <p class="es-line">Tocas la puerta, pides permiso para entrar, te sientas y respondes sin nada de español.</p>
             <div class="row" style="margin-top:14px;">
               <button type="button" class="btn btn-primary" id="ent-play-teacher">▶ Escuchar al Profe</button>
@@ -5121,16 +5227,16 @@
           </div>
           <div class="answer-panel">
             <span class="badge badge-solid">Tu diálogo de entrada</span>
-            <p class="answer-en">1. Good afternoon, sir. May I come in?<br>2. Thank you.<br>3. I am fine, thank you. Yes, I am ready.<br>4. Yes, of course.</p>
-            <div class="pron-strip"><strong>Suena:</strong> Gud áfternun, ser. Mei ai kam in? · Zénkiu. · Ai am fain, zénkiu. Yes, ai am rédi. · Yes, of kors.</div>
+            <p class="answer-en">${cupSceneDialogue(ENTRANCE, "en", "<br>")}</p>
+            <div class="pron-strip"><strong>Suena:</strong> ${cupSceneDialogue(ENTRANCE, "pron", " · ")}</div>
           </div>
           <div class="row-between" style="margin-top:16px;">
             <span class="es-line">Siguiente: sacar 1er papelito del vaso</span>
             <button type="button" class="btn btn-primary btn-lg" id="cup-next-btn">Sacar Papelito T1 →</button>
           </div>
         `;
-        document.getElementById("ent-play-teacher").addEventListener("click", () => speak("Good afternoon. Yes, please. Have a seat. How are you today? Are you ready?"));
-        document.getElementById("ent-play-me").addEventListener("click", () => speak("Good afternoon, sir. May I come in? Thank you. I am fine, thank you. Yes, I am ready. Yes, of course."));
+        document.getElementById("ent-play-teacher").addEventListener("click", () => speak(HUMAN_SCENE_COMBOS.find(scene => scene.slug === "ent-teacher").text));
+        document.getElementById("ent-play-me").addEventListener("click", () => speak(HUMAN_SCENE_COMBOS.find(scene => scene.slug === "ent-me").text));
         document.getElementById("cup-next-btn").addEventListener("click", () => {
           cupResults[0] = "ok"; sfx.draw(); cupIdx = 1;
           cupRevealQ = !state.blindMode; cupRevealA = false;
@@ -5156,7 +5262,7 @@
               <span class="npc-tag"><span class="npc-avatar">P</span> Profesor · Cierre de Entrevista</span>
               <span class="badge badge-solid">Último paso</span>
             </div>
-            <div class="question-text">Do you have any questions? Thank you, Brandon. We will call you.</div>
+            <div class="question-text">${isNicolas ? HUMAN_SCENE_COMBOS.find(scene => scene.slug === "end-teacher").text : "Do you have any questions? Thank you, Brandon. We will call you."}</div>
             <div class="row" style="margin-top:14px;">
               <button type="button" class="btn btn-primary" id="end-play-teacher">▶ Escuchar al Profe</button>
               <button type="button" class="btn" id="end-play-me">▶ Escuchar Mi Despedida</button>
@@ -5164,8 +5270,8 @@
           </div>
           <div class="answer-panel">
             <span class="badge badge-solid">Tu despedida 100% inglés</span>
-            <p class="answer-en">1. No, thank you. Everything is clear.<br>2. Thank you for your time, sir. Have a nice day. Goodbye!</p>
-            <div class="pron-strip"><strong>Suena:</strong> Nou, zénkiu. Évrizing is klir. · Zénkiu for yor taim, ser. Jav a nais dei. Gudbái!</div>
+            <p class="answer-en">${cupSceneDialogue(ENDING, "en", "<br>")}</p>
+            <div class="pron-strip"><strong>Suena:</strong> ${cupSceneDialogue(ENDING, "pron", " · ")}</div>
           </div>
           <div class="victory-box">
             <div class="trophy-circle" aria-hidden="true">
@@ -5177,8 +5283,8 @@
             <button type="button" class="btn btn-primary btn-lg" id="cup-replay-btn">↻ Jugar Otro Sorteo del Vaso</button>
           </div>
         `;
-        document.getElementById("end-play-teacher").addEventListener("click", () => speak("Do you have any questions? Thank you, Brandon. We will call you."));
-        document.getElementById("end-play-me").addEventListener("click", () => speak("No, thank you. Everything is clear. Thank you for your time, sir. Have a nice day. Goodbye!"));
+        document.getElementById("end-play-teacher").addEventListener("click", () => speak(HUMAN_SCENE_COMBOS.find(scene => scene.slug === "end-teacher").text));
+        document.getElementById("end-play-me").addEventListener("click", () => speak(HUMAN_SCENE_COMBOS.find(scene => scene.slug === "end-me").text));
         document.getElementById("cup-replay-btn").addEventListener("click", () => startNewCupDraw(true));
         return;
       }
@@ -5641,7 +5747,7 @@
     };
 
     function speechClean(text) {
-      return String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return String(text || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
 
     function speechEditDist(a, b) {
@@ -5694,7 +5800,10 @@
         const vocab = new Set(
           String(reference || "").split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9-]/g, "")).filter(Boolean)
         );
-        ["INACAP", "build", "Falabella", "Flutter", "Firebase", "React", "Brandon", "Burgos", "Serena", "MMA", "problem-solving"].forEach(w => vocab.add(w));
+        const extraVocabulary = isNicolas
+          ? ["INACAP", "Nicolas", "Mejia", "Chañaral", "Canva"]
+          : ["INACAP", "build", "Falabella", "Flutter", "Firebase", "React", "Brandon", "Burgos", "Serena", "MMA", "problem-solving"];
+        extraVocabulary.forEach(word => vocab.add(word));
         const grammar = `#JSGF V1.0; grammar interview; public <word> = ${[...vocab].join(" | ")} ;`;
         const list = new GrammarList();
         list.addFromString(grammar, 1);

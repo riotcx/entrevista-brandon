@@ -3740,6 +3740,10 @@ const ACCEPTANCE = ["Autenticación y redirección aislada en 3 capas (GoRouter,
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
+          if (data.interviewProfile === "nicolas") {
+            alert("Abre la entrevista de Nicolás para importar este respaldo.");
+            return;
+          }
           if (data.ingles) localStorage.setItem("brandon_ingles_quest_v2", JSON.stringify(data.ingles));
           if (data.inglesMic) localStorage.setItem("brandon_ingles_mic_history_v1", JSON.stringify(data.inglesMic));
           if (data.inglesRewards) localStorage.setItem("brandon_ingles_rewards_v1", JSON.stringify(data.inglesRewards));
