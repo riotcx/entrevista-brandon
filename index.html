@@ -2119,6 +2119,7 @@
       <div class="audio-group">
         <label for="voice-select">Voz inglés</label>
         <select id="voice-select" aria-label="Seleccionar voz en inglés"></select>
+        <span class="badge badge-lime" id="human-voice-badge" title="Voz neuronal humana de alta calidad">HD Humana · Andrew</span>
         <button type="button" class="btn btn-sm" id="stop-audio-btn">■ Detener</button>
         <span id="audio-status" class="badge badge-lime" style="display:none;"><span class="speaking-dot"></span> Hablando</span>
       </div>
@@ -2774,7 +2775,8 @@
         bestStreak: 0,
         sfx: true,
         speechRate: 0.92,
-        voiceName: "",
+        voiceName: "human:andrew",
+        humanVoiceMigrated: true,
         blindMode: true,
         showPron: true,
         showEs: true,
@@ -4035,6 +4037,95 @@
       if (el) el.style.display = active ? "inline-flex" : "none";
     }
 
+    const HUMAN_VOICES = [
+      { id: "human:andrew", pack: "andrew", label: "★ Andrew · Voz Humana (Hombre · Natural)" },
+      { id: "human:ava", pack: "ava", label: "★ Ava · Voz Humana (Mujer · Clara)" }
+    ];
+
+    // Migrate users who previously had a robotic OS voice saved to Andrew HD Human once
+    if (!state.humanVoiceMigrated) {
+      state.voiceName = "human:andrew";
+      state.humanVoiceMigrated = true;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function normalizeAudioLookupKey(text) {
+      return String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    const HUMAN_SCENE_COMBOS = [
+      { slug: "ent-teacher", side: "teacher", text: "Good afternoon. Yes, please. Have a seat. How are you today? Are you ready?" },
+      { slug: "ent-me", side: "me", text: "Good afternoon, sir. May I come in? Thank you. I am fine, thank you. Yes, I am ready. Yes, of course." },
+      { slug: "end-teacher", side: "teacher", text: "Do you have any questions? Thank you, Brandon. We will call you." },
+      { slug: "end-me", side: "me", text: "No, thank you. Everything is clear. Thank you for your time, sir. Have a nice day. Goodbye!" }
+    ];
+
+    const HUMAN_WORD_FILES = new Set(
+      QUESTIONS.flatMap(q => q.a.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9'-]/g, "").toLowerCase().replace(/[^a-z0-9_-]/g, "")))
+        .filter(w => w.length >= 2)
+    );
+
+    const HUMAN_TEXT_ROUTES = new Map();
+    QUESTIONS.forEach(q => {
+      const id = String(q.id).padStart(2, "0");
+      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(q.q), () => `./audio/profe/pregunta-${id}.mp3`);
+      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(q.a), pack => `./audio/${pack}/respuesta-${id}.mp3`);
+    });
+    ENTRANCE.forEach((item, idx) => {
+      const id = String(idx + 1).padStart(2, "0");
+      HUMAN_TEXT_ROUTES.set(
+        normalizeAudioLookupKey(item.en),
+        pack => item.side === "teacher" ? `./audio/escenas/entrada-${id}.mp3` : `./audio/${pack}/entrada-${id}.mp3`
+      );
+    });
+    ENDING.forEach((item, idx) => {
+      const id = String(idx + 1).padStart(2, "0");
+      HUMAN_TEXT_ROUTES.set(
+        normalizeAudioLookupKey(item.en),
+        pack => item.side === "teacher" ? `./audio/escenas/salida-${id}.mp3` : `./audio/${pack}/salida-${id}.mp3`
+      );
+    });
+    EMERGENCIES.forEach((item, idx) => {
+      const id = String(idx + 1).padStart(2, "0");
+      HUMAN_TEXT_ROUTES.set(normalizeAudioLookupKey(item.en), pack => `./audio/${pack}/emergencia-${id}.mp3`);
+    });
+    HUMAN_SCENE_COMBOS.forEach(item => {
+      HUMAN_TEXT_ROUTES.set(
+        normalizeAudioLookupKey(item.text),
+        pack => item.side === "teacher" ? `./audio/escenas/${item.slug}.mp3` : `./audio/${pack}/${item.slug}.mp3`
+      );
+    });
+
+    function getActiveHumanPack() {
+      const found = HUMAN_VOICES.find(v => v.id === state.voiceName);
+      return found ? found.pack : null;
+    }
+
+    function resolveHumanAudioUrl(text, pack) {
+      if (!pack) return null;
+      const key = normalizeAudioLookupKey(text);
+      const route = HUMAN_TEXT_ROUTES.get(key);
+      if (route) return route(pack);
+      const wordKey = key.replace(/[^a-z0-9_-]/g, "");
+      if (wordKey && !key.includes(" ") && HUMAN_WORD_FILES.has(wordKey)) {
+        return `./audio/palabras/${wordKey}.mp3`;
+      }
+      return null;
+    }
+
+    function updateHumanVoiceBadge() {
+      const badge = document.getElementById("human-voice-badge");
+      if (!badge) return;
+      const pack = getActiveHumanPack();
+      if (pack) {
+        badge.textContent = pack === "ava" ? "HD Humana · Ava" : "HD Humana · Andrew";
+        badge.className = "badge badge-lime";
+      } else {
+        badge.textContent = "Voz del sistema";
+        badge.className = "badge";
+      }
+    }
+
     function loadVoices() {
       const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
       const enVoices = all.filter(v => /^en[-_]/i.test(v.lang));
@@ -4042,39 +4133,75 @@
       voices = enVoices.length ? enVoices : all;
       const sel = document.getElementById("voice-select");
       sel.innerHTML = "";
-      if (!voices.length) {
+
+      const humanGroup = document.createElement("optgroup");
+      humanGroup.label = "★ Voces Humanas (HD Natural)";
+      HUMAN_VOICES.forEach(hv => {
         const opt = document.createElement("option");
-        opt.textContent = "Voz en inglés (sistema)";
-        sel.appendChild(opt);
-        return;
+        opt.value = hv.id;
+        opt.textContent = hv.label;
+        humanGroup.appendChild(opt);
+      });
+      sel.appendChild(humanGroup);
+
+      if (voices.length) {
+        const sysGroup = document.createElement("optgroup");
+        sysGroup.label = "Voces del navegador (respaldo)";
+        voices.forEach((v, i) => {
+          const opt = document.createElement("option");
+          opt.value = `sys:${i}`;
+          opt.textContent = `${v.name} (${v.lang})`;
+          sysGroup.appendChild(opt);
+        });
+        sel.appendChild(sysGroup);
       }
-      let bestIdx = state.voiceName ? voices.findIndex(v => v.name === state.voiceName) : -1;
-      if (bestIdx === -1) {
+
+      // Restore selected human voice or browser voice
+      if (HUMAN_VOICES.some(hv => hv.id === state.voiceName)) {
+        sel.value = state.voiceName;
+      } else if (state.voiceName) {
+        const idx = voices.findIndex(v => v.name === state.voiceName);
+        if (idx !== -1) {
+          sel.value = `sys:${idx}`;
+          selectedVoice = voices[idx];
+        } else {
+          state.voiceName = "human:andrew";
+          sel.value = "human:andrew";
+        }
+      } else {
+        state.voiceName = "human:andrew";
+        sel.value = "human:andrew";
+      }
+
+      // Always keep a clean fallback system voice ready for unmapped words
+      if (!selectedVoice && voices.length) {
         const preferred = ["Samantha", "Daniel", "Karen", "Alex", "Moira", "Tessa", "Google US English"];
-        bestIdx = 0;
+        let bestIdx = 0;
         for (const name of preferred) {
           const idx = voices.findIndex(v => v.name.includes(name));
           if (idx !== -1) { bestIdx = idx; break; }
         }
+        selectedVoice = voices[bestIdx];
       }
-      voices.forEach((v, i) => {
-        const opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = `${v.name} (${v.lang})`;
-        sel.appendChild(opt);
-      });
-      sel.value = bestIdx;
-      selectedVoice = voices[bestIdx];
+      updateHumanVoiceBadge();
     }
 
     if ("speechSynthesis" in window) {
       loadVoices();
       speechSynthesis.onvoiceschanged = loadVoices;
+    } else {
+      loadVoices();
     }
 
     document.getElementById("voice-select").addEventListener("change", e => {
-      selectedVoice = voices[Number(e.target.value)] || null;
-      state.voiceName = selectedVoice ? selectedVoice.name : "";
+      const val = e.target.value;
+      if (val.startsWith("human:")) {
+        state.voiceName = val;
+      } else if (val.startsWith("sys:")) {
+        selectedVoice = voices[Number(val.slice(4))] || null;
+        state.voiceName = selectedVoice ? selectedVoice.name : "human:andrew";
+      }
+      updateHumanVoiceBadge();
       persist();
       sfx.pop();
     });
@@ -4095,10 +4222,11 @@
       setAudioStatus(false);
     }
 
-    function speak(text, rateOverride, onDone) {
-      if (activeCapture?.stopping) return;
-      cancelCupCapture();
-      if (!("speechSynthesis" in window)) return;
+    function speakBrowserTTS(text, rateOverride, onDone) {
+      if (!("speechSynthesis" in window)) {
+        onDone?.();
+        return;
+      }
       const wasActive = speechSynthesis.speaking || speechSynthesis.pending;
       stopSpeech();
       const start = () => {
@@ -4126,31 +4254,57 @@
       else start();
     }
 
-    function playQuestion(question, rateOverride, onDone) {
-      if (activeCapture?.stopping) return;
-      cancelCupCapture();
+    function playAudioClip(source, rateOverride, onDone, onFallback) {
       stopSpeech();
-      const id = String(question.id).padStart(2, "0");
-      const source = `./audio/profe/pregunta-${id}.mp3`;
       const audio = new Audio(source);
-      audio.playbackRate = rateOverride ?? state.speechRate;
+      const targetRate = rateOverride ?? state.speechRate;
+      audio.playbackRate = targetRate;
+      if ("preservesPitch" in audio) audio.preservesPitch = true;
+      if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+      if ("mozPreservesPitch" in audio) audio.mozPreservesPitch = true;
       questionAudio = audio;
+      let fellBack = false;
       audio.addEventListener("playing", () => {
         if (questionAudio === audio) setAudioStatus(true);
       });
       audio.addEventListener("ended", () => {
         if (questionAudio !== audio) return;
-        stopSpeech();
+        questionAudio = null;
+        setAudioStatus(false);
         onDone?.();
       });
       const fallback = () => {
-        if (questionAudio !== audio) return;
-        stopSpeech();
-        showToast("No se pudo reproducir el audio. Usando voz del navegador.");
-        speak(question.q, rateOverride, onDone);
+        if (fellBack || questionAudio !== audio) return;
+        fellBack = true;
+        questionAudio = null;
+        setAudioStatus(false);
+        onFallback?.();
       };
       audio.addEventListener("error", fallback);
       audio.play().catch(fallback);
+    }
+
+    function speak(text, rateOverride, onDone) {
+      if (activeCapture?.stopping) return;
+      cancelCupCapture();
+      const pack = getActiveHumanPack();
+      const humanUrl = resolveHumanAudioUrl(text, pack);
+      if (humanUrl) {
+        playAudioClip(humanUrl, rateOverride, onDone, () => speakBrowserTTS(text, rateOverride, onDone));
+        return;
+      }
+      speakBrowserTTS(text, rateOverride, onDone);
+    }
+
+    function playQuestion(question, rateOverride, onDone) {
+      if (activeCapture?.stopping) return;
+      cancelCupCapture();
+      const id = String(question.id).padStart(2, "0");
+      const source = `./audio/profe/pregunta-${id}.mp3`;
+      playAudioClip(source, rateOverride, onDone, () => {
+        showToast("No se pudo reproducir el audio. Usando voz del navegador.");
+        speakBrowserTTS(question.q, rateOverride, onDone);
+      });
     }
 
     function shadowRepeat(text, times = 3) {
@@ -4174,6 +4328,7 @@
       btn.addEventListener("click", () => {
         sfx.pop();
         state.speechRate = Number(btn.dataset.rate);
+        if (questionAudio) questionAudio.playbackRate = state.speechRate;
         persist();
         document.querySelectorAll(".speed-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       });
