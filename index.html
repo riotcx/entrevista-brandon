@@ -1914,7 +1914,10 @@
               <h2 style="margin:0; font-size:1.12rem;">Ojo de Halcón · Las 15 Preguntas y Respuestas Juntas</h2>
               <p class="es-line" style="margin:2px 0 0; font-size:0.82rem;">Vista compacta completa (240 palabras en tus 15 respuestas) para ver todo el examen de una sola mirada.</p>
             </div>
-            <span class="badge badge-solid" id="hawk-mastery-badge">★ 0 / 15</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm" id="hawk-history-btn" title="Ver historial completo y análisis en Mi Perfil">Historial: 0 →</button>
+              <span class="badge badge-solid" id="hawk-mastery-badge">★ 0 / 15</span>
+            </div>
           </div>
           <div class="row-between">
             <div class="hawk-modes" role="group" aria-label="Modo de vista compacta">
@@ -1936,6 +1939,7 @@
             <div class="row" style="gap:8px;">
               <span class="badge badge-lime"><span class="speaking-dot"></span> <span id="hawk-rec-label">Grabando #1</span></span>
               <span class="badge badge-solid" id="hawk-rec-pct">0% · 0/0 pal.</span>
+              <span class="badge badge-lime" id="hawk-rec-saved" hidden>✓ 1 guardada en historial</span>
             </div>
             <div class="row" style="gap:6px;">
               <button type="button" class="btn btn-sm" id="hawk-rec-reset">↺ Reiniciar</button>
@@ -3155,7 +3159,7 @@
 
     function selectTab(targetTab, moveFocus = false, silent = false) {
       if (targetTab.id !== "tab-cup" && !activeCapture?.stopping) cancelCupCapture();
-      if (targetTab.id !== "tab-hawk" && typeof hawkRec !== "undefined" && hawkRec.active) stopHawkRec(false);
+      if (targetTab.id !== "tab-hawk" && typeof hawkRec !== "undefined" && hawkRec.active) stopHawkRec(true);
       stopSpeech();
       if (!silent) sfx.pop();
       tabs.forEach((tab, idx) => {
@@ -3311,6 +3315,17 @@
     }
 
     const MAX_MIC_ATTEMPTS = 2000;
+    const MIC_SOURCE_LABELS = {
+      "cup": "Misión Vaso",
+      "cup-exam": "Entrevista Final",
+      "cup-rematch": "Revancha",
+      "cup-confidence": "Escalera",
+      "hawk-marathon": "Ojo de Halcón · Corrida",
+      "hawk-single": "Ojo de Halcón · Práctica"
+    };
+    function getMicSourceLabel(source) {
+      return MIC_SOURCE_LABELS[source] || "Misión Vaso";
+    }
 
     function appendMicAttempt(attempt) {
       let next = [...loadMicHistory(), attempt];
@@ -3411,7 +3426,7 @@
       const { ordered, rows, globalAvg, metTarget, weak, topMissed } = computeMicAnalytics();
 
       if (!ordered.length) {
-        host.innerHTML = `<p class="es-line" style="margin:0;">Cuando presiones <strong>Terminar y evaluar</strong> en el micrófono, cada intento se guardará automáticamente aquí para analizar tu evolución por pregunta y palabras a mejorar.</p>`;
+        host.innerHTML = `<p class="es-line" style="margin:0;">Cada grabación de micrófono en <strong>Misión Vaso</strong> o en <strong>Ojo de Halcón</strong> (de corrida o una por una) se guarda automáticamente aquí para analizar tu evolución por pregunta y palabras a mejorar.</p>`;
         return;
       }
 
@@ -3449,9 +3464,10 @@
       const recentHtml = recent.map((rec, i) => {
         const { words } = compareAnswer(rec.reference, rec.transcript);
         const missing = words.filter(w => !w.matched).map(w => w.text);
+        const srcLabel = getMicSourceLabel(rec.source);
         return `<div class="attempt-log-item">
           <div class="row-between">
-            <div><span class="badge ${rec.score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${rec.score}%</span> <strong>#${rec.questionId} · T${rec.topic}</strong> <span class="es-line">${dateFmt.format(new Date(rec.date))}</span></div>
+            <div><span class="badge ${rec.score >= ORAL_TARGET ? "badge-lime" : "badge-solid"}">${rec.score}%</span> <strong>#${rec.questionId} · T${rec.topic}</strong> <span class="badge" style="font-size:0.7rem; padding:2px 7px;">${srcLabel}</span> <span class="es-line">${dateFmt.format(new Date(rec.date))}</span></div>
             <span class="es-line">#${ordered.length - i}</span>
           </div>
           <div class="es-line" style="margin-top:3px;">Dijiste: <em>"${rec.transcript || "(vacío)"}"</em></div>
@@ -3506,6 +3522,10 @@
       const count = micHistory.length;
       document.getElementById("mic-history-count").textContent = count === 1 ? "1 intento guardado" : `${count} intentos guardados`;
       document.getElementById("download-mic-history").disabled = !count;
+      const hawkHistBtn = document.getElementById("hawk-history-btn");
+      if (hawkHistBtn) {
+        hawkHistBtn.textContent = count === 1 ? "Historial: 1 intento →" : `Historial: ${count} intentos →`;
+      }
       renderMicAnalytics();
     }
 
@@ -3546,6 +3566,7 @@
         const pending = words.filter(word => !word.matched).map(word => word.text);
         lines.push(
           "", `### Intento ${index + 1} · Tópico ${attempt.topic} · Pregunta ${attempt.questionId} (${attempt.score}%)`, "",
+          `- Modo: ${getMicSourceLabel(attempt.source)}`,
           `- Fecha: ${dateFormat.format(new Date(attempt.date))} (${attempt.date})`,
           `- Coincidencia de palabras: ${attempt.score}%`,
           "", "**Pregunta**", "", literal(attempt.question),
@@ -4418,7 +4439,8 @@
           question: question.q,
           reference: question.a,
           transcript,
-          score
+          score,
+          source: practiceRun ? `cup-${practiceRun.kind}` : "cup"
         },
         feedback,
         xp,
@@ -4909,9 +4931,12 @@
       lit: [],
       cursor: 0,
       lastTranscript: "",
+      carriedTranscript: "",
       advanceTimer: null,
+      commitTimer: null,
       restarting: false,
-      scoredCurrent: false
+      scoredCurrent: false,
+      sessionSaved: 0
     };
 
     const HAWK_STOPWORDS = new Set(["a", "an", "the", "to", "in", "at", "of", "and", "is", "am", "my", "i", "it", "for", "on", "we", "by", "as"]);
@@ -4988,6 +5013,71 @@
       return { lit: nextLit, guide, litCount, pct };
     }
 
+    function computeHawkCurrentPct(qObj) {
+      const litCount = hawkRec.lit.filter(Boolean).length;
+      const total = hawkRec.tokens.length || 1;
+      const litPct = Math.round((litCount / total) * 100);
+      const transcript = (hawkRec.lastTranscript || "").trim();
+      const cmpPct = qObj && transcript
+        ? Math.round((100 * compareAnswer(qObj.a, transcript).matches) / Math.max(1, total))
+        : 0;
+      return { litCount, total, pct: Math.max(litPct, cmpPct), transcript };
+    }
+
+    function updateHawkRecSavedBadge() {
+      const badge = document.getElementById("hawk-rec-saved");
+      if (!badge) return;
+      if (hawkRec.sessionSaved > 0) {
+        badge.hidden = false;
+        badge.textContent = hawkRec.sessionSaved === 1
+          ? "✓ 1 guardada en historial"
+          : `✓ ${hawkRec.sessionSaved} guardadas en historial`;
+      } else {
+        badge.hidden = true;
+      }
+    }
+
+    function flushHawkCurrentRow() {
+      if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
+      if (!hawkRec.qId || hawkRec.scoredCurrent) return false;
+      const qObj = QUESTIONS.find(x => x.id === hawkRec.qId);
+      if (!qObj) return false;
+      const { pct, transcript } = computeHawkCurrentPct(qObj);
+      if (pct <= 0 && !transcript) return false;
+      hawkRec.scoredCurrent = true;
+      commitHawkRowScore(qObj.id, pct, transcript, hawkRec.marathon ? "hawk-marathon" : "hawk-single");
+      return true;
+    }
+
+    function commitCurrentHawkAndMaybeAdvance() {
+      if (!hawkRec.active || !hawkRec.qId || hawkRec.scoredCurrent) return;
+      const qId = hawkRec.qId;
+      const qObj = QUESTIONS.find(x => x.id === qId);
+      const { pct } = computeHawkCurrentPct(qObj);
+      const saved = flushHawkCurrentRow();
+      if (!saved) return;
+      if (hawkRec.marathon) {
+        const idx = QUESTIONS.findIndex(q => q.id === qId);
+        if (idx >= 0 && idx < QUESTIONS.length - 1) {
+          hawkRec.advanceTimer = setTimeout(() => {
+            if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(QUESTIONS[idx + 1].id);
+          }, 700);
+        } else {
+          hawkRec.advanceTimer = setTimeout(() => {
+            stopHawkRec(false);
+            sfx.fanfare();
+            spawnConfetti();
+            showToast("¡MARATÓN 15/15 COMPLETADO! Todo guardado en tu historial.");
+          }, 700);
+        }
+      } else {
+        const liveEl = document.getElementById("hawk-rec-live");
+        if (liveEl) {
+          liveEl.textContent = `✓ #${qId} guardada en historial (${pct}%) · Puedes pasar a la siguiente, reiniciar o detener.`;
+        }
+      }
+    }
+
     function paintHawkLiveRow() {
       if (!hawkRec.active || !hawkRec.qId) return;
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${hawkRec.qId}"]`);
@@ -5002,43 +5092,37 @@
         sp.classList.toggle("hw-cloze", isCloze && !isLit);
       });
 
-      const litCount = hawkRec.lit.filter(Boolean).length;
-      const total = hawkRec.tokens.length || 1;
-      const pct = Math.round((litCount / total) * 100);
+      const qObj = QUESTIONS.find(x => x.id === hawkRec.qId);
+      const { litCount, total, pct, transcript } = computeHawkCurrentPct(qObj);
       document.getElementById("hawk-rec-pct").textContent = `${pct}% · ${litCount}/${total} pal.`;
       document.getElementById("hawk-rec-fill").style.width = `${pct}%`;
       const liveEl = document.getElementById("hawk-rec-live");
-      liveEl.textContent = hawkRec.lastTranscript
-        ? `Escuchado: "${hawkRec.lastTranscript}"`
-        : "Habla en inglés ahora — cada palabra se iluminará en vivo...";
+      if (!hawkRec.scoredCurrent) {
+        liveEl.textContent = transcript
+          ? `Escuchado: "${transcript}"`
+          : "Habla en inglés ahora — cada palabra se iluminará y guardará en tu historial...";
+      }
 
       const cleared = pct >= ORAL_TARGET || (hawkRec.lit[total - 1] && pct >= 80);
-      row.classList.toggle("is-cleared", cleared);
+      row.classList.toggle("is-cleared", cleared || hawkRec.scoredCurrent);
       if (cleared && !hawkRec.scoredCurrent) {
-        hawkRec.scoredCurrent = true;
-        commitHawkRowScore(hawkRec.qId, pct, hawkRec.lastTranscript);
-        if (hawkRec.marathon) {
-          const idx = QUESTIONS.findIndex(q => q.id === hawkRec.qId);
-          if (idx >= 0 && idx < QUESTIONS.length - 1) {
-            hawkRec.advanceTimer = setTimeout(() => {
-              if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(QUESTIONS[idx + 1].id);
-            }, 850);
-          } else {
-            hawkRec.advanceTimer = setTimeout(() => {
-              stopHawkRec(false);
-              sfx.fanfare();
-              spawnConfetti();
-              showToast("¡MARATÓN 15/15 COMPLETADO EN VIVO!");
-            }, 850);
-          }
+        if (pct >= 100) {
+          if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
+          commitCurrentHawkAndMaybeAdvance();
+        } else if (!hawkRec.commitTimer) {
+          hawkRec.commitTimer = setTimeout(() => {
+            hawkRec.commitTimer = null;
+            commitCurrentHawkAndMaybeAdvance();
+          }, 500);
         }
       }
     }
 
-    function commitHawkRowScore(qId, pct, transcript) {
+    function commitHawkRowScore(qId, pct, transcript, source = null) {
       const q = QUESTIONS.find(x => x.id === qId);
       if (!q || (pct <= 0 && !String(transcript || "").trim())) return;
       const xp = Math.round((pct * 20) / 100);
+      const attemptSource = source || (hawkRec.marathon ? "hawk-marathon" : "hawk-single");
       const draft = {
         attempt: {
           date: new Date().toISOString(),
@@ -5047,20 +5131,27 @@
           question: q.q,
           reference: q.a,
           transcript: transcript || "",
-          score: pct
+          score: pct,
+          source: attemptSource
         },
         xp
       };
+      if (pct >= 80) {
+        state.streak++;
+        if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+      }
       appendMicAttempt(draft.attempt);
       if (pct >= ORAL_TARGET) mastered.add(q.id);
       const { previousLevel, level, rewards } = applySpokenResults([draft]);
+      hawkRec.sessionSaved++;
+      updateHawkRecSavedBadge();
       if (level.lv !== previousLevel.lv) {
         sfx.fanfare();
         spawnConfetti();
         showToast(`¡SUBISTE A NVL ${level.lv}: ${level.name}!`, rewards);
       } else {
         sfx.win();
-        showToast(`#${q.id} iluminada al ${pct}%${xp ? ` (+${xp} XP)` : ""}`, rewards);
+        showToast(`✓ #${q.id} guardada en historial (${pct}%)${xp ? ` · +${xp} XP` : ""}`, rewards);
       }
       // Update score badge on this row without destroying live spans
       const scorePill = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${qId}"] .hawk-score-pill`);
@@ -5074,6 +5165,7 @@
 
     function switchHawkRecRow(qId) {
       if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
+      if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
       const q = QUESTIONS.find(x => x.id === qId);
       if (!q) return;
       hawkRec.qId = q.id;
@@ -5081,6 +5173,7 @@
       hawkRec.lit = hawkRec.tokens.map(() => false);
       hawkRec.cursor = 0;
       hawkRec.lastTranscript = "";
+      hawkRec.carriedTranscript = "";
       hawkRec.scoredCurrent = false;
 
       document.getElementById("hawk-rec-label").textContent = hawkRec.marathon ? `Maratón · #${q.id} / 15` : `Grabando #${q.id}`;
@@ -5091,6 +5184,7 @@
         nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
       }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
+      updateHawkRecSavedBadge();
 
       renderHawkEye();
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
@@ -5131,7 +5225,8 @@
         for (let i = 0; i < event.results.length; i++) {
           combined += pickBestSpeechAlternative(event.results[i], refText) + " ";
         }
-        hawkRec.lastTranscript = combined.trim();
+        const chunk = combined.trim();
+        hawkRec.lastTranscript = [hawkRec.carriedTranscript, chunk].filter(Boolean).join(" ").trim();
         const aligned = alignHawkProgress(hawkRec.tokens, hawkRec.lit, hawkRec.lastTranscript);
         hawkRec.lit = aligned.lit;
         hawkRec.cursor = aligned.guide;
@@ -5150,7 +5245,8 @@
 
       rec.onend = () => {
         if (!hawkRec.active || hawkRec.restarting || hawkRec.recognition !== rec) return;
-        // Auto-resume seamlessly if Web Speech hit its browser silence timeout
+        // Preserve spoken transcript across browser silence auto-resumes on the same row
+        hawkRec.carriedTranscript = hawkRec.lastTranscript;
         setTimeout(() => {
           if (hawkRec.active && !hawkRec.restarting && hawkRec.recognition === rec) {
             try { rec.start(); } catch (_) {}
@@ -5178,7 +5274,9 @@
       }
       stopSpeech();
       cancelCupCapture();
-      if (hawkRec.active) stopHawkRec(false);
+      const wasActive = hawkRec.active;
+      if (wasActive) stopHawkRec(true);
+      const carrySaved = wasActive ? hawkRec.sessionSaved : 0;
 
       sfx.pop();
       hawkRec.active = true;
@@ -5190,7 +5288,9 @@
       hawkRec.lit = hawkRec.tokens.map(() => false);
       hawkRec.cursor = 0;
       hawkRec.lastTranscript = "";
+      hawkRec.carriedTranscript = "";
       hawkRec.scoredCurrent = false;
+      hawkRec.sessionSaved = carrySaved;
 
       document.getElementById("hawk-rec-bar").hidden = false;
       document.getElementById("hawk-rec-all-btn").textContent = "■ Detener grabación";
@@ -5202,6 +5302,7 @@
         nextHawkBtn.textContent = qIdx < QUESTIONS.length - 1 ? "✓ Guardar y siguiente →" : "✓ Guardar y terminar";
       }
       document.getElementById("hawk-rec-reveal").style.display = hawkMode === "test" ? "" : "none";
+      updateHawkRecSavedBadge();
 
       renderHawkEye();
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
@@ -5212,35 +5313,27 @@
 
     function stopHawkRec(savePartial = true) {
       if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
+      if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
       const wasActive = hawkRec.active;
-      const qId = hawkRec.qId;
-      const litCount = hawkRec.lit.filter(Boolean).length;
-      const total = hawkRec.tokens.length || 1;
-      const pct = Math.round((litCount / total) * 100);
-      const transcript = hawkRec.lastTranscript;
-      const alreadyScored = hawkRec.scoredCurrent;
-
-      hawkRec.active = false;
-      hawkRec.marathon = false;
-      hawkRec.qId = null;
-      hawkRec.restarting = false;
       if (hawkRec.recognition) {
         const rec = hawkRec.recognition;
         hawkRec.recognition = null;
         try { rec.abort(); } catch (_) {}
       }
+      if (wasActive && savePartial) {
+        flushHawkCurrentRow();
+      }
+
+      hawkRec.active = false;
+      hawkRec.marathon = false;
+      hawkRec.qId = null;
+      hawkRec.restarting = false;
+      hawkRec.carriedTranscript = "";
       const bar = document.getElementById("hawk-rec-bar");
       if (bar) bar.hidden = true;
       const allBtn = document.getElementById("hawk-rec-all-btn");
       if (allBtn) allBtn.textContent = "● Grabar en vivo (15)";
 
-      if (wasActive && savePartial && !alreadyScored && qId && (pct > 0 || String(transcript || "").trim())) {
-        const qObj = QUESTIONS.find(x => x.id === qId);
-        const cmpPct = qObj && transcript?.trim()
-          ? Math.round((100 * compareAnswer(qObj.a, transcript).matches) / Math.max(1, total))
-          : 0;
-        commitHawkRowScore(qId, Math.max(pct, cmpPct), transcript);
-      }
       if (wasActive) renderHawkEye();
     }
 
@@ -5266,7 +5359,7 @@
 
     function startHawkAutoplay() {
       if (hawkAutoplay.active) { stopHawkAutoplay(true); return; }
-      if (hawkRec.active) stopHawkRec(false);
+      if (hawkRec.active) stopHawkRec(true);
       sfx.draw();
       stopSpeech();
       hawkAutoplay.active = true;
@@ -5344,7 +5437,7 @@
           const bestPill = best != null ? `<span class="hawk-score-pill ${best >= ORAL_TARGET ? "hit" : ""}">${best}%</span>` : `<span class="hawk-score-pill" style="display:none;"></span>`;
 
           const row = document.createElement("div");
-          row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "") + (isRecRow ? " is-recording" : "");
+          row.className = "hawk-row" + (hawkMode === "answers" ? " only-ans" : "") + (isDone ? " is-mastered" : "") + (isPlaying ? " is-playing" : "") + (isRecRow ? " is-recording" : "") + (isRecRow && hawkRec.scoredCurrent ? " is-cleared" : "");
           row.dataset.qid = q.id;
 
           const qHtml = hawkMode === "answers"
@@ -5386,8 +5479,8 @@
 
           row.querySelector(`[data-hrec="${q.id}"]`).addEventListener("click", () => startHawkRec(q.id));
           const qBtn = row.querySelector(`[data-hq="${q.id}"]`);
-          if (qBtn) qBtn.addEventListener("click", () => { if (hawkRec.active) stopHawkRec(false); stopHawkAutoplay(false); playQuestion(q); });
-          row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { if (hawkRec.active) stopHawkRec(false); stopHawkAutoplay(false); speak(q.a); });
+          if (qBtn) qBtn.addEventListener("click", () => { if (hawkRec.active) stopHawkRec(true); stopHawkAutoplay(false); playQuestion(q); });
+          row.querySelector(`[data-ha="${q.id}"]`).addEventListener("click", () => { if (hawkRec.active) stopHawkRec(true); stopHawkAutoplay(false); speak(q.a); });
           row.querySelector(`[data-hm="${q.id}"]`).addEventListener("click", () => {
             if (mastered.has(q.id)) { mastered.delete(q.id); sfx.soft(); persist(); }
             else { mastered.add(q.id); sfx.win(); addXP(25, `Pregunta #${q.id} dominada`); }
@@ -5435,11 +5528,13 @@
     });
     document.getElementById("hawk-pron").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
     document.getElementById("hawk-es").addEventListener("change", () => { sfx.pop(); renderHawkEye(); if (hawkRec.active) paintHawkLiveRow(); });
+    document.getElementById("hawk-history-btn")?.addEventListener("click", openProfilePage);
     document.getElementById("hawk-autoplay-btn").addEventListener("click", startHawkAutoplay);
     document.getElementById("hawk-rec-all-btn").addEventListener("click", () => startHawkRec(null));
     document.getElementById("hawk-rec-stop").addEventListener("click", () => { sfx.pop(); stopHawkRec(true); });
     document.getElementById("hawk-rec-reset").addEventListener("click", () => {
       if (!hawkRec.active || !hawkRec.qId) return;
+      flushHawkCurrentRow();
       sfx.pop();
       switchHawkRecRow(hawkRec.qId);
     });
@@ -5455,26 +5550,15 @@
       const curId = hawkRec.qId;
       const idx = QUESTIONS.findIndex(q => q.id === curId);
       if (idx >= 0 && idx < QUESTIONS.length - 1) {
-        if (!hawkRec.scoredCurrent) {
-          const litCount = hawkRec.lit.filter(Boolean).length;
-          const total = hawkRec.tokens.length || 1;
-          const litPct = Math.round((litCount / total) * 100);
-          const transcript = hawkRec.lastTranscript || "";
-          const qObj = QUESTIONS[idx];
-          const cmpPct = qObj && transcript.trim()
-            ? Math.round((100 * compareAnswer(qObj.a, transcript).matches) / Math.max(1, total))
-            : 0;
-          const finalPct = Math.max(litPct, cmpPct);
-          if (finalPct > 0 || transcript.trim()) {
-            hawkRec.scoredCurrent = true;
-            commitHawkRowScore(curId, finalPct, transcript);
-          }
-        }
+        flushHawkCurrentRow();
         sfx.draw();
         switchHawkRecRow(QUESTIONS[idx + 1].id);
       } else {
         stopHawkRec(true);
       }
+    });
+    window.addEventListener("pagehide", () => {
+      if (hawkRec.active) flushHawkCurrentRow();
     });
     document.getElementById("hawk-copy-btn").addEventListener("click", async () => {
       sfx.pop();
