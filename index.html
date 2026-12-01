@@ -6471,26 +6471,36 @@
       const { pct } = computeHawkCurrentPct(qObj);
       const saved = flushHawkCurrentRow();
       if (!saved) return;
-      if (hawkRec.marathon) {
-        const queue = getHawkQueue();
-        const idx = queue.indexOf(qId);
-        if (idx >= 0 && idx < queue.length - 1) {
-          hawkRec.advanceTimer = setTimeout(() => {
-            if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(queue[idx + 1]);
-          }, 850);
-        } else {
-          hawkRec.advanceTimer = setTimeout(() => {
-            stopHawkRec(false);
-            sfx.fanfare();
-            spawnConfetti();
-            showToast(`¡MARATÓN ${queue.length}/${queue.length} COMPLETADO! Todo guardado en tu historial.`);
-          }, 850);
-        }
-      } else {
-        const liveEl = document.getElementById("hawk-rec-live");
+
+      // Pause mic cleanly while celebrating/transitioning so nothing bleeds into next question
+      if (hawkRec.recognition) {
+        hawkRec.restarting = true;
+        const oldRec = hawkRec.recognition;
+        hawkRec.recognition = null;
+        try { oldRec.abort(); } catch (_) {}
+      }
+
+      const queue = getHawkQueue();
+      const idx = queue.indexOf(qId);
+      const liveEl = document.getElementById("hawk-rec-live");
+      if (idx >= 0 && idx < queue.length - 1) {
+        const nextId = queue[idx + 1];
         if (liveEl) {
-          liveEl.textContent = `✓ #${qId} guardada en historial (${pct}%) · Puedes pasar a la siguiente, reiniciar o detener.`;
+          liveEl.textContent = `✓ #${qId} guardada en historial (${pct}%) · Continuando automáticamente a #${nextId}…`;
         }
+        hawkRec.advanceTimer = setTimeout(() => {
+          if (hawkRec.active) switchHawkRecRow(nextId);
+        }, 850);
+      } else {
+        if (liveEl) {
+          liveEl.textContent = `✓ #${qId} guardada en historial (${pct}%) · ¡Última pregunta completada!`;
+        }
+        hawkRec.advanceTimer = setTimeout(() => {
+          stopHawkRec(false);
+          sfx.fanfare();
+          spawnConfetti();
+          showToast(`¡LISTA COMPLETADA (${queue.length}/${queue.length})! Todo guardado en tu historial.`);
+        }, 850);
       }
     }
 
@@ -6501,14 +6511,11 @@
       const labelEl = document.getElementById("hawk-rec-label");
       const replayBtn = document.getElementById("hawk-rec-replay");
       if (labelEl) {
+        const pos = qIdx >= 0 ? ` (${qIdx + 1}/${queue.length})` : "";
         if (hawkRec.asking) {
-          labelEl.textContent = hawkRec.marathon
-            ? `🔊 Profe preguntando #${hawkRec.qId} (${qIdx + 1}/${queue.length})…`
-            : `🔊 Profe preguntando #${hawkRec.qId}…`;
+          labelEl.textContent = `🔊 Profe preguntando #${hawkRec.qId}${pos}…`;
         } else {
-          labelEl.textContent = hawkRec.marathon
-            ? `● Tu turno · #${hawkRec.qId} (${qIdx + 1}/${queue.length})`
-            : `● Tu turno · #${hawkRec.qId}`;
+          labelEl.textContent = `● Tu turno · #${hawkRec.qId}${pos}`;
         }
       }
       if (replayBtn) {
