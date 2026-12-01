@@ -2576,6 +2576,10 @@
               <span class="badge badge-lime" id="hawk-rec-saved" hidden>✓ 1 guardada en historial</span>
             </div>
             <div class="row" style="gap:6px;">
+              <label class="toggle-label" style="font-size:0.76rem; padding:4px 8px;" title="El profe pregunta en inglés primero y al terminar se abre tu micrófono">
+                <input type="checkbox" id="hawk-ask-first" checked> Profe pregunta
+              </label>
+              <button type="button" class="btn btn-sm" id="hawk-rec-replay" title="Escuchar al profe preguntar otra vez">▶ Profe</button>
               <button type="button" class="btn btn-sm" id="hawk-rec-reset">↺ Reiniciar</button>
               <button type="button" class="btn btn-sm btn-soft" id="hawk-rec-reveal">Revelar</button>
               <button type="button" class="btn btn-sm btn-primary" id="hawk-rec-next">Siguiente →</button>
@@ -4346,6 +4350,7 @@
           if (window._currentUtterance !== u) return;
           setAudioStatus(false);
           window._currentUtterance = null;
+          if (onDone) onDone();
         };
         window._currentUtterance = u;
         speechSynthesis.speak(u);
@@ -6301,6 +6306,10 @@
     const hawkRec = {
       active: false,
       marathon: false,
+      asking: false,
+      askFirst: true,
+      promptRunId: 0,
+      promptGuardTimer: null,
       qId: null,
       queue: [],
       recognition: null,
@@ -6468,14 +6477,14 @@
         if (idx >= 0 && idx < queue.length - 1) {
           hawkRec.advanceTimer = setTimeout(() => {
             if (hawkRec.active && hawkRec.marathon) switchHawkRecRow(queue[idx + 1]);
-          }, 700);
+          }, 850);
         } else {
           hawkRec.advanceTimer = setTimeout(() => {
             stopHawkRec(false);
             sfx.fanfare();
             spawnConfetti();
             showToast(`¡MARATÓN ${queue.length}/${queue.length} COMPLETADO! Todo guardado en tu historial.`);
-          }, 700);
+          }, 850);
         }
       } else {
         const liveEl = document.getElementById("hawk-rec-live");
@@ -6485,7 +6494,30 @@
       }
     }
 
-    function paintHawkLiveRow() {
+    function updateHawkRecLabel() {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      const queue = getHawkQueue();
+      const qIdx = queue.indexOf(hawkRec.qId);
+      const labelEl = document.getElementById("hawk-rec-label");
+      const replayBtn = document.getElementById("hawk-rec-replay");
+      if (labelEl) {
+        if (hawkRec.asking) {
+          labelEl.textContent = hawkRec.marathon
+            ? `🔊 Profe preguntando #${hawkRec.qId} (${qIdx + 1}/${queue.length})…`
+            : `🔊 Profe preguntando #${hawkRec.qId}…`;
+        } else {
+          labelEl.textContent = hawkRec.marathon
+            ? `● Tu turno · #${hawkRec.qId} (${qIdx + 1}/${queue.length})`
+            : `● Tu turno · #${hawkRec.qId}`;
+        }
+      }
+      if (replayBtn) {
+        replayBtn.textContent = hawkRec.asking ? "⏭ Hablar ya" : "▶ Profe";
+        replayBtn.title = hawkRec.asking ? "Saltar audio del profe y abrir micrófono ahora" : "Escuchar la pregunta del profe otra vez";
+      }
+    }
+
+    function paintHawkLiveRow(fromSpeech = false) {
       if (!hawkRec.active || !hawkRec.qId) return;
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${hawkRec.qId}"]`);
       if (!row) return;
@@ -6504,23 +6536,48 @@
       document.getElementById("hawk-rec-pct").textContent = `${pct}% · ${litCount}/${total} pal.`;
       document.getElementById("hawk-rec-fill").style.width = `${pct}%`;
       const liveEl = document.getElementById("hawk-rec-live");
-      if (!hawkRec.scoredCurrent) {
-        liveEl.textContent = transcript
-          ? `Escuchado: "${transcript}"`
-          : "Habla en inglés ahora — cada palabra se iluminará y guardará en tu historial...";
+
+      if (hawkRec.asking) {
+        if (liveEl) {
+          liveEl.textContent = hawkMode === "test" && !hawkRevealed.has(hawkRec.qId)
+            ? `🔊 Escucha la pregunta #${hawkRec.qId} del profe… tu micrófono se abrirá automáticamente al terminar.`
+            : `🔊 Profe: "${qObj?.q || ""}" — tu micrófono se abrirá automáticamente al terminar...`;
+        }
+        return;
       }
 
-      const cleared = pct >= ORAL_TARGET || (hawkRec.lit[total - 1] && pct >= 80);
+      const lastWordLit = Boolean(hawkRec.lit[total - 1]);
+      const cleared = pct >= ORAL_TARGET || (lastWordLit && pct >= 80);
       row.classList.toggle("is-cleared", cleared || hawkRec.scoredCurrent);
+
+      if (!hawkRec.scoredCurrent) {
+        if (cleared && pct < 100 && transcript) {
+          liveEl.textContent = lastWordLit
+            ? `Escuchado: "${transcript}" · ✓ Guardando tras pausa (${pct}%)...`
+            : `Escuchado: "${transcript}" · ⏳ Termina la última palabra (esperando 2,8 s de silencio)...`;
+        } else {
+          liveEl.textContent = transcript
+            ? `Escuchado: "${transcript}"`
+            : "● Tu turno: responde en inglés ahora — cada palabra se iluminará y guardará en tu historial...";
+        }
+      }
+
       if (cleared && !hawkRec.scoredCurrent) {
         if (pct >= 100) {
           if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
-          commitCurrentHawkAndMaybeAdvance();
-        } else if (!hawkRec.commitTimer) {
           hawkRec.commitTimer = setTimeout(() => {
             hawkRec.commitTimer = null;
             commitCurrentHawkAndMaybeAdvance();
-          }, 500);
+          }, 450);
+        } else if (fromSpeech || !hawkRec.commitTimer) {
+          // Debounce silence wait on every speech event so Brandon can ALWAYS finish the final word(s)
+          // (e.g. "I am organized and responsible.") without ever being cut off early at 92%.
+          if (hawkRec.commitTimer) clearTimeout(hawkRec.commitTimer);
+          const waitMs = lastWordLit ? 1500 : 2800;
+          hawkRec.commitTimer = setTimeout(() => {
+            hawkRec.commitTimer = null;
+            commitCurrentHawkAndMaybeAdvance();
+          }, waitMs);
         }
       }
     }
@@ -6583,9 +6640,51 @@
       document.getElementById("hawk-mastery-badge").textContent = `★ ${mastered.size} / 15`;
     }
 
+    function askThenListenHawkRow(q, forceAsk = null) {
+      if (!hawkRec.active || !q) return;
+      if (hawkRec.promptGuardTimer) { clearTimeout(hawkRec.promptGuardTimer); hawkRec.promptGuardTimer = null; }
+      const myPrompt = ++hawkRec.promptRunId;
+
+      // Always mute/stop mic BEFORE the teacher speaks so speakers never bleed into the transcript
+      if (hawkRec.recognition) {
+        hawkRec.restarting = true;
+        const oldRec = hawkRec.recognition;
+        hawkRec.recognition = null;
+        try { oldRec.abort(); } catch (_) {}
+      }
+
+      const shouldAsk = forceAsk !== null ? forceAsk : Boolean(hawkRec.askFirst);
+      const openMic = (withBeep = true) => {
+        if (!hawkRec.active || hawkRec.promptRunId !== myPrompt || hawkRec.qId !== q.id) return;
+        if (hawkRec.promptGuardTimer) { clearTimeout(hawkRec.promptGuardTimer); hawkRec.promptGuardTimer = null; }
+        hawkRec.asking = false;
+        hawkRec.restarting = false;
+        if (withBeep) sfx.pop();
+        updateHawkRecLabel();
+        paintHawkLiveRow(false);
+        launchHawkRecognition();
+      };
+
+      if (!shouldAsk) {
+        hawkRec.asking = false;
+        setTimeout(() => openMic(false), 120);
+        return;
+      }
+
+      hawkRec.asking = true;
+      updateHawkRecLabel();
+      paintHawkLiveRow(false);
+      // Safety guard in case an audio clip fails silently without triggering ended/error
+      hawkRec.promptGuardTimer = setTimeout(() => openMic(true), 11000);
+      playQuestion(q, state.speechRate, () => {
+        setTimeout(() => openMic(true), 180);
+      });
+    }
+
     function switchHawkRecRow(qId) {
       if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
       if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
+      if (hawkRec.promptGuardTimer) { clearTimeout(hawkRec.promptGuardTimer); hawkRec.promptGuardTimer = null; }
       const q = QUESTIONS.find(x => x.id === qId);
       if (!q) return;
       hawkRec.qId = q.id;
@@ -6598,9 +6697,6 @@
 
       const queue = getHawkQueue();
       const qIdx = queue.indexOf(q.id);
-      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon
-        ? `Maratón · #${q.id} (${qIdx + 1}/${queue.length})`
-        : `Grabando #${q.id}`;
       const nextHawkBtn = document.getElementById("hawk-rec-next");
       if (nextHawkBtn) {
         nextHawkBtn.style.display = "";
@@ -6612,17 +6708,7 @@
       renderHawkEye();
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
       if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
-      paintHawkLiveRow();
-
-      // Restart SpeechRecognition cleanly so the new row starts with a fresh transcript buffer
-      if (hawkRec.recognition) {
-        hawkRec.restarting = true;
-        try { hawkRec.recognition.abort(); } catch (_) {}
-        setTimeout(() => {
-          hawkRec.restarting = false;
-          if (hawkRec.active) launchHawkRecognition();
-        }, 120);
-      }
+      askThenListenHawkRow(q);
     }
 
     function launchHawkRecognition() {
@@ -6642,7 +6728,7 @@
       if (currentQ) attachSpeechGrammar(rec, currentQ.a);
 
       rec.onresult = event => {
-        if (!hawkRec.active || hawkRec.recognition !== rec) return;
+        if (!hawkRec.active || hawkRec.asking || hawkRec.recognition !== rec) return;
         const refText = QUESTIONS.find(x => x.id === hawkRec.qId)?.a || "";
         let combined = "";
         for (let i = 0; i < event.results.length; i++) {
@@ -6654,7 +6740,7 @@
         const aligned = alignHawkProgress(hawkRec.tokens, hawkRec.lit, hawkRec.lastTranscript);
         hawkRec.lit = aligned.lit;
         hawkRec.cursor = aligned.guide;
-        paintHawkLiveRow();
+        paintHawkLiveRow(true);
       };
 
       rec.onerror = event => {
@@ -6668,11 +6754,11 @@
       };
 
       rec.onend = () => {
-        if (!hawkRec.active || hawkRec.restarting || hawkRec.recognition !== rec) return;
+        if (!hawkRec.active || hawkRec.asking || hawkRec.restarting || hawkRec.recognition !== rec) return;
         // Preserve spoken transcript across browser silence auto-resumes on the same row
         hawkRec.carriedTranscript = hawkRec.lastTranscript;
         setTimeout(() => {
-          if (hawkRec.active && !hawkRec.restarting && hawkRec.recognition === rec) {
+          if (hawkRec.active && !hawkRec.asking && !hawkRec.restarting && hawkRec.recognition === rec) {
             try { rec.start(); } catch (_) {}
           }
         }, 150);
@@ -6705,6 +6791,8 @@
       sfx.pop();
       hawkRec.active = true;
       hawkRec.marathon = singleQId === null;
+      const askChk = document.getElementById("hawk-ask-first");
+      hawkRec.askFirst = askChk ? askChk.checked : true;
       const filtered = getHawkFilteredQuestions();
       const filteredIds = filtered.length ? filtered.map(x => x.id) : QUESTIONS.map(x => x.id);
       hawkRec.queue = singleQId === null
@@ -6725,9 +6813,6 @@
       document.getElementById("hawk-rec-all-btn").textContent = "■ Detener grabación";
       const queue = getHawkQueue();
       const qIdx = queue.indexOf(q.id);
-      document.getElementById("hawk-rec-label").textContent = hawkRec.marathon
-        ? `Maratón · #${q.id} (${qIdx + 1}/${queue.length})`
-        : `Grabando #${q.id}`;
       const nextHawkBtn = document.getElementById("hawk-rec-next");
       if (nextHawkBtn) {
         nextHawkBtn.style.display = "";
@@ -6739,13 +6824,17 @@
       renderHawkEye();
       const row = document.querySelector(`#hawk-sheet .hawk-row[data-qid="${q.id}"]`);
       if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
-      paintHawkLiveRow();
-      launchHawkRecognition();
+      askThenListenHawkRow(q);
     }
 
     function stopHawkRec(savePartial = true) {
       if (hawkRec.advanceTimer) { clearTimeout(hawkRec.advanceTimer); hawkRec.advanceTimer = null; }
       if (hawkRec.commitTimer) { clearTimeout(hawkRec.commitTimer); hawkRec.commitTimer = null; }
+      if (hawkRec.promptGuardTimer) { clearTimeout(hawkRec.promptGuardTimer); hawkRec.promptGuardTimer = null; }
+      hawkRec.promptRunId++;
+      const wasAsking = hawkRec.asking;
+      hawkRec.asking = false;
+      if (wasAsking) stopSpeech();
       const wasActive = hawkRec.active;
       if (hawkRec.recognition) {
         const rec = hawkRec.recognition;
@@ -7047,6 +7136,24 @@
     document.getElementById("hawk-history-btn")?.addEventListener("click", openProfilePage);
     document.getElementById("hawk-autoplay-btn").addEventListener("click", startHawkAutoplay);
     document.getElementById("hawk-rec-all-btn").addEventListener("click", () => startHawkRec(null));
+    document.getElementById("hawk-ask-first").addEventListener("change", e => {
+      sfx.pop();
+      hawkRec.askFirst = e.target.checked;
+    });
+    document.getElementById("hawk-rec-replay").addEventListener("click", () => {
+      if (!hawkRec.active || !hawkRec.qId) return;
+      const q = QUESTIONS.find(x => x.id === hawkRec.qId);
+      if (!q) return;
+      if (hawkRec.asking) {
+        // Skip rest of teacher audio and open mic right away
+        stopSpeech();
+        askThenListenHawkRow(q, false);
+      } else {
+        // Replay teacher's question cleanly while preserving any carried transcript
+        hawkRec.carriedTranscript = hawkRec.lastTranscript;
+        askThenListenHawkRow(q, true);
+      }
+    });
     document.getElementById("hawk-rec-stop").addEventListener("click", () => { sfx.pop(); stopHawkRec(true); });
     document.getElementById("hawk-rec-reset").addEventListener("click", () => {
       if (!hawkRec.active || !hawkRec.qId) return;
