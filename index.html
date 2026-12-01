@@ -2333,7 +2333,7 @@
           <div class="row-between">
             <div>
               <h3 style="margin:0; font-size:1.12rem;">Dominio Real de tus 15 Respuestas (150 pts c/u · 2.250 pts)</h3>
-              <p class="es-line" style="margin:2px 0 0;">Para llegar a <strong>150/150 pts</strong> por respuesta: <strong>25 pts</strong> desbloqueo + <strong>64 pts</strong> por 8 repeticiones ≥90% + <strong>31 pts</strong> consistencia real (5+ intentos) + <strong>30 pts</strong> S-Rank (3× 95%+) y Escalera sin guía.</p>
+              <p class="es-line" style="margin:2px 0 0;">Para llegar a <strong>150/150 pts</strong> (solo suben, nunca bajan): <strong>25 pts</strong> desbloqueo + <strong>64 pts</strong> por 8 repeticiones ≥90% + <strong>31 pts</strong> tus 5 mejores intentos + <strong>30 pts</strong> por 5× S-Rank (95%+) o Escalera sin guía.</p>
             </div>
             <span class="badge badge-lime" id="profile-mastery-pill">0 / 2.250 pts</span>
           </div>
@@ -2850,6 +2850,7 @@
         examsCompleted: 0,
         cupBestScore: 0,
         oralBest: {},
+        oralPointsBest: {},
         earCorrect: 0,
         earTotal: 0,
         earStreak: 0,
@@ -3389,21 +3390,31 @@
         const recentAvg = recent.length
           ? Math.round(recent.reduce((s, a) => s + a.score, 0) / recent.length)
           : best;
+        // Strictly incremental Top-5 consistency (bad attempts can NEVER subtract earned points!)
+        const topFiveScores = list.map(a => a.score).sort((a, b) => b - a).slice(0, 5);
+        const topFiveAvg = topFiveScores.length
+          ? Math.round(topFiveScores.reduce((s, v) => s + v, 0) / topFiveScores.length)
+          : best;
         const confLevel = Math.min(3, confMap[q.id] ?? 0);
         totalConfSteps += confLevel;
 
-        // Tryhard anti-cheese 150-pt formula per answer:
-        // 1) Desbloqueo (0-25): rewards passing 40%->100%, no giant handout on 1 try
+        // Strictly incremental 150-pt formula per answer (only goes UP, never drops!):
+        // 1) Desbloqueo (0-25): rewards passing 40%->100%
         const bestPts = best >= 40 ? Math.round((25 * (Math.min(best, 100) - 40)) / 60) : Math.round(best / 10);
-        // 2) Músculo de memoria (0-64): 8 clean reps >=90% (+8 pts each!)
+        // 2) Músculo de memoria (0-64): 8 clean reps >=90% (+8 pts each)
         const repsPts = cappedReps * 8;
-        // 3) Consistencia real (0-31): gated by volume (needs 5 attempts for full weight!)
+        // 3) Top-5 Mejores Intentos (0-31): gated by volume (5 attempts), strictly non-decreasing!
         const effectiveCount = Math.max(list.length, best > 0 ? 1 : 0);
         const volumeFactor = Math.min(1, effectiveCount / 5);
-        const qualityPts = Math.round(31 * (Math.min(recentAvg, 100) / 100) * volumeFactor);
-        // 4) S-Rank 95%+ & Escalera sin guía (0-30): up to 3x 95%+ (18 pts) + 3 confidence steps (12 pts)
-        const proPts = Math.min(3, proReps) * 6 + confLevel * 4;
-        const points = Math.min(ORAL_MAX_PER_Q, bestPts + repsPts + qualityPts + proPts);
+        const qualityPts = Math.round(31 * (Math.min(topFiveAvg, 100) / 100) * volumeFactor);
+        // 4) S-Rank 95%+ & Escalera (0-30): 5x S-Rank (95%+) OR mix with Escalera steps reaches 30/30!
+        const proPts = Math.min(30, Math.min(5, proReps) * 6 + confLevel * 4);
+        const computedPoints = Math.min(ORAL_MAX_PER_Q, bestPts + repsPts + qualityPts + proPts);
+        // High-water mark lock: guarantees per-question points can NEVER decrease
+        if (!state.oralPointsBest || typeof state.oralPointsBest !== "object") state.oralPointsBest = {};
+        const prevHigh = Number.isFinite(state.oralPointsBest[q.id]) ? state.oralPointsBest[q.id] : 0;
+        const points = Math.min(ORAL_MAX_PER_Q, Math.max(prevHigh, computedPoints));
+        if (points > prevHigh) state.oralPointsBest[q.id] = points;
         const tier = getMasteryTier(points, list.length, best);
 
         bestTotal += bestPts;
@@ -3421,6 +3432,7 @@
           attemptsCount: list.length,
           best,
           recentAvg,
+          topFiveAvg,
           cleanReps,
           cappedReps,
           proReps,
@@ -3798,7 +3810,7 @@
                 </div>
                 <div class="mastery-q-meta" style="margin-top:5px;">
                   <span>Mejor: <strong>${it.best}%</strong></span>
-                  <span>Prom 5×: <strong>${it.recentAvg}%</strong></span>
+                  <span>Top 5: <strong>${it.topFiveAvg}%</strong></span>
                   <span>S-Rank: <strong>${it.proReps}×</strong></span>
                 </div>
               </div>
