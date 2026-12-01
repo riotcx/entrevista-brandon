@@ -5017,15 +5017,20 @@
 
     function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-    function pickCupQuestion(topic) {
+    function pickCupQuestion(topic, prevId = null) {
       const questions = QUESTIONS.filter(q => q.topic === topic);
-      const priority = q => Math.min(state.oralBest[q.id] ?? -1, ORAL_TARGET);
-      const lowest = Math.min(...questions.map(priority));
-      return pickRandom(questions.filter(q => priority(q) === lowest));
+      const fresh = prevId != null && questions.length > 1
+        ? questions.filter(q => q.id !== prevId)
+        : questions;
+      return pickRandom(fresh);
     }
 
     function startNewCupDraw(withSound = false) {
       if (activeCapture?.stopping) return;
+      const prevByTopic = new Map(
+        cupSteps.filter(s => s.type === "question" && s.data).map(s => [s.data.topic, s.data.id])
+      );
+      const wasPracticing = withSound && (cupIdx > 0 || Boolean(practiceRun));
       clearCupResponse();
       stopSpeech();
       if (withSound) sfx.draw();
@@ -5036,16 +5041,21 @@
           type: "question",
           node: `T${t}`,
           label: `Tópico ${t}`,
-          data: pickCupQuestion(t)
+          data: pickCupQuestion(t, prevByTopic.get(t))
         })),
         { type: "ending", node: "FIN", label: "Meta" }
       ];
-      cupIdx = 0;
-      cupResults = {};
+      cupIdx = wasPracticing ? 1 : 0;
+      cupResults = wasPracticing ? { 0: "ok" } : {};
       cupCelebrated = false;
       cupRevealQ = !state.blindMode;
       cupRevealA = false;
       renderCup();
+      if (withSound) {
+        const drawnIds = cupSteps.filter(s => s.type === "question").map(s => `#${s.data.id}`).join(" · ");
+        showToast(`🎲 Nuevo sorteo del vaso: ${drawnIds}`);
+        if (wasPracticing && cupSteps[1]?.data) playQuestion(cupSteps[1].data);
+      }
     }
 
     function setCupQuestionHints() {
@@ -5212,6 +5222,7 @@
       }
 
       if (step.type === "entrance") {
+        const drawnIds = cupSteps.filter(s => s.type === "question").map(s => `#${s.data.id}`).join(" · ");
         stage.innerHTML = `
           <div class="paper-stage paper-pop">
             <div class="npc-header">
@@ -5220,6 +5231,9 @@
             </div>
             <div class="question-text">${isNicolas ? HUMAN_SCENE_COMBOS.find(scene => scene.slug === "ent-teacher").text : "Good afternoon. Yes, please. Have a seat. Are you ready?"}</div>
             <p class="es-line">Tocas la puerta, pides permiso para entrar, te sientas y respondes sin nada de español.</p>
+            <div class="row" style="margin-top:10px; justify-content:center;">
+              <span class="badge badge-solid" id="cup-drawn-preview">🎲 Papelitos en el vaso: ${drawnIds}</span>
+            </div>
             <div class="row" style="margin-top:14px;">
               <button type="button" class="btn btn-primary" id="ent-play-teacher">▶ Escuchar al Profe</button>
               <button type="button" class="btn" id="ent-play-me">▶ Escuchar Mi Entrada</button>
