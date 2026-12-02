@@ -1349,6 +1349,82 @@
       .portal-link { padding: 6px 10px; font-size: 0.78rem; }
       .sim-pace-segments { grid-template-columns: repeat(2, 1fr); }
     }
+
+    /* LINEAR Q&A IMPROVISATION STUDIO (COACH MODE) */
+    .linear-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #96cbed;
+      border-radius: 15px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(11, 38, 68, 0.09);
+    }
+    .linear-card {
+      background: var(--white);
+      border: 1px solid var(--lime-border);
+      border-left: 3px solid var(--lime);
+      border-radius: 15px;
+      padding: 15px 17px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-soft);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .linear-card.lin-active {
+      border-color: var(--lime);
+      background: #f6fbff;
+      box-shadow: var(--glow-sky);
+    }
+    .linear-card.lin-done:not(.lin-active) {
+      background: #fafdff;
+      border-color: #a9d5f2;
+    }
+    .linear-q {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 8px 0 6px;
+      line-height: 1.42;
+      letter-spacing: -0.015em;
+    }
+    .linear-textarea {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      font: inherit;
+      font-size: 0.89rem;
+      font-weight: 500;
+      line-height: 1.58;
+      padding: 10px 13px;
+      margin-top: 8px;
+      border-radius: 11px;
+      border: 1px solid #bdd9f0;
+      background: var(--white);
+      color: var(--ink);
+    }
+    .linear-textarea:focus {
+      border-color: var(--lime);
+      outline: 2px solid rgba(2, 119, 182, 0.22);
+    }
+    .linear-slide-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 16px 0 9px;
+      padding: 7px 13px;
+      border-radius: 11px;
+      background: linear-gradient(90deg, #e7f4fe 0%, #f5faff 100%);
+      border: 1px solid #c3dff5;
+      color: var(--lime-deep);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
   </style>
 </head>
 <body>
@@ -1451,7 +1527,8 @@
 
     <!-- 7 ACCESSIBLE TABS (ORDERED BY TOMORROW'S PRIORITY) -->
     <div class="tablist" role="tablist" aria-label="Secciones de entrenamiento Defensa FreezinTech">
-      <button type="button" role="tab" id="tab-defense" aria-selected="true" tabindex="0">★ Mi Defensa 3:45</button>
+      <button type="button" role="tab" id="tab-linear" aria-selected="true" tabindex="0">🎙 Preguntas Lineales (12)</button>
+      <button type="button" role="tab" id="tab-defense" aria-selected="false" tabindex="-1">★ Mi Defensa 3:45</button>
       <button type="button" role="tab" id="tab-hours" aria-selected="false" tabindex="-1">Plan 16 Horas</button>
       <button type="button" role="tab" id="tab-script" aria-selected="false" tabindex="-1">Grupo (16) &amp; Senior</button>
       <button type="button" role="tab" id="tab-commission" aria-selected="false" tabindex="-1">Comisión (32)</button>
@@ -1464,7 +1541,44 @@
       <!-- ===============================================================
            TAB 1 (DEFAULT): ★ MI DEFENSA 3:45 (SIMULACRO + 22 FRASES + DIAPOS)
            =============================================================== -->
-      <section role="tabpanel" id="panel-defense" aria-labelledby="tab-defense">
+      <!-- ===============================================================
+           TAB 0 (DEFAULT): 🎙 PREGUNTAS LINEALES (IMPROVISACIÓN + COACH)
+           =============================================================== -->
+      <section role="tabpanel" id="panel-linear" aria-labelledby="tab-linear">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0; font-size:1.22rem;">🎙 Modo Entrevista Lineal · Improvisa tus 3:45 (12 Preguntas)</h2>
+              <p class="es-line">Responde con tus propias palabras en el orden exacto de <strong>D7 → D8 → D9</strong> (sin memorizar como robot). Al terminar, pulsa <strong>Copiar para el Chat</strong> y te doy feedback al tiro.</p>
+            </div>
+            <span class="badge badge-solid" id="lin-summary-badge">0 / 12 · 0:00 / 3:45</span>
+          </div>
+
+          <div class="linear-bar">
+            <div class="row-between" style="gap:8px; margin-bottom:8px;">
+              <div class="row" style="gap:7px;">
+                <button type="button" class="btn btn-primary btn-sm" id="lin-start-flow-btn">▶ Iniciar Entrevista (P1 → P12)</button>
+                <button type="button" class="btn btn-deep btn-sm" id="lin-copy-all-btn">📋 Copiar TODA mi sesión para el Chat</button>
+                <button type="button" class="btn btn-sm" id="lin-clear-btn">🗑 Limpiar respuestas</button>
+              </div>
+              <div class="row" style="gap:5px;" role="group" aria-label="Filtrar preguntas lineales por diapositiva">
+                <button type="button" class="btn btn-sm btn-deep" data-lin-f="all">Todas (12)</button>
+                <button type="button" class="btn btn-sm" data-lin-f="7">D7 (P1–P4)</button>
+                <button type="button" class="btn btn-sm" data-lin-f="8">D8 (P5–P9)</button>
+                <button type="button" class="btn btn-sm" data-lin-f="9">D9 (P10–P12)</button>
+              </div>
+            </div>
+            <div class="row-between" style="gap:8px;">
+              <span class="es-line" id="lin-live-status" style="margin:0;">Catalina (Chile HD) te hace cada pregunta en cadena → tú improvisas con micrófono → copias y me lo mandas al chat.</span>
+              <span class="badge badge-lime" id="lin-avg-badge">Cobertura ideas: 0%</span>
+            </div>
+          </div>
+
+          <div id="linear-list"></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-defense" aria-labelledby="tab-defense" hidden="until-found">
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
@@ -1868,6 +1982,7 @@
     // =========================================================================
     // VERIFIED OFFICIAL DATA — FREEZINTECH FINAL DEFENSE (03/12/2026 17:00)
     // =========================================================================
+    const LINEAR_QA = [{"id": "q01", "num": 1, "slideNum": 7, "slideTag": "D7 · P1", "targetSec": 18, "q": "Claudio acaba de darte el pase. ¿Cómo saludas y desde qué modelo nace el diseño técnico de FreezinTech?", "tts": "Claudio acaba de darte el pase. ¿Cómo saludas y desde qué modelo nace el diseño técnico de FreezinTech?", "concepts": ["Gracias Claudio", "BPMN propuesto", "casos de uso", "cuatro roles", "componentes arquitectura"], "ref": "Gracias, Claudio. El diseño de FreezinTech parte del proceso BPMN propuesto, a partir del cual definimos los casos de uso correspondientes a los cuatro roles y los componentes de la arquitectura.", "audio": "./audio/titulo/q01.mp3", "audioSec": 7.0}, {"id": "q02", "num": 2, "slideNum": 7, "slideTag": "D7 · P2", "targetSec": 24, "q": "¿Cuál fue uno de los principales desafíos técnicos en terreno y con qué tecnología y arquitectura lo resolvieron?", "tts": "¿Cuál fue uno de los principales desafíos técnicos en terreno y con qué tecnología y arquitectura lo resolvieron?", "concepts": ["continuidad operacional", "conectividad limitada", "Flutter", "Clean Architecture", "código común", "Android", "plataforma web"], "ref": "Uno de nuestros principales desafíos técnicos fue garantizar la continuidad operacional en condiciones de conectividad limitada. Para resolverlo, utilizamos Flutter con Clean Architecture, permitiendo mantener una base de código común para la aplicación Android y la plataforma web administrativa.", "audio": "./audio/titulo/q02.mp3", "audioSec": 6.7}, {"id": "q03", "num": 3, "slideNum": 7, "slideTag": "D7 · P3", "targetSec": 26, "q": "¿Cómo se organiza la arquitectura de datos en tres niveles y cómo se vinculan y sincronizan los registros?", "tts": "¿Cómo se organiza la arquitectura de datos en tres niveles y cómo se vinculan y sincronizan los registros?", "concepts": ["tres niveles", "Drift", "SQLite", "Cloud Firestore", "Cloud Storage", "evidencias fotográficas", "identificador interno único", "sincronizan"], "ref": "Nuestra arquitectura de datos se organiza en tres niveles: una base de datos local mediante Drift y SQLite, Cloud Firestore para la información centralizada y Cloud Storage para las evidencias fotográficas. Los registros se relacionan mediante un identificador interno único y se sincronizan cuando el dispositivo recupera la conectividad.", "audio": "./audio/titulo/q03.mp3", "audioSec": 6.2}, {"id": "q04", "num": 4, "slideNum": 7, "slideTag": "D7 · P4", "targetSec": 22, "q": "¿Qué implementaron en materia de seguridad y qué buscan garantizar finalmente estas decisiones de diseño?", "tts": "¿Qué implementaron en materia de seguridad y qué buscan garantizar finalmente estas decisiones de diseño?", "concepts": ["acceso basado en roles", "reglas de seguridad", "Cloud Functions", "operaciones críticas", "continuidad operacional", "integridad", "mantenibilidad"], "ref": "En materia de seguridad, implementamos controles de acceso basados en roles, reglas de seguridad y Cloud Functions, que permiten centralizar la validación de operaciones críticas. Estas decisiones buscan garantizar la continuidad operacional, la integridad de la información y la mantenibilidad del sistema.", "audio": "./audio/titulo/q04.mp3", "audioSec": 6.1}, {"id": "q05", "num": 5, "slideNum": 8, "slideTag": "D8 · P5", "targetSec": 16, "q": "Pasando a la aplicación desarrollada en Diapositiva 8: ¿cómo comienza el flujo de acceso y cómo planifica Backoffice en la web?", "tts": "Pasando a la aplicación desarrollada en Diapositiva 8: ¿cómo comienza el flujo de acceso y cómo planifica Backoffice en la web?", "concepts": ["autenticación", "rol", "zona de trabajo", "plataforma web", "Backoffice", "Excel", "individualmente"], "ref": "El funcionamiento de la aplicación comienza con la autenticación del usuario, según su rol y zona de trabajo. Desde la plataforma web, Backoffice puede cargar la planificación mensual mediante Excel o crear mantenciones individualmente.", "audio": "./audio/titulo/q05.mp3", "audioSec": 7.6}, {"id": "q06", "num": 6, "slideNum": 8, "slideTag": "D8 · P6", "targetSec": 10, "q": "Una vez cargada la planificación, ¿qué hace el Supervisor Zonal?", "tts": "Una vez cargada la planificación, ¿qué hace el Supervisor Zonal?", "concepts": ["Supervisor Zonal", "territorio", "asigna", "técnicos"], "ref": "El Supervisor Zonal visualiza las mantenciones correspondientes a su territorio y las asigna a los técnicos.", "audio": "./audio/titulo/q06.mp3", "audioSec": 4.3}, {"id": "q07", "num": 7, "slideNum": 8, "slideTag": "D8 · P7", "targetSec": 24, "q": "Desde Android en terreno, ¿qué actividades ejecuta el técnico paso a paso y qué pasa si no hay señal?", "tts": "Desde Android en terreno, ¿qué actividades ejecuta el técnico paso a paso y qué pasa si no hay señal?", "concepts": ["Android", "agenda", "llegada sin GPS", "checklist", "evidencias fotográficas", "pauta física firmada y timbrada", "sin conexión a internet"], "ref": "Desde Android, el técnico consulta su agenda, registra su llegada sin seguimiento GPS, completa el checklist y captura las evidencias fotográficas, incluyendo el respaldo de la pauta física firmada y timbrada. Estas actividades pueden realizarse sin conexión a internet.", "audio": "./audio/titulo/q07.mp3", "audioSec": 6.3}, {"id": "q08", "num": 8, "slideNum": 8, "slideTag": "D8 · P8", "targetSec": 12, "q": "¿Cómo se gestionan las solicitudes de materiales hasta que las atiende Bodega?", "tts": "¿Cómo se gestionan las solicitudes de materiales hasta que las atiende Bodega?", "concepts": ["solicitudes de materiales", "catálogo", "aprobación del supervisor", "Bodega"], "ref": "Las solicitudes de materiales se generan mediante el catálogo y requieren la aprobación del supervisor antes de ser atendidas por Bodega.", "audio": "./audio/titulo/q08.mp3", "audioSec": 4.7}, {"id": "q09", "num": 9, "slideNum": 8, "slideTag": "D8 · P9", "targetSec": 18, "q": "Cuando vuelve la conectividad, ¿cómo se respalda la integridad de las evidencias y cómo cierra el ciclo Backoffice?", "tts": "Cuando vuelve la conectividad, ¿cómo se respalda la integridad de las evidencias y cómo cierra el ciclo Backoffice?", "concepts": ["sincronizan", "integridad", "SHA-256", "Backoffice", "conciliar", "Walmart", "indicadores", "exportar a Excel"], "ref": "Al recuperar la conectividad, los registros se sincronizan y las evidencias incorporan mecanismos de verificación de integridad mediante SHA-256. Finalmente, Backoffice puede conciliar los identificadores externos de Walmart, consultar los indicadores y exportar la información a Excel.", "audio": "./audio/titulo/q09.mp3", "audioSec": 6.8}, {"id": "q10", "num": 10, "slideNum": 9, "slideTag": "D9 · P10", "targetSec": 20, "q": "Cerrando en Diapositiva 9 con Calidad y Pruebas: ¿qué estándares ISO usaron y qué resultados exactos obtuvieron el 20 de noviembre?", "tts": "Cerrando en Diapositiva 9 con Calidad y Pruebas: ¿qué estándares ISO usaron y qué resultados exactos obtuvieron el 20 de noviembre?", "concepts": ["ISO/IEC 25010", "29119", "20 de noviembre", "1.529", "1.533", "99,74"], "ref": "Para evaluar la calidad de FreezinTech, utilizamos como referencia los estándares ISO/IEC 25010 y 29119. En la ejecución formal del 20 de noviembre obtuvimos 1.529 pruebas aprobadas de un total de 1.533, alcanzando una tasa de aprobación del 99,74 %.", "audio": "./audio/titulo/q10.mp3", "audioSec": 8.1}, {"id": "q11", "num": 11, "slideNum": 9, "slideTag": "D9 · P11", "targetSec": 15, "q": "¿Qué tipos de pruebas contempló la estrategia y qué evidencia entregan estos resultados?", "tts": "¿Qué tipos de pruebas contempló la estrategia y qué evidencia entregan estos resultados?", "concepts": ["unitarias", "componentes", "seguridad", "integración", "extremo a extremo", "recuperación de información", "funcionamiento técnico"], "ref": "La estrategia contempló pruebas unitarias, de componentes, seguridad, integración y extremo a extremo, además de ejercicios de recuperación de información. Los resultados proporcionan evidencia sobre el funcionamiento técnico de la solución.", "audio": "./audio/titulo/q11.mp3", "audioSec": 5.1}, {"id": "q12", "num": 12, "slideNum": 9, "slideTag": "D9 · P12", "targetSec": 20, "q": "Con transparencia técnica, ¿qué reconocen que aún está pendiente y cómo le das el pase a Alex?", "tts": "Con transparencia técnica, ¿qué reconocen que aún está pendiente y cómo le das el pase a Alex?", "concepts": ["casos de prueba pendientes", "validación usuarios finales", "coordinación stakeholder", "Alex", "modelo de negocio", "factibilidad económica", "beneficios esperados"], "ref": "Sin embargo, reconocemos que existen casos de prueba pendientes de resolución y que la validación con usuarios finales aún no se ha realizado debido a dificultades de coordinación con el stakeholder. A continuación, Alex presentará el modelo de negocio, la factibilidad económica y los beneficios esperados.", "audio": "./audio/titulo/q12.mp3", "audioSec": 6.1}];
     const BRANDON_SLIDES = [{"id": "b7", "slideNum": 7, "num": "D07", "short": "D07 · Diseño ★", "speaker": "Brandon Burgos", "isBrandon": true, "targetSec": 90, "timeRange": "03:45–05:15", "title": "Diapositiva 7 — Diseño de la solución", "slideHint": "Señala el flujo BPMN → Casos de Uso (4 roles) → Arquitectura de 3 niveles (Drift/SQLite, Firestore, Cloud Storage) y bloque de seguridad (RBAC + Rules + Cloud Functions).", "aupNote": "Ritmo calmo (~110 WPM · 1:30). Pausa de 1 segundo después de «Gracias, Claudio.» y al enumerar los tres niveles de datos.", "bridge": "Cierra con continuidad, integridad y mantenibilidad → pasa directo al recorrido funcional de la app en Diapositiva 8.", "speech": "Gracias, Claudio. El diseño de FreezinTech parte del proceso BPMN propuesto, a partir del cual definimos los casos de uso correspondientes a los cuatro roles y los componentes de la arquitectura. Uno de nuestros principales desafíos técnicos fue garantizar la continuidad operacional en condiciones de conectividad limitada. Para resolverlo, utilizamos Flutter con Clean Architecture, permitiendo mantener una base de código común para la aplicación Android y la plataforma web administrativa. Nuestra arquitectura de datos se organiza en tres niveles: una base de datos local mediante Drift y SQLite, Cloud Firestore para la información centralizada y Cloud Storage para las evidencias fotográficas. Los registros se relacionan mediante un identificador interno único y se sincronizan cuando el dispositivo recupera la conectividad. En materia de seguridad, implementamos controles de acceso basados en roles, reglas de seguridad y Cloud Functions, que permiten centralizar la validación de operaciones críticas. Estas decisiones buscan garantizar la continuidad operacional, la integridad de la información y la mantenibilidad del sistema.", "paragraphs": ["Gracias, Claudio.", "El diseño de FreezinTech parte del proceso BPMN propuesto, a partir del cual definimos los casos de uso correspondientes a los cuatro roles y los componentes de la arquitectura.", "Uno de nuestros principales desafíos técnicos fue garantizar la continuidad operacional en condiciones de conectividad limitada.", "Para resolverlo, utilizamos Flutter con Clean Architecture, permitiendo mantener una base de código común para la aplicación Android y la plataforma web administrativa.", "Nuestra arquitectura de datos se organiza en tres niveles: una base de datos local mediante Drift y SQLite, Cloud Firestore para la información centralizada y Cloud Storage para las evidencias fotográficas.", "Los registros se relacionan mediante un identificador interno único y se sincronizan cuando el dispositivo recupera la conectividad.", "En materia de seguridad, implementamos controles de acceso basados en roles, reglas de seguridad y Cloud Functions, que permiten centralizar la validación de operaciones críticas.", "Estas decisiones buscan garantizar la continuidad operacional, la integridad de la información y la mantenibilidad del sistema."], "keywords": ["BPMN", "cuatro roles", "arquitectura", "continuidad operacional", "conectividad limitada", "Flutter", "Clean Architecture", "Android", "plataforma web", "tres niveles", "Drift", "SQLite", "Cloud Firestore", "Cloud Storage", "identificador interno único", "sincronizan", "roles", "reglas de seguridad", "Cloud Functions", "integridad", "mantenibilidad"], "facts": ["161 palabras · Objetivo exacto: 1:30 min (ritmo ideal 108–115 WPM)", "Base común Flutter + Clean Architecture (Android + Web administrativa)", "3 niveles datos: Drift/SQLite local · Cloud Firestore · Cloud Storage + RBAC/Rules/60 Cloud Functions"], "words": 161, "audio": "./audio/titulo/b7.mp3", "audioSec": 71.6}, {"id": "b8", "slideNum": 8, "num": "D08", "short": "D08 · Aplicación ★", "speaker": "Brandon Burgos", "isBrandon": true, "targetSec": 80, "timeRange": "05:15–06:35", "title": "Diapositiva 8 — Aplicación desarrollada", "slideHint": "Recorre las capturas en orden vivo de roles: Login → Backoffice Web (Excel) → Supervisor Zonal → Técnico Android (Offline + Pauta) → Bodega → Conciliación Walmart y KPI.", "aupNote": "Recuerda: si muestras capturas móviles del manual web, NO las presentes como ejecución nativa Android; explica el flujo offline Android con claridad.", "bridge": "Cierra con conciliación Walmart + indicadores + Excel → pasa a demostrar la calidad y las 1.529 pruebas en Diapositiva 9.", "speech": "El funcionamiento de la aplicación comienza con la autenticación del usuario, según su rol y zona de trabajo. Desde la plataforma web, Backoffice puede cargar la planificación mensual mediante Excel o crear mantenciones individualmente. El Supervisor Zonal visualiza las mantenciones correspondientes a su territorio y las asigna a los técnicos. Desde Android, el técnico consulta su agenda, registra su llegada sin seguimiento GPS, completa el checklist y captura las evidencias fotográficas, incluyendo el respaldo de la pauta física firmada y timbrada. Estas actividades pueden realizarse sin conexión a internet. Las solicitudes de materiales se generan mediante el catálogo y requieren la aprobación del supervisor antes de ser atendidas por Bodega. Al recuperar la conectividad, los registros se sincronizan y las evidencias incorporan mecanismos de verificación de integridad mediante SHA-256. Finalmente, Backoffice puede conciliar los identificadores externos de Walmart, consultar los indicadores y exportar la información a Excel.", "paragraphs": ["El funcionamiento de la aplicación comienza con la autenticación del usuario, según su rol y zona de trabajo.", "Desde la plataforma web, Backoffice puede cargar la planificación mensual mediante Excel o crear mantenciones individualmente.", "El Supervisor Zonal visualiza las mantenciones correspondientes a su territorio y las asigna a los técnicos.", "Desde Android, el técnico consulta su agenda, registra su llegada sin seguimiento GPS, completa el checklist y captura las evidencias fotográficas, incluyendo el respaldo de la pauta física firmada y timbrada.", "Estas actividades pueden realizarse sin conexión a internet.", "Las solicitudes de materiales se generan mediante el catálogo y requieren la aprobación del supervisor antes de ser atendidas por Bodega.", "Al recuperar la conectividad, los registros se sincronizan y las evidencias incorporan mecanismos de verificación de integridad mediante SHA-256.", "Finalmente, Backoffice puede conciliar los identificadores externos de Walmart, consultar los indicadores y exportar la información a Excel."], "keywords": ["autenticación", "rol", "zona de trabajo", "Backoffice", "Excel", "Supervisor Zonal", "territorio", "asigna", "Android", "técnico", "agenda", "sin seguimiento GPS", "checklist", "evidencias fotográficas", "pauta física firmada y timbrada", "sin conexión a internet", "solicitudes de materiales", "catálogo", "aprobación del supervisor", "Bodega", "sincronizan", "integridad", "SHA-256", "conciliar", "Walmart", "indicadores"], "facts": ["147 palabras · Objetivo exacto: 1:20 min (ritmo ideal 110–118 WPM)", "Flujo completo 4 roles: Backoffice → Supervisor Zonal → Técnico Android (Offline + Zero GPS) → Bodega", "Respaldo físico timbrado + SHA-256 integridad + conciliación tardía de ID Walmart y exportación Excel"], "words": 147, "audio": "./audio/titulo/b8.mp3", "audioSec": 67.7}, {"id": "b9", "slideNum": 9, "num": "D09", "short": "D09 · Calidad ★", "speaker": "Brandon Burgos", "isBrandon": true, "targetSec": 55, "timeRange": "06:35–07:30", "title": "Diapositiva 9 — Calidad y pruebas", "slideHint": "Apunta a la cifra 99,74 % (1.529 / 1.533 del 20 de noviembre), los niveles ISO 25010/29119 y el recuadro de transparencia sobre casos pendientes y piloto.", "aupNote": "Transparencia de ingeniería senior: distingue evidencia técnica automatizada (99,74 %) de la validación operacional pendiente con usuarios finales.", "bridge": "Pase exacto y limpio a Alex: «A continuación, Alex presentará el modelo de negocio, la factibilidad económica y los beneficios esperados.»", "speech": "Para evaluar la calidad de FreezinTech, utilizamos como referencia los estándares ISO/IEC 25010 y 29119. En la ejecución formal del 20 de noviembre obtuvimos 1.529 pruebas aprobadas de un total de 1.533, alcanzando una tasa de aprobación del 99,74 %. La estrategia contempló pruebas unitarias, de componentes, seguridad, integración y extremo a extremo, además de ejercicios de recuperación de información. Los resultados proporcionan evidencia sobre el funcionamiento técnico de la solución. Sin embargo, reconocemos que existen casos de prueba pendientes de resolución y que la validación con usuarios finales aún no se ha realizado debido a dificultades de coordinación con el stakeholder. A continuación, Alex presentará el modelo de negocio, la factibilidad económica y los beneficios esperados.", "paragraphs": ["Para evaluar la calidad de FreezinTech, utilizamos como referencia los estándares ISO/IEC 25010 y 29119.", "En la ejecución formal del 20 de noviembre obtuvimos 1.529 pruebas aprobadas de un total de 1.533, alcanzando una tasa de aprobación del 99,74 %.", "La estrategia contempló pruebas unitarias, de componentes, seguridad, integración y extremo a extremo, además de ejercicios de recuperación de información.", "Los resultados proporcionan evidencia sobre el funcionamiento técnico de la solución.", "Sin embargo, reconocemos que existen casos de prueba pendientes de resolución y que la validación con usuarios finales aún no se ha realizado debido a dificultades de coordinación con el stakeholder.", "A continuación, Alex presentará el modelo de negocio, la factibilidad económica y los beneficios esperados."], "keywords": ["ISO/IEC 25010", "29119", "20 de noviembre", "1.529", "1.533", "99,74", "pruebas unitarias", "componentes", "seguridad", "integración", "extremo a extremo", "recuperación de información", "evidencia", "funcionamiento técnico", "casos de prueba pendientes", "validación con usuarios finales", "stakeholder", "Alex", "modelo de negocio", "factibilidad económica", "beneficios esperados"], "facts": ["117 palabras · Objetivo exacto: 0:55 min (ritmo ideal 120–128 WPM)", "Estándares ISO/IEC 25010 (producto) + 29119 (pruebas) · 20/11: 1.529 / 1.533 PASS (99,74 %)", "Cierre transparente (casos pendientes + validación usuarios finales pendiente) + pase limpio a Alex"], "words": 117, "audio": "./audio/titulo/b9.mp3", "audioSec": 55.7}];
     const BRANDON_PHRASES = [{"id": "p01", "num": 1, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #1", "anchor": "Saludo: Gracias, Claudio.", "text": "Gracias, Claudio.", "keywords": ["Gracias", "Claudio"], "words": 2, "audio": "./audio/titulo/p01.mp3", "audioSec": 2.4}, {"id": "p02", "num": 2, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #2", "anchor": "BPMN propuesto → Casos de uso 4 roles + componentes arquitectura", "text": "El diseño de FreezinTech parte del proceso BPMN propuesto, a partir del cual definimos los casos de uso correspondientes a los cuatro roles y los componentes de la arquitectura.", "keywords": ["BPMN", "casos de uso", "cuatro roles", "arquitectura"], "words": 29, "audio": "./audio/titulo/p02.mp3", "audioSec": 11.1}, {"id": "p03", "num": 3, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #3", "anchor": "Desafío técnico: continuidad operacional con conectividad limitada", "text": "Uno de nuestros principales desafíos técnicos fue garantizar la continuidad operacional en condiciones de conectividad limitada.", "keywords": ["desafíos técnicos", "continuidad operacional", "conectividad limitada"], "words": 16, "audio": "./audio/titulo/p03.mp3", "audioSec": 8.0}, {"id": "p04", "num": 4, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #4", "anchor": "Solución: Flutter + Clean Architecture (código común Android + Web)", "text": "Para resolverlo, utilizamos Flutter con Clean Architecture, permitiendo mantener una base de código común para la aplicación Android y la plataforma web administrativa.", "keywords": ["Flutter", "Clean Architecture", "código común", "Android", "web administrativa"], "words": 23, "audio": "./audio/titulo/p04.mp3", "audioSec": 10.6}, {"id": "p05", "num": 5, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #5", "anchor": "Datos en 3 niveles: Drift/SQLite + Cloud Firestore + Cloud Storage", "text": "Nuestra arquitectura de datos se organiza en tres niveles: una base de datos local mediante Drift y SQLite, Cloud Firestore para la información centralizada y Cloud Storage para las evidencias fotográficas.", "keywords": ["tres niveles", "Drift", "SQLite", "Cloud Firestore", "Cloud Storage", "evidencias fotográficas"], "words": 31, "audio": "./audio/titulo/p05.mp3", "audioSec": 12.8}, {"id": "p06", "num": 6, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #6", "anchor": "Vinculación: identificador interno único + sync al volver señal", "text": "Los registros se relacionan mediante un identificador interno único y se sincronizan cuando el dispositivo recupera la conectividad.", "keywords": ["identificador interno único", "sincronizan", "recupera", "conectividad"], "words": 18, "audio": "./audio/titulo/p06.mp3", "audioSec": 8.2}, {"id": "p07", "num": 7, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #7", "anchor": "Seguridad: RBAC + reglas de seguridad + Cloud Functions críticas", "text": "En materia de seguridad, implementamos controles de acceso basados en roles, reglas de seguridad y Cloud Functions, que permiten centralizar la validación de operaciones críticas.", "keywords": ["seguridad", "acceso basados en roles", "reglas de seguridad", "Cloud Functions", "operaciones críticas"], "words": 25, "audio": "./audio/titulo/p07.mp3", "audioSec": 11.4}, {"id": "p08", "num": 8, "slideNum": 7, "slideId": "b7", "slideTag": "D7 · #8", "anchor": "Cierre D7: continuidad operacional, integridad y mantenibilidad", "text": "Estas decisiones buscan garantizar la continuidad operacional, la integridad de la información y la mantenibilidad del sistema.", "keywords": ["continuidad operacional", "integridad", "mantenibilidad"], "words": 17, "audio": "./audio/titulo/p08.mp3", "audioSec": 8.0}, {"id": "p09", "num": 9, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #1", "anchor": "Inicio: autenticación del usuario según rol y zona de trabajo", "text": "El funcionamiento de la aplicación comienza con la autenticación del usuario, según su rol y zona de trabajo.", "keywords": ["autenticación", "rol", "zona de trabajo"], "words": 18, "audio": "./audio/titulo/p09.mp3", "audioSec": 7.0}, {"id": "p10", "num": 10, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #2", "anchor": "Backoffice Web: carga planificación mensual Excel o crea individual", "text": "Desde la plataforma web, Backoffice puede cargar la planificación mensual mediante Excel o crear mantenciones individualmente.", "keywords": ["plataforma web", "Backoffice", "planificación mensual", "Excel", "individualmente"], "words": 16, "audio": "./audio/titulo/p10.mp3", "audioSec": 8.1}, {"id": "p11", "num": 11, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #3", "anchor": "Supervisor Zonal: visualiza territorio y asigna a técnicos", "text": "El Supervisor Zonal visualiza las mantenciones correspondientes a su territorio y las asigna a los técnicos.", "keywords": ["Supervisor Zonal", "territorio", "asigna", "técnicos"], "words": 16, "audio": "./audio/titulo/p11.mp3", "audioSec": 6.9}, {"id": "p12", "num": 12, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #4", "anchor": "Técnico Android: agenda, llegada sin GPS, checklist, fotos + pauta firmada y timbrada", "text": "Desde Android, el técnico consulta su agenda, registra su llegada sin seguimiento GPS, completa el checklist y captura las evidencias fotográficas, incluyendo el respaldo de la pauta física firmada y timbrada.", "keywords": ["Android", "técnico", "agenda", "sin seguimiento GPS", "checklist", "pauta física firmada", "timbrada"], "words": 31, "audio": "./audio/titulo/p12.mp3", "audioSec": 13.7}, {"id": "p13", "num": 13, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #5", "anchor": "Énfasis clave: estas actividades pueden realizarse sin conexión a internet", "text": "Estas actividades pueden realizarse sin conexión a internet.", "keywords": ["actividades", "sin conexión a internet"], "words": 8, "audio": "./audio/titulo/p13.mp3", "audioSec": 4.5}, {"id": "p14", "num": 14, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #6", "anchor": "Materiales: catálogo → aprobación supervisor → atención Bodega", "text": "Las solicitudes de materiales se generan mediante el catálogo y requieren la aprobación del supervisor antes de ser atendidas por Bodega.", "keywords": ["solicitudes de materiales", "catálogo", "aprobación del supervisor", "Bodega"], "words": 21, "audio": "./audio/titulo/p14.mp3", "audioSec": 8.3}, {"id": "p15", "num": 15, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #7", "anchor": "Reconexión: sincronizan registros + integridad evidencias SHA-256", "text": "Al recuperar la conectividad, los registros se sincronizan y las evidencias incorporan mecanismos de verificación de integridad mediante SHA-256.", "keywords": ["conectividad", "sincronizan", "integridad", "SHA-256"], "words": 19, "audio": "./audio/titulo/p15.mp3", "audioSec": 10.6}, {"id": "p16", "num": 16, "slideNum": 8, "slideId": "b8", "slideTag": "D8 · #8", "anchor": "Cierre D8: Backoffice concilia ID Walmart, consulta indicadores y exporta Excel", "text": "Finalmente, Backoffice puede conciliar los identificadores externos de Walmart, consultar los indicadores y exportar la información a Excel.", "keywords": ["Backoffice", "conciliar", "Walmart", "indicadores", "exportar", "Excel"], "words": 18, "audio": "./audio/titulo/p16.mp3", "audioSec": 9.4}, {"id": "p17", "num": 17, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #1", "anchor": "Referencia: estándares ISO/IEC 25010 y 29119", "text": "Para evaluar la calidad de FreezinTech, utilizamos como referencia los estándares ISO/IEC 25010 y 29119.", "keywords": ["calidad", "ISO/IEC 25010", "29119"], "words": 15, "audio": "./audio/titulo/p17.mp3", "audioSec": 9.4}, {"id": "p18", "num": 18, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #2", "anchor": "Cifra estrella (20 nov): 1.529 aprobadas de 1.533 → 99,74 %", "text": "En la ejecución formal del 20 de noviembre obtuvimos 1.529 pruebas aprobadas de un total de 1.533, alcanzando una tasa de aprobación del 99,74 %.", "keywords": ["20 de noviembre", "1.529", "1.533", "99,74"], "words": 25, "audio": "./audio/titulo/p18.mp3", "audioSec": 13.0}, {"id": "p19", "num": 19, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #3", "anchor": "Estrategia: unitarias, componentes, seguridad, integración, E2E + recuperación", "text": "La estrategia contempló pruebas unitarias, de componentes, seguridad, integración y extremo a extremo, además de ejercicios de recuperación de información.", "keywords": ["unitarias", "componentes", "seguridad", "integración", "extremo a extremo", "recuperación"], "words": 20, "audio": "./audio/titulo/p19.mp3", "audioSec": 10.2}, {"id": "p20", "num": 20, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #4", "anchor": "Alcance resultado: evidencia sobre funcionamiento técnico", "text": "Los resultados proporcionan evidencia sobre el funcionamiento técnico de la solución.", "keywords": ["resultados", "evidencia", "funcionamiento técnico"], "words": 11, "audio": "./audio/titulo/p20.mp3", "audioSec": 5.4}, {"id": "p21", "num": 21, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #5", "anchor": "Honestidad: casos pendientes + validación usuarios finales pendiente (stakeholder)", "text": "Sin embargo, reconocemos que existen casos de prueba pendientes de resolución y que la validación con usuarios finales aún no se ha realizado debido a dificultades de coordinación con el stakeholder.", "keywords": ["casos de prueba pendientes", "validación con usuarios finales", "coordinación", "stakeholder"], "words": 31, "audio": "./audio/titulo/p21.mp3", "audioSec": 11.9}, {"id": "p22", "num": 22, "slideNum": 9, "slideId": "b9", "slideTag": "D9 · #6", "anchor": "Pase a Alex: modelo de negocio, factibilidad económica y beneficios esperados", "text": "A continuación, Alex presentará el modelo de negocio, la factibilidad económica y los beneficios esperados.", "keywords": ["Alex", "modelo de negocio", "factibilidad económica", "beneficios esperados"], "words": 15, "audio": "./audio/titulo/p22.mp3", "audioSec": 7.5}];
     const BRANDON_FULL_AUDIO = "./audio/titulo/brandon_full.mp3";
@@ -1978,7 +2093,9 @@
         triviaCorrect: 0,
         triviaTotal: 0,
         triviaStreak: 0,
-        activeTab: "tab-defense",
+        activeTab: "tab-linear",
+        linearFilter: "all",
+        linearAnswers: {},
         defMode: "sim",
         ladder: "read",
         activeSlideId: "b7",
@@ -2005,8 +2122,10 @@
           if (!merged.activeGrpBlock || typeof merged.activeGrpBlock !== "object") {
             merged.activeGrpBlock = { group: "g7", extenso: "e3" };
           }
-          if (!["tab-defense", "tab-hours", "tab-script", "tab-commission", "tab-map", "tab-trivia", "tab-profile"].includes(merged.activeTab)) {
-            merged.activeTab = "tab-defense";
+          if (!merged.linearAnswers || typeof merged.linearAnswers !== "object") merged.linearAnswers = {};
+          if (!merged.linearFilter) merged.linearFilter = "all";
+          if (!["tab-linear", "tab-defense", "tab-hours", "tab-script", "tab-commission", "tab-map", "tab-trivia", "tab-profile"].includes(merged.activeTab)) {
+            merged.activeTab = "tab-linear";
           }
           if (!["sim", "hawk", "slides"].includes(merged.defMode)) merged.defMode = "sim";
           if (!["read", "cloze", "skeleton", "blind"].includes(merged.ladder)) merged.ladder = "read";
@@ -2751,6 +2870,357 @@
       }, 500);
       return true;
     }
+
+    // =========================================================================
+    // TAB 0: 🎙 PREGUNTAS LINEALES (12 PREGUNTAS CONECTADAS + EXPORT AL CHAT)
+    // =========================================================================
+    let linFlowActive = false;
+    let linAskingId = null;
+
+    function getFilteredLinear() {
+      const f = state.linearFilter || "all";
+      if (f === "all") return LINEAR_QA;
+      return LINEAR_QA.filter(q => String(q.slideNum) === String(f));
+    }
+
+    function computeLinearAnswerStats(qObj, text, sec) {
+      const clean = (text || "").trim();
+      const kwEv = evaluateKeywords(qObj.concepts, clean);
+      const words = tokenizeEs(clean).length;
+      const wpm = sec >= 3 && words > 0 ? Math.round((words / sec) * 60) : 0;
+      const fillers = detectFillers(clean);
+      return {
+        text: clean,
+        sec: sec || 0,
+        words,
+        wpm,
+        score: clean ? kwEv.kwPct : 0,
+        kwMatched: kwEv.kwMatched,
+        kwMissed: kwEv.kwMissed,
+        fillers
+      };
+    }
+
+    function copyTextToClipboard(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          sfx.win();
+          showToast(okMsg || "¡Copiado! Pégalo aquí en el chat (Cmd+V)");
+        }).catch(() => fallbackCopyText(text, okMsg));
+      } else {
+        fallbackCopyText(text, okMsg);
+      }
+    }
+
+    function fallbackCopyText(text, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        sfx.win();
+        showToast(okMsg || "¡Copiado! Pégalo en el chat (Cmd+V)");
+      } catch (_) {
+        alert("Copia manualmente este texto:\n\n" + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildCoachExportForQuestion(qObj) {
+      const saved = (state.linearAnswers && state.linearAnswers[qObj.id]) || {};
+      const st = computeLinearAnswerStats(qObj, saved.text || "", saved.sec || 0);
+      const lines = [
+        `### ${qObj.slideTag} (Obj ${qObj.targetSec}s) — ${qObj.q}`,
+        `**Mi respuesta improvisada (${st.sec ? formatMMSS(st.sec) : "sin cronómetro"}${st.wpm ? ` · ${st.wpm} WPM` : ""} · Ideas ${st.score}%${st.fillers.total ? ` · Muletillas: ${st.fillers.found.join(", ")}` : ""}):**`,
+        st.text || "_(Sin respuesta todavía)_",
+        st.kwMissed.length ? `_Conceptos pendientes:_ ${st.kwMissed.join(", ")}` : `_Conceptos clave:_ Todos cubiertos ✓`
+      ];
+      return lines.join("\n");
+    }
+
+    function buildFullCoachExport() {
+      const answered = LINEAR_QA.filter(q => state.linearAnswers && state.linearAnswers[q.id] && (state.linearAnswers[q.id].text || "").trim());
+      const totalSec = answered.reduce((s, q) => s + (state.linearAnswers[q.id].sec || 0), 0);
+      const avgScore = answered.length
+        ? Math.round(answered.reduce((s, q) => s + computeLinearAnswerStats(q, state.linearAnswers[q.id].text, state.linearAnswers[q.id].sec).score, 0) / answered.length)
+        : 0;
+      const header = [
+        `# Ensayo Improvisado — Defensa FreezinTech (Brandon D7–D9)`,
+        `Respondidas: ${answered.length}/12 · Tiempo acumulado: ${formatMMSS(totalSec)} / 3:45 · Cobertura de ideas: ${avgScore}%`,
+        `Dame feedback directo: qué sonó profesional, qué dato técnico faltó, cómo mejorar la transición y si voy bien de tiempo.`,
+        ``
+      ];
+      const body = (answered.length ? answered : LINEAR_QA).map(q => buildCoachExportForQuestion(q));
+      return [...header, ...body].join("\n\n");
+    }
+
+    function renderLinearTab() {
+      const list = getFilteredLinear();
+      const answers = state.linearAnswers || {};
+      const isLinRec = Boolean(recSession && recSession.kind === "linear");
+      const activeQid = isLinRec ? recSession.qid : linAskingId;
+
+      // Aggregate stats across all 12
+      let answeredCount = 0, totalSec = 0, scoreSum = 0;
+      LINEAR_QA.forEach(q => {
+        const a = answers[q.id];
+        if (a && (a.text || "").trim()) {
+          answeredCount++;
+          totalSec += (a.sec || 0);
+          scoreSum += computeLinearAnswerStats(q, a.text, a.sec).score;
+        }
+      });
+      const avgPct = answeredCount ? Math.round(scoreSum / answeredCount) : 0;
+      document.getElementById("lin-summary-badge").textContent = `${answeredCount} / 12 · ${formatMMSS(totalSec)} / 3:45`;
+      document.getElementById("lin-avg-badge").textContent = `Cobertura ideas: ${avgPct}%`;
+
+      const startFlowBtn = document.getElementById("lin-start-flow-btn");
+      startFlowBtn.textContent = (isLinRec || linAskingId) ? "■ Detener Entrevista" : `▶ Iniciar Entrevista (${list[0].slideTag} → ${list[list.length - 1].slideTag})`;
+      startFlowBtn.className = "btn btn-sm " + ((isLinRec || linAskingId) ? "btn-danger" : "btn-primary");
+
+      document.querySelectorAll("[data-lin-f]").forEach(b => {
+        const on = b.dataset.linF === (state.linearFilter || "all");
+        b.classList.toggle("btn-deep", on);
+      });
+
+      const statusEl = document.getElementById("lin-live-status");
+      if (linAskingId) {
+        const q = LINEAR_QA.find(x => x.id === linAskingId);
+        statusEl.textContent = `🔊 Catalina preguntando ${q.slideTag}… prepárate para improvisar (o pulsa Saltar y hablar).`;
+      } else if (isLinRec) {
+        statusEl.textContent = `● Grabando ${recSession.qObj.slideTag} en vivo… improvisa natural y pulsa «Guardar y Siguiente →» cuando termines.`;
+      } else {
+        statusEl.textContent = "Catalina (Chile HD) te hace cada pregunta en cadena → tú improvisas con micrófono → copias y me lo mandas al chat.";
+      }
+
+      const wrap = document.getElementById("linear-list");
+      wrap.innerHTML = "";
+      let lastSlide = null;
+      const SLIDE_HEADERS = {
+        7: "Diapositiva 7 — Diseño de la solución · 03:45–05:15 (1:30 · P1–P4)",
+        8: "Diapositiva 8 — Aplicación desarrollada · 05:15–06:35 (1:20 · P5–P9)",
+        9: "Diapositiva 9 — Calidad y pruebas · 06:35–07:30 (0:55 · P10–P12)"
+      };
+
+      list.forEach((q, idx) => {
+        if (q.slideNum !== lastSlide) {
+          lastSlide = q.slideNum;
+          const div = document.createElement("div");
+          div.className = "linear-slide-divider";
+          div.innerHTML = `<span>${SLIDE_HEADERS[q.slideNum]}</span><span>Orden lineal</span>`;
+          wrap.appendChild(div);
+        }
+
+        const saved = answers[q.id] || { text: "", sec: 0 };
+        const st = computeLinearAnswerStats(q, saved.text, saved.sec);
+        const isRecThis = isLinRec && recSession.qid === q.id;
+        const isAskingThis = linAskingId === q.id;
+        const isDone = Boolean(st.text);
+
+        const card = document.createElement("article");
+        card.className = "linear-card" + ((isRecThis || isAskingThis) ? " lin-active" : "") + (isDone ? " lin-done" : "");
+        card.id = `lin-card-${q.id}`;
+        card.innerHTML = `
+          <div class="row-between" style="gap:6px;">
+            <div class="row" style="gap:6px;">
+              <span class="badge ${isRecThis ? "badge-brandon" : "badge-solid"}">${q.slideTag} · Obj ${q.targetSec}s</span>
+              <span class="badge ${isDone ? "badge-lime" : ""}" id="lin-meta-${q.id}">
+                ${isRecThis ? `⏱ 0:00 / ${formatMMSS(q.targetSec)}` : (isDone ? `✓ Ideas ${st.score}% · ${formatMMSS(st.sec)}${st.wpm ? ` · ${st.wpm} WPM` : ""}` : "Pendiente")}
+              </span>
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" class="btn btn-sm" data-lin-ask="${q.id}" title="Escuchar pregunta con voz chilena HD">▶ Pregunta</button>
+              ${isAskingThis ? `<button type="button" class="btn btn-sm btn-primary" data-lin-skip="${q.id}">⏭ Hablar ya</button>` : ""}
+              ${isRecThis ? `
+                <button type="button" class="btn btn-sm btn-primary" data-lin-next="${q.id}">✓ Guardar y ${idx < list.length - 1 ? "Siguiente →" : "Finalizar"}</button>
+                <button type="button" class="btn btn-sm btn-danger" data-lin-stop="${q.id}">■ Parar</button>
+              ` : `
+                <button type="button" class="btn btn-sm btn-primary" data-lin-rec="${q.id}">● Improvisar</button>
+              `}
+              <button type="button" class="btn btn-sm btn-soft" data-lin-copy="${q.id}" ${isDone ? "" : "disabled"}>📋 Copiar p/ Chat</button>
+            </div>
+          </div>
+
+          <div class="linear-q">${q.num}. ${q.q}</div>
+
+          <div class="keywords-strip" id="lin-kw-${q.id}" aria-label="Conceptos clave sugeridos para mencionar">
+            ${q.concepts.map(c => `<span class="kw-pill ${st.kwMatched.includes(c) ? "hit" : ""}" data-kw="${c.replace(/"/g, "&quot;")}">${c}</span>`).join("")}
+          </div>
+
+          <textarea class="linear-textarea" id="lin-ta-${q.id}" aria-label="Tu respuesta improvisada para pregunta ${q.num}" placeholder="Pulsa «● Improvisar» y responde con tus propias palabras (o escribe/edita aquí)...">${saved.text || ""}</textarea>
+
+          <details style="margin-top:7px;">
+            <summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--lime-deep);">Ver referencia oficial de brandon (1).txt (solo si quieres comparar)</summary>
+            <p class="es-line" style="margin-top:5px; color:var(--ink);">${q.ref}</p>
+          </details>
+        `;
+
+        card.querySelector(`[data-lin-ask="${q.id}"]`).addEventListener("click", () => {
+          playMp3OrTTS(q.audio, q.q, `Pregunta ${q.slideTag}`);
+        });
+        const skipBtn = card.querySelector(`[data-lin-skip="${q.id}"]`);
+        if (skipBtn) skipBtn.addEventListener("click", () => {
+          linAskingId = null; stopAllAudio(); sfx.go(); startLinearMic(q.id, linFlowActive);
+        });
+        const recBtn = card.querySelector(`[data-lin-rec="${q.id}"]`);
+        if (recBtn) recBtn.addEventListener("click", () => {
+          linFlowActive = false;
+          startLinearMic(q.id, false);
+        });
+        const stopBtn = card.querySelector(`[data-lin-stop="${q.id}"]`);
+        if (stopBtn) stopBtn.addEventListener("click", () => {
+          linFlowActive = false;
+          stopAnyMic(true);
+        });
+        const nextBtn = card.querySelector(`[data-lin-next="${q.id}"]`);
+        if (nextBtn) nextBtn.addEventListener("click", () => {
+          stopAnyMic(true);
+          const curList = getFilteredLinear();
+          const curI = curList.findIndex(x => x.id === q.id);
+          if (curI >= 0 && curI < curList.length - 1) {
+            askThenRecordLinear(curList[curI + 1].id, true);
+          } else {
+            linFlowActive = false;
+            sfx.fanfare(); spawnConfetti();
+            showToast("¡Entrevista lineal completada! Pulsa «Copiar TODA mi sesión» y mándamela al chat.");
+          }
+        });
+        card.querySelector(`[data-lin-copy="${q.id}"]`).addEventListener("click", () => {
+          copyTextToClipboard(buildCoachExportForQuestion(q), `¡${q.slideTag} copiada! Pégala en el chat.`);
+        });
+
+        const ta = card.querySelector(`#lin-ta-${q.id}`);
+        ta.addEventListener("input", () => {
+          if (!state.linearAnswers) state.linearAnswers = {};
+          const prevSec = (state.linearAnswers[q.id] && state.linearAnswers[q.id].sec) || 0;
+          state.linearAnswers[q.id] = { text: ta.value, sec: prevSec };
+          const liveSt = computeLinearAnswerStats(q, ta.value, prevSec);
+          card.querySelectorAll(`#lin-kw-${q.id} .kw-pill`).forEach(pill => {
+            pill.classList.toggle("hit", liveSt.kwMatched.includes(pill.dataset.kw));
+          });
+          const metaEl = document.getElementById(`lin-meta-${q.id}`);
+          if (metaEl && !isRecThis) {
+            metaEl.textContent = liveSt.text ? `✓ Ideas ${liveSt.score}% · ${formatMMSS(liveSt.sec)}` : "Pendiente";
+          }
+          const copyBtn = card.querySelector(`[data-lin-copy="${q.id}"]`);
+          if (copyBtn) copyBtn.disabled = !liveSt.text;
+          persist();
+        });
+
+        wrap.appendChild(card);
+      });
+    }
+
+    function askThenRecordLinear(qid, flowMode = true) {
+      const q = LINEAR_QA.find(x => x.id === qid);
+      if (!q) return;
+      if (recSession) stopAnyMic(true);
+      linFlowActive = flowMode;
+      linAskingId = q.id;
+      renderLinearTab();
+      const card = document.getElementById(`lin-card-${q.id}`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      playMp3OrTTS(q.audio, q.q, `Catalina · ${q.slideTag}`, () => {
+        if (linAskingId !== q.id) return;
+        linAskingId = null;
+        sfx.go();
+        startLinearMic(q.id, flowMode);
+      });
+    }
+
+    function startLinearMic(qid, flowMode = false) {
+      const q = LINEAR_QA.find(x => x.id === qid);
+      if (!q) return;
+      linAskingId = null;
+      const ok = launchSpeech({
+        kind: "linear",
+        qid: q.id,
+        qObj: q,
+        flowMode,
+        onUpdate: (ctx) => {
+          const liveText = `${ctx.finalText} ${ctx.interimText}`.trim();
+          const elapsed = Math.floor((Date.now() - ctx.startedAt) / 1000);
+          const kwEv = evaluateKeywords(ctx.qObj.concepts, liveText);
+          const ta = document.getElementById(`lin-ta-${ctx.qid}`);
+          if (ta && liveText) ta.value = liveText;
+          const mEl = document.getElementById(`lin-meta-${ctx.qid}`);
+          if (mEl) mEl.textContent = `⏱ ${formatMMSS(elapsed)} / ${formatMMSS(ctx.qObj.targetSec)} · Ideas ${kwEv.kwPct}%`;
+          document.querySelectorAll(`#lin-kw-${ctx.qid} .kw-pill`).forEach(pill => {
+            pill.classList.toggle("hit", kwEv.kwMatched.includes(pill.dataset.kw));
+          });
+        },
+        onCancel: () => renderLinearTab(),
+        onFinish: (fullText, elapsedSec, ctx) => {
+          if (!state.linearAnswers) state.linearAnswers = {};
+          state.linearAnswers[ctx.qid] = { text: fullText, sec: elapsedSec };
+          const st = computeLinearAnswerStats(ctx.qObj, fullText, elapsedSec);
+          const rec = {
+            id: Date.now(), date: new Date().toISOString(),
+            kind: "linear", depth: ctx.qObj.slideTag,
+            targetId: ctx.qid, title: `Improvisación ${ctx.qObj.slideTag}`,
+            score: st.score, wordPct: st.score, kwPct: st.score,
+            elapsedSec, targetSec: ctx.qObj.targetSec,
+            wpm: st.wpm, fillersCount: st.fillers.total,
+            missed: st.kwMissed.slice(0, 5), transcript: fullText.slice(0, 700)
+          };
+          micHistory.push(rec);
+          if (st.score >= 70) {
+            state.streak = (state.streak || 0) + 1;
+            sfx.win();
+            addXP(25, `${ctx.qObj.slideTag} improvisada · ${st.score}% ideas`);
+          } else {
+            sfx.soft(); persist();
+            showToast(`${ctx.qObj.slideTag} guardada (${st.score}% ideas · ${formatMMSS(elapsedSec)})`);
+          }
+          renderLinearTab();
+          return rec;
+        }
+      });
+      if (ok) {
+        renderLinearTab();
+        const card = document.getElementById(`lin-card-${q.id}`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    document.getElementById("lin-start-flow-btn").addEventListener("click", () => {
+      if (linAskingId || (recSession && recSession.kind === "linear")) {
+        linFlowActive = false;
+        linAskingId = null;
+        stopAllAudio();
+        if (recSession) stopAnyMic(true);
+        renderLinearTab();
+        return;
+      }
+      const list = getFilteredLinear();
+      // Start at first unanswered question in filter, or first question if all answered
+      const firstPending = list.find(q => !(state.linearAnswers && state.linearAnswers[q.id] && (state.linearAnswers[q.id].text || "").trim())) || list[0];
+      askThenRecordLinear(firstPending.id, true);
+    });
+
+    document.getElementById("lin-copy-all-btn").addEventListener("click", () => {
+      copyTextToClipboard(buildFullCoachExport(), "¡Sesión completa copiada! Pégala en el chat (Cmd+V) para tu coaching.");
+    });
+
+    document.getElementById("lin-clear-btn").addEventListener("click", () => {
+      if (recSession && recSession.kind === "linear") stopAnyMic(false);
+      linFlowActive = false; linAskingId = null; stopAllAudio();
+      state.linearAnswers = {};
+      sfx.soft(); persist(); renderLinearTab();
+      showToast("Respuestas limpias · Listo para una nueva ronda improvisada");
+    });
+
+    document.querySelectorAll("[data-lin-f]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (recSession && recSession.kind === "linear") stopAnyMic(true);
+        linFlowActive = false; linAskingId = null; stopAllAudio();
+        sfx.pop(); state.linearFilter = btn.dataset.linF; persist(); renderLinearTab();
+      });
+    });
 
     // =========================================================================
     // TAB 1: ★ MI DEFENSA 3:45 (SIMULACRO / HAWK 22 / POR DIAPO)
@@ -4311,7 +4781,7 @@
           }
           if (Array.isArray(data.tituloMic)) micHistory = data.tituloMic;
           persist(); sfx.fanfare();
-          renderDefenseTab(); renderGroupScriptTab(false); renderCommission(); renderMapView(); renderTrivia(); renderHoursPanel(); renderProfile();
+          renderLinearTab(); renderDefenseTab(); renderGroupScriptTab(false); renderCommission(); renderMapView(); renderTrivia(); renderHoursPanel(); renderProfile();
           showToast("¡Progreso completo restaurado!");
         } catch (_) { alert("Archivo de respaldo inválido."); }
       };
@@ -4342,6 +4812,7 @@
       catch (_) { tab.scrollIntoView({ block: "nearest", inline: "nearest" }); }
       state.activeTab = tab.id;
       if (!silent) { sfx.pop(); persist(); }
+      if (tab.id === "tab-linear") renderLinearTab();
       if (tab.id === "tab-defense") renderDefenseTab();
       if (tab.id === "tab-hours") renderHoursPanel();
       if (tab.id === "tab-script") renderGroupScriptTab(false);
@@ -4564,6 +5035,7 @@
     // =========================================================================
     updateAllMetrics();
     updateTimerUI();
+    renderLinearTab();
     renderDefenseTab();
     renderGroupScriptTab(false);
     renderCommission();
