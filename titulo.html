@@ -1347,17 +1347,17 @@
       <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
     </nav>
 
-    <!-- LIVE COUNTDOWN BANNER TO TOMORROW 17:00 -->
-    <section class="countdown-bar" aria-label="Cuenta regresiva hasta la presentación de mañana a las 17:00">
+    <!-- LIVE COUNTDOWN BANNER TO TOMORROW 17:00 (DISCOUNTING 8H SLEEP) -->
+    <section class="countdown-bar" aria-label="Cuenta regresiva de horas útiles hasta la presentación de mañana a las 17:00">
       <div class="cd-left">
-        <span class="cd-clock" id="cd-clock">23:45:00</span>
+        <span class="cd-clock" id="cd-clock" title="Tiempo útil descontando 8 horas de sueño (00:15–08:15)">15:15:00</span>
         <div class="cd-meta">
           <span id="cd-headline">Defensa FreezinTech · Mañana Jueves 03/12 a las 17:00 hrs</span>
-          <small id="cd-sub">Tus 3:45–4:00 precisos (D7 Diseño · D8 App · D9 Calidad) · 8 h sueño protegidas</small>
+          <small id="cd-sub">Tiempo útil real (−8 h sueño ya descontadas) · Tus 3:45–4:00 precisos (D7 · D8 · D9)</small>
         </div>
       </div>
       <div class="cd-right">
-        <span class="cd-pill" id="cd-wake-pill">16 h útiles · 0.0 h hechas</span>
+        <span class="cd-pill" id="cd-wake-pill">Estudiadas: 0.0 / 16 h</span>
         <span class="cd-pill" id="cd-sim-pill">🎯 Simulacros 3:45: 0</span>
       </div>
     </section>
@@ -2107,12 +2107,17 @@
     }
 
     // =========================================================================
-    // LIVE COUNTDOWN TO 03/12/2026 17:00
+    // LIVE COUNTDOWN TO 03/12/2026 17:00 (DISCOUNTING 8H SLEEP 00:15-08:15)
     // =========================================================================
+    const SLEEP_START = new Date("2026-12-03T00:15:00-03:00").getTime();
+    const SLEEP_END = new Date("2026-12-03T08:15:00-03:00").getTime();
+
     function updateCountdown() {
-      const diffMs = DEFENSE_DEADLINE - Date.now();
+      const now = Date.now();
+      const diffMs = DEFENSE_DEADLINE - now;
       const clockEl = document.getElementById("cd-clock");
       const headEl = document.getElementById("cd-headline");
+      const subEl = document.getElementById("cd-sub");
       const wakeEl = document.getElementById("cd-wake-pill");
       const studiedH = (state.studyMinutesTotal || 0) / 60;
       if (diffMs <= 0) {
@@ -2121,13 +2126,26 @@
         wakeEl.textContent = `${studiedH.toFixed(1)} / 16 h completadas`;
         return;
       }
-      const totalSec = Math.floor(diffMs / 1000);
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
+      const sleepOverlapMs = Math.max(0, Math.min(DEFENSE_DEADLINE, SLEEP_END) - Math.max(now, SLEEP_START));
+      const usefulSec = Math.max(0, Math.floor((diffMs - sleepOverlapMs) / 1000));
+      const hrs = Math.floor(usefulSec / 3600);
+      const mins = Math.floor((usefulSec % 3600) / 60);
+      const secs = usefulSec % 60;
       clockEl.textContent = `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      const wakeRem = Math.max(0, (totalSec / 3600) - (hrs >= 10 ? 8 : 0));
-      wakeEl.textContent = `${studiedH.toFixed(1)} / 16 h · ~${wakeRem.toFixed(1)} h útiles libres`;
+
+      const inSleepWindow = now >= SLEEP_START && now < SLEEP_END;
+      if (inSleepWindow) {
+        subEl.textContent = "🌙 Franja de sueño (00:15–08:15) · Quedan 08:45 útiles mañana antes de las 17:00";
+      } else if (sleepOverlapMs > 0) {
+        subEl.textContent = "Tiempo útil real (−8 h sueño descontadas) · Tus 3:45–4:00 precisos (D7 · D8 · D9)";
+      } else {
+        subEl.textContent = "Recta final de hoy · Tus 3:45–4:00 precisos (D7 Diseño · D8 App · D9 Calidad)";
+      }
+      const totalH = Math.floor(diffMs / 3600000);
+      const totalM = Math.floor((diffMs % 3600000) / 60000);
+      wakeEl.textContent = sleepOverlapMs > 0
+        ? `Estudiadas: ${studiedH.toFixed(1)} / 16 h · Reloj total ${totalH}h ${String(totalM).padStart(2, "0")}m`
+        : `Estudiadas: ${studiedH.toFixed(1)} / 16 h`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
