@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="FreezinTech 16h">
+  <meta name="apple-mobile-web-app-title" content="FreezinTech 3:45">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Defensa FreezinTech · Sprint 16h (3:45 Exactos) — Brandon Burgos</title>
+  <title>Defensa FreezinTech · Guía Enfocada 3:45 — Brandon Burgos</title>
   <style>
     :root {
       color-scheme: light;
@@ -1425,6 +1425,137 @@
       font-weight: 800;
       letter-spacing: 0.01em;
     }
+
+    /* FOCUSED SIMULACRO 3-UNIT LOGS, AUDIO RECORDER & SOLO TARJETAS */
+    .unit-log-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 780px) { .unit-log-grid { grid-template-columns: 1fr; } }
+    .unit-log-card {
+      background: var(--white);
+      border: 1px solid var(--lime-border);
+      border-top: 3px solid var(--lime);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .unit-log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--lime-deep);
+    }
+    .unit-log-transcript {
+      font-size: 0.81rem;
+      line-height: 1.48;
+      color: var(--ink);
+      background: var(--lime-tint);
+      border: 1px solid #d9ebfa;
+      border-radius: 8px;
+      padding: 8px 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .audio-rec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--lime-tint);
+      border: 1px solid var(--lime-border-strong);
+      border-radius: 12px;
+    }
+    .audio-rec-bar audio {
+      flex: 1;
+      min-width: 210px;
+      height: 34px;
+    }
+    .saved-logs-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--lime-border);
+    }
+    .saved-log-item {
+      background: var(--white);
+      border: 1px solid var(--lime-border);
+      border-left: 3.5px solid var(--lime);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-top: 9px;
+    }
+    .saved-log-text {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--ink);
+      background: var(--lime-tint);
+      border-radius: 8px;
+      padding: 7px 10px;
+      white-space: pre-wrap;
+    }
+    .cards-only-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0b3c66 0%, #0277b6 100%);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .sheets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) { .sheets-grid { grid-template-columns: 1fr; } }
+    .sheet-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--lime-tint);
+      border: 1px solid var(--lime-border);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .sheet-card:hover {
+      border-color: var(--lime);
+      transform: translateY(-1px);
+    }
+    .sheet-card strong { color: var(--lime-deep); font-size: 0.92rem; }
+    .sheet-card small { color: var(--ink-muted); font-size: 0.77rem; font-weight: 600; }
+    .pillars-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .pillars-grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .btn, .badge, .toggle-label { max-width: 100%; white-space: normal; text-align: center; }
+      .row, .row-between, .controls { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1433,32 +1564,34 @@
 
   <div class="app">
     <!-- PORTAL SWITCHER -->
-    <nav class="portal-nav" aria-label="Cambiar de evaluación">
+    <nav class="portal-nav" aria-label="Navegación principal">
       <div class="portal-links">
-        <a class="portal-link" href="./index.html">Entrevista Inglés (20 h)</a>
-        <a class="portal-link" href="./titulo.html" aria-current="page">Defensa FreezinTech · Sprint 16 h</a>
-        <a class="portal-link" href="./HOJA_IMPRIMIR_DEFENSA_BRANDON.pdf" target="_blank" rel="noopener">📄 Hoja 1 Pág (PDF)</a>
+        <a class="portal-link" href="./index.html">Entrevista Inglés</a>
+        <a class="portal-link" href="./titulo.html" aria-current="page">★ Defensa FreezinTech</a>
+        <a class="portal-link" href="./HOJA_IMPRIMIR_DEFENSA_BRANDON.pdf" target="_blank" rel="noopener">📄 Hoja Brandon</a>
+        <a class="portal-link" href="./HOJA_IMPRIMIR_DEFENSA_CLAUDIO.pdf" target="_blank" rel="noopener">📄 Claudio</a>
+        <a class="portal-link" href="./HOJA_IMPRIMIR_DEFENSA_ALEX.pdf" target="_blank" rel="noopener">📄 Alex</a>
       </div>
       <span class="save-pill" id="save-indicator"><span class="save-dot"></span> Guardado local activo</span>
     </nav>
 
-    <!-- LIVE COUNTDOWN BANNER TO TOMORROW 17:00 (DISCOUNTING 8H SLEEP) -->
-    <section class="countdown-bar" aria-label="Cuenta regresiva de horas útiles hasta la presentación de mañana a las 17:00">
+    <!-- LIVE COUNTDOWN BANNER TO DEFENSE 17:00 -->
+    <section class="countdown-bar" aria-label="Cuenta regresiva hasta la defensa a las 17:00">
       <div class="cd-left">
-        <span class="cd-clock" id="cd-clock" title="Tiempo útil descontando 8 horas de sueño (00:15–08:15)">15:15:00</span>
+        <span class="cd-clock" id="cd-clock" title="Tiempo útil descontando 8 horas de sueño (00:15–08:15)">08:45:00</span>
         <div class="cd-meta">
-          <span id="cd-headline">Defensa FreezinTech · Mañana Jueves 03/12 a las 17:00 hrs</span>
-          <small id="cd-sub">Tiempo útil real (−8 h sueño ya descontadas) · Tus 3:45–4:00 precisos (D7 · D8 · D9)</small>
+          <span id="cd-headline">Defensa FreezinTech · Hoy Jueves 03/12 · 17:00 hrs</span>
+          <small id="cd-sub">Tus 3:45–4:00 precisos (D7 Diseño · D8 App · D9 Calidad)</small>
         </div>
       </div>
       <div class="cd-right">
-        <span class="cd-pill" id="cd-wake-pill">Estudiadas: 0.0 / 16 h</span>
         <span class="cd-pill" id="cd-sim-pill">🎯 Simulacros 3:45: 0</span>
+        <span class="cd-pill" id="cd-lin-pill">🎙 Preguntas: 0/12</span>
       </div>
     </section>
 
-    <!-- CLICKABLE TRYHARD HUD -->
-    <header class="hud" id="hud-card" title="Haz clic para abrir Mi Perfil, logros y telemetría oral">
+    <!-- MINIMALIST FOCUSED HUD -->
+    <header class="hud" id="hud-card" title="Abrir Perfil, Respaldo JSON y Telemetría Oral">
       <div class="player-block">
         <div class="level-crest" aria-label="Nivel de preparación defensa FreezinTech">
           <small>NVL</small>
@@ -1466,25 +1599,24 @@
         </div>
         <div class="player-info">
           <div class="player-title">
-            <h1>FreezinTech · Defensa 3:45 (Brandon)</h1>
+            <h1>FreezinTech · Defensa 3:45</h1>
             <span class="rank-tag" id="hud-rank">Aspirante</span>
-            <span class="hud-profile-cta">Mi Perfil →</span>
+            <span class="hud-profile-cta">Perfil &amp; Respaldo →</span>
           </div>
           <div class="xp-wrap">
-            <progress class="game-progress" id="hud-progress" max="5000" value="0" aria-label="Progreso total hacia 5.000 puntos de maestría"></progress>
-            <span class="xp-label" id="hud-pts-label">0 / 5.000 pts (0%)</span>
+            <progress class="game-progress" id="hud-progress" max="3750" value="0" aria-label="Progreso total hacia 3.750 puntos"></progress>
+            <span class="xp-label" id="hud-pts-label">0 / 3.750 pts (0%)</span>
           </div>
           <div class="hud-submeta">
-            <span id="hud-defense-meta">★ Mi Defensa 3:45 · 0/1.200 pts</span>
-            <span id="hud-hours-meta">Sprint 16h · 0.0/16 h · 0/1.250 pts</span>
-            <span id="hud-next-meta">Faltan 200 pts para NVL 2</span>
+            <span id="hud-defense-meta">★ Defensa 3:45 · 0/1.200 pts</span>
+            <span id="hud-comm-meta">Comisión &amp; Trivia · 0/1.250 pts</span>
+            <span id="hud-next-meta">Faltan 150 pts para NVL 2</span>
           </div>
         </div>
       </div>
 
       <div class="hud-stats">
         <span class="combo-pill" id="hud-combo" hidden>⚡ ×1</span>
-        <button type="button" class="btn btn-primary btn-sm" id="quick-add-30m">+30 min</button>
         <div class="stat-chip" title="Racha activa">
           <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           <strong id="hud-streak">0</strong>
@@ -1517,34 +1649,30 @@
       </div>
     </section>
 
-    <!-- VERIFIED KPI STRIP -->
-    <section class="kpi-strip" aria-label="Cifras oficiales verificadas para mañana">
+    <!-- VERIFIED KPI STRIP (ZERO CLUTTER) -->
+    <section class="kpi-strip" aria-label="Cifras oficiales verificadas">
       <div class="kpi-box"><div class="kpi-val">3:45 min</div><div class="kpi-lbl">★ D7–D9 · 425 pal. · 22 frases · 113 WPM</div></div>
       <div class="kpi-box"><div class="kpi-val">99,74 %</div><div class="kpi-lbl">1.529 / 1.533 PASS · ISO 25010 &amp; 29119</div></div>
       <div class="kpi-box"><div class="kpi-val">16 diapos</div><div class="kpi-lbl">Claudio 3:45 · ★ Tú 3:45 · Alex 4:55</div></div>
-      <div class="kpi-box"><div class="kpi-val">Sprint 16 h</div><div class="kpi-lbl">Mañana 17:00 · 8 h sueño protegidas</div></div>
+      <div class="kpi-box"><div class="kpi-val">60 CF · 32 Índ.</div><div class="kpi-lbl">Drift/SQLite · Firestore · Storage · Zero GPS</div></div>
     </section>
 
-    <!-- 7 ACCESSIBLE TABS (ORDERED BY TOMORROW'S PRIORITY) -->
+    <!-- 7 FOCUSED TABS (STRICT PRIORITY HIERARCHY — NO PLAN 16H) -->
     <div class="tablist" role="tablist" aria-label="Secciones de entrenamiento Defensa FreezinTech">
-      <button type="button" role="tab" id="tab-linear" aria-selected="true" tabindex="0">🎙 Preguntas Lineales (12)</button>
-      <button type="button" role="tab" id="tab-defense" aria-selected="false" tabindex="-1">★ Mi Defensa 3:45</button>
-      <button type="button" role="tab" id="tab-hours" aria-selected="false" tabindex="-1">Plan 16 Horas</button>
-      <button type="button" role="tab" id="tab-script" aria-selected="false" tabindex="-1">Grupo (16) &amp; Senior</button>
-      <button type="button" role="tab" id="tab-commission" aria-selected="false" tabindex="-1">Comisión (32)</button>
-      <button type="button" role="tab" id="tab-map" aria-selected="false" tabindex="-1">Mapa &amp; 16 Diapos</button>
-      <button type="button" role="tab" id="tab-trivia" aria-selected="false" tabindex="-1">Trivia (28)</button>
-      <button type="button" role="tab" id="tab-profile" aria-selected="false" tabindex="-1">Mi Perfil</button>
+      <button type="button" role="tab" id="tab-defense" aria-selected="true" tabindex="0">★ Simulacro 3:45</button>
+      <button type="button" role="tab" id="tab-linear" aria-selected="false" tabindex="-1">🎙 Preguntas (12)</button>
+      <button type="button" role="tab" id="tab-script" aria-selected="false" tabindex="-1">📑 16 Diapos (Grupo)</button>
+      <button type="button" role="tab" id="tab-commission" aria-selected="false" tabindex="-1">🛡 Comisión (32)</button>
+      <button type="button" role="tab" id="tab-map" aria-selected="false" tabindex="-1">📊 Datos &amp; Demo</button>
+      <button type="button" role="tab" id="tab-trivia" aria-selected="false" tabindex="-1">⚡ Trivia (28)</button>
+      <button type="button" role="tab" id="tab-profile" aria-selected="false" tabindex="-1">👤 Perfil</button>
     </div>
 
     <main class="panels-wrap">
       <!-- ===============================================================
-           TAB 1 (DEFAULT): ★ MI DEFENSA 3:45 (SIMULACRO + 22 FRASES + DIAPOS)
+           TAB 0: 🎙 PREGUNTAS LINEALES (IMPROVISACIÓN + COACH)
            =============================================================== -->
-      <!-- ===============================================================
-           TAB 0 (DEFAULT): 🎙 PREGUNTAS LINEALES (IMPROVISACIÓN + COACH)
-           =============================================================== -->
-      <section role="tabpanel" id="panel-linear" aria-labelledby="tab-linear">
+      <section role="tabpanel" id="panel-linear" aria-labelledby="tab-linear" hidden="until-found">
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
@@ -1578,12 +1706,12 @@
         </div>
       </section>
 
-      <section role="tabpanel" id="panel-defense" aria-labelledby="tab-defense" hidden="until-found">
+      <section role="tabpanel" id="panel-defense" aria-labelledby="tab-defense">
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
-              <h2 style="margin:0; font-size:1.22rem;">★ Tu Guion Exacto · 3:45–4:00 min (D7 · D8 · D9)</h2>
-              <p class="es-line">Texto literal de <strong>brandon (1).txt</strong> (425 palabras · 22 frases · ritmo óptimo 110–120 WPM). Puntos estrictamente incrementales.</p>
+              <h2 style="margin:0; font-size:1.22rem;">★ Simulacro 3:45 &amp; Guion Exacto (D7 · D8 · D9)</h2>
+              <p class="es-line">Graba tu audio real + transcripción por cada una de las 3 unidades (<strong>D7 · D8 · D9</strong>) en modo ciego y copia el registro directo al chat.</p>
             </div>
             <span class="badge badge-solid" id="def-mastery-badge">0 / 1.200 pts</span>
           </div>
@@ -1634,105 +1762,31 @@
       </section>
 
       <!-- ===============================================================
-           TAB 2: PLAN 16 HORAS (HOJA DE RUTA + CRONÓMETRO + RESPALDO)
-           =============================================================== -->
-      <section role="tabpanel" id="panel-hours" aria-labelledby="tab-hours" hidden="until-found">
-        <div class="card">
-          <div class="row-between" style="margin-bottom:12px;">
-            <div>
-              <h2 style="margin:0; font-size:1.2rem;">Plan Maestro Sprint 16 Horas · Mañana 17:00</h2>
-              <p class="es-line">Cada hora suma <strong>+78,1 pts</strong> al Pilar 2 (hasta 1.250 pts). Incluye tus 8 horas obligatorias de sueño para fijar fluidez verbal.</p>
-            </div>
-            <div class="row" style="gap:6px;">
-              <span class="badge badge-solid" id="goal-pct-badge">0% Meta (0.0 / 16 h)</span>
-              <a class="btn btn-sm btn-soft" href="./HOJA_IMPRIMIR_DEFENSA_BRANDON.pdf" target="_blank" rel="noopener">📄 Abrir Hoja 1 Pág</a>
-            </div>
-          </div>
-
-          <div class="timer-banner">
-            <span class="badge badge-lime" id="timer-status-badge">Cronómetro en pausa</span>
-            <div class="timer-digits" id="timer-display">00:00:00</div>
-            <div class="row" style="justify-content:center;">
-              <button type="button" class="btn btn-primary btn-lg" id="timer-toggle-btn">▶ Iniciar Bloque de Estudio</button>
-              <button type="button" class="btn btn-deep" id="timer-save-btn" disabled>✓ Guardar Tiempo al Sprint</button>
-              <button type="button" class="btn btn-sm" id="timer-reset-btn">Reiniciar</button>
-            </div>
-          </div>
-
-          <div class="card" style="background:var(--lime-tint); margin-bottom:14px;">
-            <strong style="display:block; margin-bottom:9px; color:var(--lime-deep);">Registrar bloques completados en tu Sprint 16 h:</strong>
-            <div class="row" style="margin-bottom:11px;">
-              <button type="button" class="btn btn-primary btn-sm" data-add-min="15">+15 min</button>
-              <button type="button" class="btn btn-primary btn-sm" data-add-min="30">+30 min</button>
-              <button type="button" class="btn btn-primary btn-sm" data-add-min="60">+1 hora</button>
-              <button type="button" class="btn btn-primary btn-sm" data-add-min="120">+2 horas</button>
-              <button type="button" class="btn btn-deep btn-sm" data-add-min="180">+3 horas (Fase Completa)</button>
-            </div>
-            <div class="row">
-              <label for="manual-hours-input" style="font-size:0.83rem; font-weight:800;">Manual (h):</label>
-              <input type="number" id="manual-hours-input" min="0.1" max="16" step="0.25" value="1" style="width:88px;">
-              <input type="text" id="manual-note-input" placeholder="Ej: Fase 1 · 22 frases Ojo de Halcón + Simulacro 3:45" style="flex:1; min-width:190px;">
-              <button type="button" class="btn btn-soft btn-sm" id="manual-add-btn">+ Sumar</button>
-            </div>
-          </div>
-
-          <h3 style="margin:0 0 7px; font-size:0.95rem; color:var(--lime-deep);">Avance hacia tus 16 horas</h3>
-          <progress class="game-progress" id="hours-big-bar" max="16" value="0" aria-label="Horas estudiadas sobre 16 horas"></progress>
-          <p class="es-line" id="hours-plan-note" style="margin-top:6px;"></p>
-        </div>
-
-        <!-- INTERACTIVE 5-PHASE ROADMAP -->
-        <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <div>
-              <h3 style="margin:0; font-size:1.1rem;">Hoja de Ruta Hora por Hora (Hoy 17:30 → Mañana 17:00)</h3>
-              <p class="es-line">Marca cada hito al completarlo; cada botón te lleva directo al modo exacto de práctica.</p>
-            </div>
-            <span class="badge badge-lime" id="plan-steps-badge">0 / 15 hitos</span>
-          </div>
-          <div id="plan-phases-list"></div>
-        </div>
-
-        <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 style="margin:0; font-size:1.05rem;">Historial y Respaldo JSON (Inglés + FreezinTech juntos)</h3>
-            <div class="row">
-              <button type="button" class="btn btn-sm" id="export-btn">⬇ Exportar Respaldo</button>
-              <label class="btn btn-sm" style="cursor:pointer;">
-                ⬆ Importar Respaldo
-                <input type="file" id="import-input" accept=".json" style="display:none;">
-              </label>
-            </div>
-          </div>
-          <div id="sessions-list"></div>
-        </div>
-      </section>
-
-      <!-- ===============================================================
-           TAB 3: GUION COMPLETO DEL GRUPO (16 DIAPOS) + 6 CAPAS SENIOR
+           TAB 3: 16 DIAPOSITIVAS (GRUPO) + SOLO TARJETAS + MIC AUTO-REGISTRO
            =============================================================== -->
       <section role="tabpanel" id="panel-script" aria-labelledby="tab-script" hidden="until-found">
         <div class="card">
           <div class="row-between" style="margin-bottom:11px;">
             <div>
-              <h2 style="margin:0; font-size:1.2rem;">Guion del Grupo (16 Diapositivas) &amp; Profundidad Senior</h2>
-              <p class="es-line">Domina todo el proyecto de punta a punta: qué dice <strong>Claudio (D1–D6)</strong> antes de ti, tu bloque <strong>★ Brandon (D7–D9)</strong>, <strong>Alex (D10–D16)</strong> y las <strong>6 Capas Arquitectónicas</strong>.</p>
+              <h2 style="margin:0; font-size:1.2rem;">16 Diapositivas (Guion del Grupo) &amp; Práctica con Tarjetas</h2>
+              <p class="es-line">Oculta el guion para practicar <strong>solo con tarjetas y conectores</strong>. Al detener el micrófono se guarda automáticamente el registro para enviarlo al chat.</p>
             </div>
-            <span class="badge badge-solid" id="script-progress-badge">0 / 22 bloques</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-deep" id="grp-hide-script-btn" aria-pressed="false">🙈 Ocultar guion (Solo tarjetas)</button>
+              <span class="badge badge-solid" id="script-progress-badge">0 / 22 bloques</span>
+            </div>
           </div>
 
           <div class="depth-grid" style="grid-template-columns:repeat(2, minmax(0,1fr));" role="group" aria-label="Elegir vista del guion completo">
             <button type="button" class="depth-card" data-grp-mode="group" aria-pressed="true">
-              <span class="badge badge-lime">Defensa Oficial · 12:45 min</span>
-              <div class="depth-title">Defensa Completa del Grupo (16 Diapos)</div>
+              <span class="badge badge-lime">Defensa Oficial · 12:25 min</span>
+              <div class="depth-title">Guion del Grupo (16 Diapositivas)</div>
               <div class="depth-meta">Claudio D1–D6 (3:45) · ★ Tú D7–D9 (3:45) · Alex D10–D16 (4:55)</div>
-              <div class="depth-desc">Audiolibro completo con voz chilena HD para escuchar el flujo real del grupo y dominar sus cifras.</div>
             </button>
             <button type="button" class="depth-card" data-grp-mode="extenso" aria-pressed="false">
-              <span class="badge badge-solid">Respaldo Técnico · ~18 min</span>
-              <div class="depth-title">Profundidad Senior (6 Capas Arquitectura)</div>
-              <div class="depth-meta">2.400+ palabras · BPMN · 108 CU · Drift 3FN · Sync · AUP · ISO</div>
-              <div class="depth-desc">Todo el sustento profundo por si el profesor interrumpe o profundiza en cualquier capa técnica.</div>
+              <span class="badge badge-solid">Respaldo Técnico · 6 Capas</span>
+              <div class="depth-title">Profundidad Senior (Arquitectura)</div>
+              <div class="depth-meta">BPMN · 108 CU · Drift 3FN · Sync · AUP · ISO</div>
             </button>
           </div>
 
@@ -1740,24 +1794,25 @@
             <div class="row-between">
               <div class="row" style="gap:6px;">
                 <button type="button" class="btn btn-primary btn-sm" id="lector-play-one">▶ Escuchar bloque (HD)</button>
-                <button type="button" class="btn btn-deep btn-sm" id="lector-play-all">▶ Escuchar nivel de corrida</button>
+                <button type="button" class="btn btn-deep btn-sm" id="lector-play-all">▶ Escuchar de corrida</button>
                 <button type="button" class="btn btn-sm" id="lector-stop-btn">■ Parar</button>
               </div>
               <div class="row" style="gap:6px;">
-                <label class="toggle-label">
-                  <input type="checkbox" id="memory-mode-chk"> Modo Memoria (oculta texto)
+                <label class="toggle-label" id="grp-cloze-wrap">
+                  <input type="checkbox" id="memory-mode-chk"> Modo Cloze (huecos)
                 </label>
               </div>
             </div>
             <div class="row-between" style="gap:8px;">
               <div class="row" id="speaker-filter-row" style="gap:6px;"></div>
-              <span class="es-line" id="lector-meta-line" style="margin:0;">Audio neural chileno listo · carga bajo demanda</span>
+              <span class="es-line" id="lector-meta-line" style="margin:0;">Audio neural chileno listo</span>
             </div>
             <audio id="lector-audio" class="lector-audio-player" controls preload="none" aria-label="Reproductor de voz humana chilena para el bloque actual"></audio>
           </div>
 
           <div class="pitch-map" id="script-map"></div>
           <div id="script-stage"></div>
+          <div id="grp-logs-wrap"></div>
         </div>
       </section>
 
@@ -1828,14 +1883,14 @@
       </section>
 
       <!-- ===============================================================
-           TAB 7: MI PERFIL GAMIFICADO (5.000 PTS · TELEMETRÍA ORAL)
+           TAB 7: PERFIL, RESPALDO JSON, HOJAS 1 PÁGINA & TELEMETRÍA ORAL
            =============================================================== -->
       <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden="until-found">
         <div class="card profile-hero-shell">
           <div class="row-between" style="margin-bottom:13px;">
             <div>
-              <h2 style="margin:0; font-size:1.2rem;">Perfil Tryhard · Defensa FreezinTech (Sprint 16 h)</h2>
-              <p class="es-line">Sistema <strong>5.000 pts</strong> (estrictamente incrementales: tu dominio nunca baja). Prioridad máxima a tus <strong>3:45 precisos</strong>.</p>
+              <h2 style="margin:0; font-size:1.2rem;">Perfil &amp; Progreso — Defensa FreezinTech</h2>
+              <p class="es-line">3 pilares focalizados (<strong>3.750 pts</strong> incrementales). Prioridad máxima a tus <strong>3:45 precisos</strong>.</p>
             </div>
             <div class="row" style="gap:6px;">
               <button type="button" class="btn btn-sm btn-primary" id="prof-jump-sim">🎯 Simulacro 3:45</button>
@@ -1852,19 +1907,19 @@
               <div class="ring-center">
                 <span class="ring-lv" id="profile-ring-lv">NVL 1</span>
                 <span class="ring-pct" id="profile-ring-pct">0%</span>
-                <span class="ring-pts" id="profile-ring-pts">0 / 5.000 pts</span>
+                <span class="ring-pts" id="profile-ring-pts">0 / 3.750 pts</span>
                 <span class="ring-rank" id="profile-ring-rank">Aspirante</span>
               </div>
             </div>
 
             <div style="width:100%;">
-              <div class="pillars-grid">
+              <div class="pillars-grid-3">
                 <article class="pillar-card pillar-primary">
                   <div class="pillar-head">
                     <span>1. Mi Defensa 3:45 &amp; Guion</span>
                     <span class="pillar-score-big" id="prof-p1-pts">0 / 2.000 pts</span>
                   </div>
-                  <p class="pillar-help">Tu bloque D7–D9 + 22 Frases + Simulacros 3:45 (1.200) + Grupo 16 Diapos (400) + 6 Capas Senior (400).</p>
+                  <p class="pillar-help">22 Frases + Simulacros 3:45 (1.200) + Grupo 16 Diapos (400) + Senior (400).</p>
                   <progress class="game-progress" id="prof-p1-bar" max="2000" value="0" aria-label="Puntos de Defensa y Guion"></progress>
                   <div class="pillar-subgrid">
                     <div class="pillar-chip"><span>★ 22 Frases</span><strong id="prof-hawk-pts">0 / 550</strong></div>
@@ -1876,26 +1931,10 @@
 
                 <article class="pillar-card">
                   <div class="pillar-head">
-                    <span>2. Sprint 16 Horas</span>
-                    <span class="pillar-score-big" id="prof-p2-pts">0 / 1.250 pts</span>
-                  </div>
-                  <p class="pillar-help" id="prof-p2-help">0.0 de 16.0 h · Cada hora suma +78,1 pts · Mañana 17:00 hrs.</p>
-                  <progress class="game-progress" id="prof-p2-bar" max="1250" value="0" aria-label="Puntos del Sprint 16 horas"></progress>
-                  <div class="row-between" style="margin-top:auto; padding-top:4px; gap:6px;">
-                    <span class="badge" id="prof-next-badge">Faltan 200 pts para NVL 2</span>
-                    <div class="row" style="gap:5px;">
-                      <button type="button" class="btn btn-sm" id="prof-open-timer">⏱ Plan 16h</button>
-                      <button type="button" class="btn btn-sm btn-primary" id="prof-add-30m">+30m</button>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="pillar-card">
-                  <div class="pillar-head">
-                    <span>3. Comisión, Trivia &amp; Demo</span>
+                    <span>2. Comisión, Trivia &amp; Demo</span>
                     <span class="pillar-score-big" id="prof-p3-pts">0 / 1.250 pts</span>
                   </div>
-                  <p class="pillar-help">32 preguntas Comisión (560) + 28 Trivia (420) + 7 Etapas Demo (175) + 8 Criterios (95).</p>
+                  <p class="pillar-help">32 Comisión (560) + 28 Trivia (420) + 7 Demo (175) + 8 Criterios (95).</p>
                   <progress class="game-progress" id="prof-p3-bar" max="1250" value="0" aria-label="Puntos de Comisión, Trivia y Demo"></progress>
                   <div class="pillar-subgrid">
                     <div class="pillar-chip"><span>Comisión (32)</span><strong id="prof-comm-pts">0 / 560</strong></div>
@@ -1907,14 +1946,14 @@
 
                 <article class="pillar-card">
                   <div class="pillar-head">
-                    <span>4. Disciplina, Combos &amp; Retos</span>
+                    <span>3. Disciplina &amp; Grabaciones</span>
                     <span class="pillar-score-big" id="prof-p4-pts">0 / 500 pts</span>
                   </div>
-                  <p class="pillar-help">Racha récord, Ruleta Tryhard, 12 medallas y volumen de grabaciones reales.</p>
-                  <progress class="game-progress" id="prof-p4-bar" max="500" value="0" aria-label="Puntos de Disciplina y Combos"></progress>
+                  <p class="pillar-help">Racha récord, Entrevista Lineal (12), logros y volumen de práctica oral.</p>
+                  <progress class="game-progress" id="prof-p4-bar" max="500" value="0" aria-label="Puntos de Disciplina y Grabaciones"></progress>
                   <div class="pillar-subgrid">
                     <div class="pillar-chip"><span>Racha récord</span><strong id="prof-streak-pts">0 / 150</strong></div>
-                    <div class="pillar-chip"><span>Ruleta retos</span><strong id="prof-roul-pts">0 / 150</strong></div>
+                    <div class="pillar-chip"><span>Preguntas (12)</span><strong id="prof-lin-pts">0 / 150</strong></div>
                     <div class="pillar-chip"><span>Logros/Vol.</span><strong id="prof-ach-pts">0 / 200</strong></div>
                     <div class="pillar-chip"><span>Combo activo</span><strong id="prof-combo-val">×1</strong></div>
                   </div>
@@ -1922,32 +1961,49 @@
               </div>
 
               <div class="profile-stats-row">
-                <div class="profile-stat"><strong id="stat-total-pts">0</strong><span>de 5.000 pts totales</span></div>
-                <div class="profile-stat"><strong id="stat-hours">0.0 / 16 h</strong><span>Sprint (Hoy: <em id="stat-today">0.0 h</em>)</span></div>
-                <div class="profile-stat"><strong id="stat-phrases">0 / 22</strong><span>Frases Ojo de Halcón listas</span></div>
-                <div class="profile-stat"><strong id="stat-sims">0</strong><span>Simulacros 3:45 (Verdes: <em id="stat-sims-green">0</em>)</span></div>
-                <div class="profile-stat"><strong id="stat-comm">0 / 32</strong><span>Preguntas Comisión listas</span></div>
+                <div class="profile-stat"><strong id="stat-total-pts">0</strong><span>de 3.750 pts totales</span></div>
+                <div class="profile-stat"><strong id="stat-phrases">0 / 22</strong><span>Frases Ojo de Halcón</span></div>
+                <div class="profile-stat"><strong id="stat-sims">0</strong><span>Simulacros (Verdes: <em id="stat-sims-green">0</em>)</span></div>
+                <div class="profile-stat"><strong id="stat-comm">0 / 32</strong><span>Comisión dominadas</span></div>
                 <div class="profile-stat"><strong id="stat-xp">0 XP</strong><span>Racha <em id="stat-streak">0</em> · Récord <em id="stat-best-streak">0</em></span></div>
               </div>
             </div>
           </div>
+        </div>
 
-          <details style="margin-top:13px;">
-            <summary style="cursor:pointer; font-weight:900; font-size:0.85rem; color:var(--lime-deep);">Ver ruta de los 15 rangos RPG (0 → 5.000 pts)</summary>
-            <div class="profile-rank-strip" id="profile-rank-strip"></div>
-          </details>
+        <!-- RESPAUDO JSON (EXPORTAR / IMPORTAR) + HOJAS DE BOLSILLO DEL EQUIPO -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0; font-size:1.08rem;">Respaldo de Progreso (Inglés + FreezinTech)</h3>
+              <p class="es-line">Exporta o importa tu avance completo, simulacros y registros de audio/texto entre dispositivos.</p>
+            </div>
+            <div class="row" style="gap:7px;">
+              <button type="button" class="btn btn-primary btn-sm" id="export-btn">⬇ Exportar Respaldo (.json)</button>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                ⬆ Importar Respaldo (.json)
+                <input type="file" id="import-input" accept=".json" style="display:none;">
+              </label>
+            </div>
+          </div>
 
-          <div class="roulette-box">
-            <div class="roulette-slot" role="status" aria-live="polite">
-              <span class="badge badge-solid" id="roul-tag">🎲 Ruleta Sprint 16h</span>
-              <div class="roulette-title" id="roul-title">¿Quieres un reto relámpago de alta dopamina? Gira la ruleta y clava un bloque.</div>
-              <p class="roulette-sub" id="roul-sub">Cada reto cumplido suma +15 pts directo a Disciplina y +60 XP multiplicados por tu combo.</p>
-            </div>
-            <div class="row" style="gap:6px;">
-              <button type="button" class="btn btn-sm btn-deep" id="roul-spin-btn">🎲 Girar Ruleta</button>
-              <button type="button" class="btn btn-sm btn-primary" id="roul-go-btn" hidden>▶ Ir al reto</button>
-              <button type="button" class="btn btn-sm" id="roul-claim-btn" hidden>✓ ¡Cumplido! (+15 pts)</button>
-            </div>
+          <h3 style="margin:14px 0 6px; font-size:1.02rem; color:var(--lime-deep);">Hojas Imprimibles de Bolsillo (1 Página por Expositor · PDF)</h3>
+          <div class="sheets-grid">
+            <a class="sheet-card" href="./HOJA_IMPRIMIR_DEFENSA_CLAUDIO.pdf" target="_blank" rel="noopener">
+              <span class="badge">Bloque 1 · D1–D6</span>
+              <strong>📄 Hoja Claudio Albanez</strong>
+              <small>00:00–03:45 (3:45) · Problema, Alcance, TO-BE y AUP</small>
+            </a>
+            <a class="sheet-card" href="./HOJA_IMPRIMIR_DEFENSA_BRANDON.pdf" target="_blank" rel="noopener" style="border-color:var(--lime); background:#e8f4fe;">
+              <span class="badge badge-brandon">★ Bloque 2 · D7–D9</span>
+              <strong>📄 Hoja Brandon Burgos</strong>
+              <small>03:45–07:30 (3:45) · Diseño BPMN, App y Calidad 99,74 %</small>
+            </a>
+            <a class="sheet-card" href="./HOJA_IMPRIMIR_DEFENSA_ALEX.pdf" target="_blank" rel="noopener">
+              <span class="badge">Bloque 3 · D10–D16</span>
+              <strong>📄 Hoja Alex Cerón</strong>
+              <small>07:30–12:25 (4:55 incl. video) · Negocio, TCO y Cierre</small>
+            </a>
           </div>
         </div>
 
@@ -1955,8 +2011,8 @@
         <div class="card">
           <div class="row-between">
             <div>
-              <h3 style="margin:0; font-size:1.1rem;">Telemetría Oral e Historial de Simulacros (es-CL)</h3>
-              <p class="es-line">Cada simulacro 3:45, frase Ojo de Halcón y respuesta de Comisión queda registrada automáticamente.</p>
+              <h3 style="margin:0; font-size:1.08rem;">Telemetría Oral e Historial de Grabaciones (es-CL)</h3>
+              <p class="es-line">Cada simulacro 3:45, práctica con tarjetas, frase y pregunta queda registrada automáticamente.</p>
             </div>
             <div class="row" style="gap:6px;">
               <span class="badge badge-solid" id="mic-count-badge">0 grabaciones</span>
@@ -1966,11 +2022,11 @@
           <div id="oral-analytics-wrap"></div>
         </div>
 
-        <!-- 12 ACHIEVEMENTS -->
+        <!-- LOGROS FOCALIZADOS -->
         <div class="card">
           <div class="row-between">
-            <h3 style="margin:0; font-size:1.1rem;">Logros Sprint 16 Horas (12 Medallas)</h3>
-            <span class="badge badge-lime" id="ach-count-badge">0 / 12 ganadas</span>
+            <h3 style="margin:0; font-size:1.06rem;">Logros de Defensa (9 Medallas)</h3>
+            <span class="badge badge-lime" id="ach-count-badge">0 / 9 ganadas</span>
           </div>
           <div class="badges-grid" id="ach-grid"></div>
         </div>
@@ -2003,11 +2059,9 @@
     const DEMO_STEPS = [{"id": 1, "role": "Backoffice (Web)", "title": "Crear o importar mantención (.xlsx en lotes de 50)", "desc": "Mostrar que la orden nace con `internalId` (UUID), folio `MNT` y tarifa CLP sin depender del ID Walmart."}, {"id": 2, "role": "Supervisor Zonal (Web)", "title": "Calendario zonal y asignación vía `assignMaintenance`", "desc": "Demostrar aislamiento territorial (`zoneId`) y asignación a un técnico de su propia cuadrilla."}, {"id": 3, "role": "Técnico (Android · Modo Avión)", "title": "Check-in Zero GPS + Pauta 135 tareas (0/50/100%)", "desc": "Sin señal: registrar llegada (sin GPS), filtrar pauta oficial por periodicidad, fotos antes/después y foto pauta física firmada + timbrada (SHA-256)."}, {"id": 4, "role": "SyncEngine (Al reconectar)", "title": "Sincronización de 7 pasos + `finalizeFieldClosure`", "desc": "Ver `upload_queue` subir fotos con SHA-256 y el servidor validar el cierre dejando la orden en `pending_external_id`."}, {"id": 5, "role": "Backoffice (Web)", "title": "Conciliación Masiva CSV de ID Walmart", "desc": "Vincular el ID tardío mediante `bulkBindExternalMaintenanceIds` + `external_maintenance_ids/{sha256}` → `completed`."}, {"id": 6, "role": "Técnico → Supervisor → Bodega", "title": "Solicitud de materiales (8 estados sin saltos)", "desc": "Búsqueda en catálogo local (~1.470 códigos <50 ms) → aprobación Supervisor → preparación y entrega en Pañol."}, {"id": 7, "role": "Backoffice / Seguridad", "title": "Panel KPI 3 dimensiones + `view_financials` + Excel", "desc": "Mostrar `completed ≠ CARGADO`, segregación de `maintenance_financials` y descarga `.xlsx`."}];
     const ACCEPTANCE = ["Autenticación y redirección aislada en 3 capas (GoRouter, Custom Claims JWT y Rules deny-by-default).", "Creación en Backoffice, importación mensual .xlsx (lotes 50) y exportación analítica Excel.", "Asignación zonal en calendario por Supervisor filtrado estrictamente por `zoneId`.", "Ejecución completa sin conexión: Check-in Zero GPS (Ord. DT 2273/2021), pauta 135 (0/50/100%) y pauta timbrada SHA-256.", "Sincronización de 7 pasos al reconectar + validación autoritativa en `finalizeFieldClosure` (`runTransaction`).", "Conciliación individual/masiva CSV de ID Walmart tardío con unicidad global en `external_maintenance_ids`.", "Ciclo jerárquico de materiales: catálogo offline (~1.470) → aprobación Supervisor → despacho Bodega (8 estados).", "Tablero KPI con 3 dimensiones (`RN-08`), tarifas segregadas en `maintenance_financials` (`view_financials`) y bitácora `audit_events`."];
     const SLIDES_16_TABLE = [{"slide": "D01", "speaker": "Claudio", "time": "00:00–00:25 (25s)", "topic": "Proyecto y equipo", "cue": "Saludo formal, fragmentación en Coldmaster y presentación de FreezinTech (4 roles)."}, {"slide": "D02", "speaker": "Claudio", "time": "00:25–01:15 (50s)", "topic": "Contexto organizacional y problemática", "cue": "Coldmaster (2008, >160 trab., 13 regiones), Polmat emergencias vs Excel/WhatsApp/Papel."}, {"slide": "D03", "speaker": "Claudio", "time": "01:15–01:45 (30s)", "topic": "Impacto del problema", "cue": "73 mant./mes (~876/año), 2 h/día Gamboa, offline terreno, 1.470 ítems, retraso ID Walmart."}, {"slide": "D04", "speaker": "Claudio", "time": "01:45–02:20 (35s)", "topic": "Objetivos y alcance", "cue": "Objetivo general/específicos + Reducción de alcance 03/10 (6 módulos prioritarios)."}, {"slide": "D05", "speaker": "Claudio", "time": "02:20–03:05 (45s)", "topic": "Concepto general de la solución", "cue": "Ciclo integrado: ID interno único, Offline-First, pauta firmada/timbrada, materiales, KPI."}, {"slide": "D06", "speaker": "Claudio", "time": "03:05–03:45 (40s)", "topic": "Metodología utilizada → ★ PASE A TI", "cue": "AUP (4 fases) + PMBOK + BPMN/UML/ISO. Escucha «A continuación, Brandon...» para entrar."}, {"slide": "★ D07", "speaker": "BRANDON", "time": "03:45–05:15 (1:30)", "topic": "Diseño de la solución (161 pal.)", "cue": "BPMN→CU 4 roles · Flutter + Clean Arch · 3 niveles datos (Drift/Firestore/Storage) · ID único · RBAC/Rules/CF."}, {"slide": "★ D08", "speaker": "BRANDON", "time": "05:15–06:35 (1:20)", "topic": "Aplicación desarrollada (147 pal.)", "cue": "Login rol/zona → Backoffice Web → Supervisor → Técnico Android Offline (sin GPS, checklist, pauta) → Bodega → Sync SHA-256 → Conciliación Walmart/KPI/Excel."}, {"slide": "★ D09", "speaker": "BRANDON", "time": "06:35–07:30 (0:55)", "topic": "Calidad y pruebas (117 pal.) → PASE A ALEX", "cue": "ISO/IEC 25010 y 29119 · 20/11: 1.529/1.533 (99,74 %) · Niveles + recuperación · Honestidad (pendientes + validación usuarios) · Pase a Alex."}, {"slide": "D10", "speaker": "Alex", "time": "07:30–08:20 (50s)", "topic": "Modelo de negocio", "cue": "headQ ($79k+)/Pangui ($59k+), llave en mano ($3–4,5M), SaaS ($65k–220k+IVA), exploración Afrisan."}, {"slide": "D11", "speaker": "Alex", "time": "08:20–09:20 (1:00)", "topic": "Factibilidad del proyecto", "cue": "4 dimensiones · Infra $25k–45k/mes · Ahorro ~$12,7M en 3 años vs headQ Scale · Zero GPS."}, {"slide": "D12", "speaker": "Alex", "time": "09:20–10:10 (50s)", "topic": "Beneficios obtenidos o esperados", "cue": "Evidencia técnica vs Metas piloto (≥80% uso, ≤24h info, ≥90% códigos materiales)."}, {"slide": "D13", "speaker": "Alex", "time": "10:10–10:45 (35s)", "topic": "Conclusiones", "cue": "Objetivos diseño/implementación logrados; base funcional evaluada lista para piloto."}, {"slide": "D14", "speaker": "Alex", "time": "10:45–11:20 (35s)", "topic": "Aprendizajes", "cue": "Técnicos, metodológicos (cambio stakeholder/alcance) y éticos (privacidad/transparencia)."}, {"slide": "D15", "speaker": "Alex", "time": "11:20–11:35 (15s)", "topic": "Recomendaciones futuras", "cue": "Piloto IV Región, cerrar hallazgos, cuenta Coldmaster, diferidas y escalamiento."}, {"slide": "D16", "speaker": "Alex", "time": "11:35–12:25 (50s)", "topic": "Video de cierre (45s) + Ronda preguntas", "cue": "Recorrido en video de 45s y cierre formal para preguntas del profesor y la clase."}];
-    const PLAN_16H = [{"id": "ph1", "phase": "Fase 1 · Anclaje Exacto (Hoy 17:30 – 20:30)", "hours": "3 h", "mins": 180, "goal": "Fijar tus 22 frases literales (D7, D8 y D9) con ritmo y pronunciación limpia.", "steps": [{"id": "st1", "text": "Escuchar `brandon_full.mp3` (3:16 HD) 2 veces siguiendo el texto completo de D7–D9.", "cta": "Ir a Simulacro 3:45", "action": "sim"}, {"id": "st2", "text": "Completar Ojo de Halcón (22 frases) en Peldaño 1 (Lectura) con ≥90 % en cada frase.", "cta": "Abrir 22 Frases", "action": "hawk"}, {"id": "st3", "text": "Subir Ojo de Halcón a Peldaño 2 (Cloze 40 % oculto) en D7, D8 y D9 sin trabarte en términos técnicos.", "cta": "Practicar Cloze", "action": "hawk_cloze"}]}, {"id": "ph2", "phase": "Fase 2 · Memoria Pura + Primeros 3:45 (Hoy 21:15 – 00:15)", "hours": "3 h", "mins": 180, "goal": "Despegarte de la lectura y lograr tus primeras corridas reales en zona verde (3:30–4:05).", "steps": [{"id": "st4", "text": "Pasar D7, D8 y D9 por Peldaño 3 (Esqueleto de 22 anclas) y Peldaño 4 (Ciego 100 %).", "cta": "Ir a Por Diapo", "action": "slides"}, {"id": "st5", "text": "Hacer 3 Simulacros completos 3:45 de corrida usando «Pase de Claudio + Arrancar Mic».", "cta": "Lanzar Simulacro", "action": "sim"}, {"id": "st6", "text": "Defender las 4 preguntas láser de tu guion (#29–#32) + 10 de Arquitectura/Datos en Comisión.", "cta": "Abrir Comisión", "action": "comm"}]}, {"id": "ph_sleep", "phase": "Sueño Obligatorio (00:15 – 08:15 · NO NEGOCIABLE)", "hours": "8 h descanso", "mins": 0, "goal": "Consolidación de memoria verbal y recuperación vocal. Dormir 8h rinde más que trasnochar.", "steps": [{"id": "st_sleep", "text": "Dejar el celular cargando lejos de la cama y dormir 8 horas continuas.", "cta": "Ver Hoja 1 Pág", "action": "pdf"}]}, {"id": "ph3", "phase": "Fase 3 · Precisión de Élite & Proyecto Total (Mañana 08:30 – 12:30)", "hours": "4 h", "mins": 240, "goal": "Clavar 3 corridas seguidas S-Rank (≥92 %) en 3:35–3:55 de pie y dominar el proyecto entero.", "steps": [{"id": "st7", "text": "5 Simulacros 3:45 DE PIE en Peldaño 4 (Ciego) midiendo WPM (110–120) y 0 muletillas.", "cta": "Simulacro Ciego", "action": "sim_blind"}, {"id": "st8", "text": "Escuchar Audiolibro de Claudio (D1–D6) y Alex (D10–D16) para dominar el hilo de las 16 diapos.", "cta": "Guion 16 Diapos", "action": "group"}, {"id": "st9", "text": "Recorrer el Mapa Técnico (7 Etapas Demo + 8 Criterios + Defectos DEF-01..04) y explicar la app en voz alta.", "cta": "Mapa Técnico", "action": "map"}]}, {"id": "ph4", "phase": "Fase 4 · Interrogatorio Hostil & Cifras (Mañana 13:30 – 16:00)", "hours": "2.5 h", "mins": 150, "goal": "Blindaje total frente a cualquier pregunta del profesor o compañeros.", "steps": [{"id": "st10", "text": "Completar 32/32 Preguntas de Comisión en modo Sorpresa respondiendo con micrófono.", "cta": "Pregunta Sorpresa", "action": "comm_rand"}, {"id": "st11", "text": "Clavar 28/28 en Trivia Cifras & Trampas sin caer en ninguna trampa clásica.", "cta": "Entrar a Trivia", "action": "trivia"}, {"id": "st12", "text": "Hacer 2 Simulacros finales de 3:45 con total naturalidad (mirando al frente, sin recitar robótico).", "cta": "Simulacro Final", "action": "sim"}]}, {"id": "ph5", "phase": "Fase 5 · Calentamiento & Logística (Mañana 16:00 – 16:45)", "hours": "0.75 h", "mins": 45, "goal": "Llegar a las 17:00 fresco, hidratado y con seguridad absoluta (cero sobre-estudio).", "steps": [{"id": "st13", "text": "1 pasada tranquila de 3:45 + lectura rápida de la Hoja de Bolsillo 1 Página (22 anclas).", "cta": "Abrir Hoja 1 Pág", "action": "pdf"}, {"id": "st14", "text": "Checklist sala: PPTX en pendrive + correo, cargador, agua, silenciar celular. A las 16:45 cierras estudio.", "cta": "Ver 16 Diapos", "action": "map_demo"}]}];
 
     const DEFENSE_DEADLINE = new Date("2026-12-03T17:00:00-03:00").getTime();
-    const GOAL_HOURS = 16;
-    const TOTAL_MAX_PTS = 5000;
+    const TOTAL_MAX_PTS = 3750;
     const STORE_KEY = "brandon_titulo_quest_v1";
     const MIC_HISTORY_KEY = "brandon_titulo_mic_history_v1";
 
@@ -2017,46 +2071,29 @@
 
     const RPG_LEVELS = [
       { lv: 1, min: 0, name: "Aspirante" },
-      { lv: 2, min: 200, name: "Anclando D7" },
-      { lv: 3, min: 450, name: "Flujo D8 Activo" },
-      { lv: 4, min: 750, name: "Cifras 99,74%" },
-      { lv: 5, min: 1100, name: "Ojo de Halcón" },
-      { lv: 6, min: 1500, name: "Cloze Dominado" },
-      { lv: 7, min: 1900, name: "Esqueleto Limpio" },
-      { lv: 8, min: 2350, name: "Ritmo 115 WPM" },
-      { lv: 9, min: 2800, name: "Zona Verde 3:45" },
-      { lv: 10, min: 3250, name: "Memoria Pura" },
-      { lv: 11, min: 3700, name: "Blindado ISO" },
-      { lv: 12, min: 4100, name: "Señor Comisión" },
-      { lv: 13, min: 4450, name: "Arquitecto Jefe" },
-      { lv: 14, min: 4750, name: "Leyenda 16h" },
-      { lv: "MAX", min: 5000, name: "¡Titulado 7.0!" }
+      { lv: 2, min: 150, name: "Anclando D7" },
+      { lv: 3, min: 380, name: "Flujo D8 Activo" },
+      { lv: 4, min: 650, name: "Cifras 99,74%" },
+      { lv: 5, min: 980, name: "Ojo de Halcón" },
+      { lv: 6, min: 1350, name: "Cloze Dominado" },
+      { lv: 7, min: 1750, name: "Ritmo 115 WPM" },
+      { lv: 8, min: 2150, name: "Zona Verde 3:45" },
+      { lv: 9, min: 2550, name: "Memoria Pura" },
+      { lv: 10, min: 2950, name: "Blindado ISO" },
+      { lv: 11, min: 3350, name: "Arquitecto Jefe" },
+      { lv: "MAX", min: 3750, name: "¡Titulado 7.0!" }
     ];
 
     const ACHIEVEMENTS = [
-      { id: "first-rec", title: "Primera Toma Oral", desc: "Registra tu primera grabación en Simulacro, Ojo de Halcón o Comisión.", check: d => d.totalRecs >= 1 },
+      { id: "first-rec", title: "Primera Toma Oral", desc: "Registra tu primera grabación en Simulacro, Tarjetas o Comisión.", check: d => d.totalRecs >= 1 },
       { id: "hawk-half", title: "Mitad del Guion (11/22)", desc: "Domina al menos 11 de tus 22 frases literales (≥85 %).", check: d => d.phrasesReady >= 11 },
       { id: "hawk-all", title: "★ 22/22 Ojo de Halcón", desc: "Clava las 22 frases exactas de brandon (1).txt.", check: d => d.phrasesReady >= 22 },
-      { id: "sim-first", title: "Primer 3:45 Completo", desc: "Termina un Simulacro Real D7→D8→D9 de corrida.", check: d => d.simCount >= 1 },
-      { id: "sim-green", title: "★ Precisión Zona Verde", desc: "Logra 3 simulacros de corrida entre 3:25 y 4:05 con ≥85 %.", check: d => d.simGreen >= 3 },
+      { id: "sim-first", title: "Primer 3:45 Completo", desc: "Termina un Simulacro Real D7→D8→D9 con registro por unidad.", check: d => d.simCount >= 1 },
+      { id: "sim-green", title: "★ Precisión Zona Verde", desc: "Logra 3 simulacros entre 3:25 y 4:05 con ≥85 %.", check: d => d.simGreen >= 3 },
       { id: "s-rank", title: "Élite S-Rank (92%+)", desc: "Alcanza 92 %+ de cobertura en una corrida o diapositiva.", check: d => d.hasSRank },
-      { id: "hours-4", title: "Arranque Firme (4 h)", desc: "Suma tus primeras 4 horas reales del Sprint 16h.", check: d => d.hours >= 4 },
-      { id: "hours-10", title: "Modo Tryhard (10 h)", desc: "Supera las 10 horas de preparación enfocada.", check: d => d.hours >= 10 },
-      { id: "hours-16", title: "Titán de las 16 Horas", desc: "Completa las 16 horas estratégicas antes de las 17:00.", check: d => d.hours >= 16 },
       { id: "comm-16", title: "Escudo Comisión (16/32)", desc: "Domina la mitad del banco incluyendo tus 4 preguntas láser.", check: d => d.commCount >= 16 },
       { id: "trivia-22", title: "Cifras al Dedillo (22/28)", desc: "Acierta 22 desafíos únicos de Trivia sin caer en trampas.", check: d => d.triviaUnique >= 22 },
       { id: "demo-full", title: "Proyecto Total Blindado", desc: "Completa las 7 etapas de Demo y los 8 criterios.", check: d => d.demoCount >= 7 && d.critCount >= 8 }
-    ];
-
-    const ROULETTE_POOL = [
-      { title: "🎯 Simulacro 3:45 con Pase de Claudio (Peldaño 3 Esqueleto)", sub: "Apunta a terminar entre 3:30 y 4:00 con 0 muletillas.", tab: "tab-defense", defMode: "sim", ladder: "skeleton" },
-      { title: "🦅 Maratón D7 Diseño (Frases 1–8) en Cloze 40%", sub: "Clava BPMN, Flutter, Clean Architecture y los 3 niveles de datos.", tab: "tab-defense", defMode: "hawk", hawkFilter: "7", ladder: "cloze" },
-      { title: "🦅 Maratón D8 Aplicación (Frases 9–16) en Cloze 40%", sub: "Recorre los 4 roles, Zero GPS, pauta timbrada, Bodega y SHA-256.", tab: "tab-defense", defMode: "hawk", hawkFilter: "8", ladder: "cloze" },
-      { title: "🦅 Maratón D9 Calidad (Frases 17–22) en Ciego 100%", sub: "Clava ISO 25010 & 29119, 1.529/1.533 (99,74 %) y pase exacto a Alex.", tab: "tab-defense", defMode: "hawk", hawkFilter: "9", ladder: "blind" },
-      { title: "🛡️ Responde las 4 Preguntas Láser de Tu Guion (#29–#32)", sub: "ISO 25010 vs 29119, piloto pendiente, Walmart ID y SHA-256.", tab: "tab-commission", commCat: "★ Directas de Tu Guion (D7–D9)" },
-      { title: "⚡ Racha de 5 Aciertos Seguidos en Trivia Cifras", sub: "Cero trampas y Combo ×2+.", tab: "tab-trivia" },
-      { title: "🎧 Escucha el cierre de Claudio (D6) y apertura de Alex (D10)", sub: "Asegura transiciones impecables con tus compañeros.", tab: "tab-script", grpMode: "group", blockId: "g6" },
-      { title: "🧭 Audita Defectos DEF-01..04 y las 11 Trampas (Qué NO decir)", sub: "Asegura respuestas de ingeniero senior frente al profesor.", tab: "tab-map", mapView: "traps" }
     ];
 
     // =========================================================================
@@ -2071,7 +2108,6 @@
       return {
         blockDone: [],
         phraseDone: [],
-        planStepsDone: [],
         commDone: [],
         demoDone: [],
         criteriaDone: [],
@@ -2080,28 +2116,25 @@
         xp: 0,
         streak: 0,
         bestStreak: 0,
-        rouletteCompleted: 0,
         sfx: true,
         speechRate: 1,
         voiceChoice: "human:lorenzo",
         fontSize: "size-normal",
-        studyMinutesTotal: 0,
-        dailyMinutes: {},
-        sessions: [],
-        timerAccumSec: 0,
-        timerStartedAt: null,
         triviaCorrect: 0,
         triviaTotal: 0,
         triviaStreak: 0,
-        activeTab: "tab-linear",
+        activeTab: "tab-defense",
         linearFilter: "all",
         linearAnswers: {},
         defMode: "sim",
-        ladder: "read",
+        ladder: "blind",
         activeSlideId: "b7",
         hawkFilter: "all",
         grpMode: "group",
-        activeGrpBlock: { group: "g7", extenso: "e3" }
+        hideGroupScript: false,
+        activeGrpBlock: { group: "g7", extenso: "e3" },
+        simLogs: [],
+        groupMicLogs: []
       };
     }
 
@@ -2114,21 +2147,23 @@
           if (!merged.oralPointsBest || typeof merged.oralPointsBest !== "object") merged.oralPointsBest = {};
           if (!Array.isArray(merged.blockDone)) merged.blockDone = [];
           if (!Array.isArray(merged.phraseDone)) merged.phraseDone = [];
-          if (!Array.isArray(merged.planStepsDone)) merged.planStepsDone = [];
           if (!Array.isArray(merged.commDone)) merged.commDone = [];
           if (!Array.isArray(merged.demoDone)) merged.demoDone = [];
           if (!Array.isArray(merged.criteriaDone)) merged.criteriaDone = [];
           if (!Array.isArray(merged.triviaSolved)) merged.triviaSolved = [];
+          if (!Array.isArray(merged.simLogs)) merged.simLogs = [];
+          if (!Array.isArray(merged.groupMicLogs)) merged.groupMicLogs = [];
           if (!merged.activeGrpBlock || typeof merged.activeGrpBlock !== "object") {
             merged.activeGrpBlock = { group: "g7", extenso: "e3" };
           }
           if (!merged.linearAnswers || typeof merged.linearAnswers !== "object") merged.linearAnswers = {};
           if (!merged.linearFilter) merged.linearFilter = "all";
-          if (!["tab-linear", "tab-defense", "tab-hours", "tab-script", "tab-commission", "tab-map", "tab-trivia", "tab-profile"].includes(merged.activeTab)) {
-            merged.activeTab = "tab-linear";
+          if (!["tab-defense", "tab-linear", "tab-script", "tab-commission", "tab-map", "tab-trivia", "tab-profile"].includes(merged.activeTab)) {
+            merged.activeTab = "tab-defense";
           }
           if (!["sim", "hawk", "slides"].includes(merged.defMode)) merged.defMode = "sim";
-          if (!["read", "cloze", "skeleton", "blind"].includes(merged.ladder)) merged.ladder = "read";
+          if (!["read", "cloze", "skeleton", "blind"].includes(merged.ladder)) merged.ladder = "blind";
+          if (typeof merged.hideGroupScript !== "boolean") merged.hideGroupScript = false;
           if (!merged.voiceChoice) merged.voiceChoice = "human:lorenzo";
           if (!merged.bestStreak) merged.bestStreak = merged.streak || 0;
           return merged;
@@ -2148,18 +2183,17 @@
     let micHistory = loadMicHistory();
     let blockDone = new Set(state.blockDone);
     let phraseDone = new Set(state.phraseDone);
-    let planStepsDone = new Set(state.planStepsDone);
     let commDone = new Set(state.commDone);
     let demoDone = new Set(state.demoDone);
     let criteriaDone = new Set(state.criteriaDone);
     let triviaSolved = new Set(state.triviaSolved);
+    const sessionAudioMap = new Map(); // logId -> { url, mime }
 
     let voices = [];
     let activeSpeakerFilter = "all";
     let activeMapView = "demo";
     let activeCommCat = "Todas";
     let commSpotlightId = null;
-    let currentRoulette = null;
     let isPlayingAll = false;
     let playAllQueue = [];
     let toastTimer = null;
@@ -2170,7 +2204,6 @@
     function persist() {
       state.blockDone = [...blockDone];
       state.phraseDone = [...phraseDone];
-      state.planStepsDone = [...planStepsDone];
       state.commDone = [...commDone];
       state.demoDone = [...demoDone];
       state.criteriaDone = [...criteriaDone];
@@ -2256,12 +2289,10 @@
       const clockEl = document.getElementById("cd-clock");
       const headEl = document.getElementById("cd-headline");
       const subEl = document.getElementById("cd-sub");
-      const wakeEl = document.getElementById("cd-wake-pill");
-      const studiedH = (state.studyMinutesTotal || 0) / 60;
+      if (!clockEl) return;
       if (diffMs <= 0) {
         clockEl.textContent = "¡ES LA HORA!";
-        headEl.textContent = "Presentación FreezinTech en curso · ¡A romperla!";
-        wakeEl.textContent = `${studiedH.toFixed(1)} / 16 h completadas`;
+        if (headEl) headEl.textContent = "Presentación FreezinTech en curso · ¡A romperla!";
         return;
       }
       const sleepOverlapMs = Math.max(0, Math.min(DEFENSE_DEADLINE, SLEEP_END) - Math.max(now, SLEEP_START));
@@ -2272,18 +2303,13 @@
       clockEl.textContent = `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
       const inSleepWindow = now >= SLEEP_START && now < SLEEP_END;
-      if (inSleepWindow) {
-        subEl.textContent = "🌙 Franja de sueño (00:15–08:15) · Quedan 08:45 útiles mañana antes de las 17:00";
-      } else if (sleepOverlapMs > 0) {
-        subEl.textContent = "Tiempo útil real (−8 h sueño descontadas) · Tus 3:45–4:00 precisos (D7 · D8 · D9)";
-      } else {
-        subEl.textContent = "Recta final de hoy · Tus 3:45–4:00 precisos (D7 Diseño · D8 App · D9 Calidad)";
+      if (subEl) {
+        if (inSleepWindow) {
+          subEl.textContent = "🌙 Descansa bien (00:15–08:15) · Quedan 08:45 útiles antes de las 17:00";
+        } else {
+          subEl.textContent = "Recta final · Tus 3:45–4:00 precisos (D7 Diseño · D8 App · D9 Calidad)";
+        }
       }
-      const totalH = Math.floor(diffMs / 3600000);
-      const totalM = Math.floor((diffMs % 3600000) / 60000);
-      wakeEl.textContent = sleepOverlapMs > 0
-        ? `Estudiadas: ${studiedH.toFixed(1)} / 16 h · Reloj total ${totalH}h ${String(totalM).padStart(2, "0")}m`
-        : `Estudiadas: ${studiedH.toFixed(1)} / 16 h`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
@@ -2404,39 +2430,35 @@
       p1Ext = Math.min(400, p1Ext);
       const p1Total = Math.min(2000, p1DefenseTotal + p1Group + p1Ext);
 
-      // Pillar 2: Sprint 16 Hours (1.250 pts -> 78.125 pts/h)
-      const hours = (state.studyMinutesTotal || 0) / 60;
-      const todayH = (state.dailyMinutes[todayKey()] || 0) / 60;
-      const p2Total = Math.min(1250, Math.round(hours * (1250 / GOAL_HOURS)));
-
-      // Pillar 3: Commission (32 -> 560) + Trivia (28*15=420) + Demo (7*25=175) + Criteria (8 -> 95) = 1.250
+      // Pillar 2: Commission (32 -> 560) + Trivia (28*15=420) + Demo (7*25=175) + Criteria (8 -> 95) = 1.250
       const p3Comm = Math.min(560, Math.round((commDone.size / COMMISSION_QA.length) * 560));
       const p3Trivia = Math.min(420, triviaSolved.size * 15);
       const p3Demo = Math.min(175, demoDone.size * 25);
       const p3Crit = Math.min(95, Math.round((criteriaDone.size / ACCEPTANCE.length) * 95));
       const p3Total = Math.min(1250, p3Comm + p3Trivia + p3Demo + p3Crit);
 
-      // Pillar 4: Discipline & Combos (500 pts)
+      // Pillar 3: Discipline, Linear Q&A (12) & Recordings (500 pts)
+      const linAnswered = LINEAR_QA.filter(q => state.linearAnswers && state.linearAnswers[q.id] && (state.linearAnswers[q.id].text || "").trim()).length;
       const achSnap = {
-        totalRecs: micHistory.length, phrasesReady, simCount, simGreen, hasSRank, hours,
+        totalRecs: micHistory.length + (state.simLogs || []).length + (state.groupMicLogs || []).length,
+        phrasesReady, simCount, simGreen, hasSRank,
         commCount: commDone.size, triviaUnique: triviaSolved.size, demoCount: demoDone.size, critCount: criteriaDone.size
       };
       const earnedAchs = ACHIEVEMENTS.filter(a => a.check(achSnap));
       const p4Streak = Math.min(150, Math.round((Math.min(25, state.bestStreak || 0) / 25) * 150));
-      const p4Roulette = Math.min(150, (state.rouletteCompleted || 0) * 15);
-      const p4AchVol = Math.min(200, earnedAchs.length * 10 + Math.min(80, micHistory.length * 3));
-      const p4Total = Math.min(500, p4Streak + p4Roulette + p4AchVol);
+      const p4Linear = Math.min(150, Math.round((linAnswered / LINEAR_QA.length) * 150));
+      const p4AchVol = Math.min(200, earnedAchs.length * 14 + Math.min(74, achSnap.totalRecs * 4));
+      const p4Total = Math.min(500, p4Streak + p4Linear + p4AchVol);
 
-      const totalPts = Math.min(TOTAL_MAX_PTS, p1Total + p2Total + p3Total + p4Total);
+      const totalPts = Math.min(TOTAL_MAX_PTS, p1Total + p3Total + p4Total);
       const pct = Math.min(100, (totalPts / TOTAL_MAX_PTS) * 100);
       const { cur, next } = getRpgLevel(totalPts);
 
       return {
         totalPts, pct, cur, next,
         p1Total, p1DefenseTotal, p1Hawk, p1Sim, p1Group, p1Ext, phrasesReady, grpReady, simCount, simGreen, simBest,
-        p2Total, hours, todayH,
         p3Total, p3Comm, p3Trivia, p3Demo, p3Crit,
-        p4Total, p4Streak, p4Roulette, p4AchVol, earnedAchs,
+        p4Total, p4Streak, p4Linear, p4AchVol, linAnswered, earnedAchs,
         phraseStats, slideStats, grpStats
       };
     }
@@ -2455,34 +2477,6 @@
       } else {
         showToast(`+${gained} XP${comboTxt} · ${reason}`);
       }
-    }
-
-    function addStudyMinutes(mins, note) {
-      if (!mins || mins <= 0) return;
-      const before = computeProgress().cur.lv;
-      const key = todayKey();
-      state.studyMinutesTotal = Math.round(((state.studyMinutesTotal || 0) + mins) * 10) / 10;
-      state.dailyMinutes[key] = Math.round(((state.dailyMinutes[key] || 0) + mins) * 10) / 10;
-      state.sessions.unshift({
-        id: Date.now(), date: key,
-        time: new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }),
-        minutes: mins, note: (note || "Sprint 16h FreezinTech").trim()
-      });
-      state.sessions = state.sessions.slice(0, 80);
-      const xpGain = Math.max(15, Math.round(mins * 1.5));
-      state.xp = (state.xp || 0) + xpGain;
-      persist();
-      const after = computeProgress();
-      if (after.cur.lv !== before) {
-        sfx.fanfare(); spawnConfetti();
-        showToast(`¡NVL ${after.cur.lv}: ${after.cur.name}! +${mins} min al Sprint`);
-      } else {
-        sfx.win();
-        const label = mins >= 60 ? `${(mins / 60).toFixed(mins % 60 === 0 ? 0 : 1)} h` : `${mins} min`;
-        showToast(`+${label} a tus 16 h (+${xpGain} XP)`);
-      }
-      renderHoursPanel();
-      updateCountdown();
     }
 
     // =========================================================================
@@ -2786,11 +2780,53 @@
     }
 
     // =========================================================================
-    // UNIFIED SPEECH RECOGNITION ENGINE (SIMULACRO / HAWK 22 / SLIDE / COMM)
+    // UNIFIED SPEECH + REAL AUDIO RECORDER ENGINE (SIMULACRO / TARJETAS / HAWK)
     // =========================================================================
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
     let activeRec = null;
     let recSession = null;
+
+    function startMediaAudioCapture(ctx) {
+      if (!ctx.recordAudio || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") return;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        if (recSession !== ctx) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        ctx.audioStream = stream;
+        ctx.audioChunks = [];
+        const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+        const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        ctx.audioMime = mime || mr.mimeType || "audio/webm";
+        mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) ctx.audioChunks.push(ev.data); };
+        mr.start(500);
+        ctx.mediaRecorder = mr;
+        if (ctx.onAudioState) ctx.onAudioState(true);
+      }).catch(() => { /* fallback cleanly to SpeechRecognition only */ });
+    }
+
+    function finalizeMediaAudioCapture(ctx, logId, onBlobReady) {
+      if (!ctx.mediaRecorder) return;
+      const mr = ctx.mediaRecorder;
+      const stream = ctx.audioStream;
+      ctx.mediaRecorder = null;
+      ctx.audioStream = null;
+      const finishBlob = () => {
+        try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        if (ctx.audioChunks && ctx.audioChunks.length) {
+          const blob = new Blob(ctx.audioChunks, { type: ctx.audioMime || "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          sessionAudioMap.set(logId, { url, mime: ctx.audioMime || "audio/webm" });
+          if (onBlobReady) onBlobReady(url, logId);
+        }
+      };
+      if (mr.state !== "inactive") {
+        mr.onstop = finishBlob;
+        try { mr.stop(); } catch (_) { finishBlob(); }
+      } else {
+        finishBlob();
+      }
+    }
 
     function stopAnyMic(save = true) {
       if (!recSession) return null;
@@ -2806,15 +2842,21 @@
       const fullText = `${ctx.finalText} ${ctx.interimText}`.trim();
       const elapsedSec = Math.max(1, Math.round((Date.now() - ctx.startedAt) / 1000));
 
-      if (!save || !fullText) {
+      if (!save || (!fullText && !ctx.allowEmptySave)) {
+        finalizeMediaAudioCapture(ctx, null, null);
         if (ctx.onCancel) ctx.onCancel();
         return null;
       }
-      return ctx.onFinish(fullText, elapsedSec, ctx);
+      const res = ctx.onFinish(fullText, elapsedSec, ctx);
+      const logId = (res && res.logId) || (res && res.id) || Date.now();
+      finalizeMediaAudioCapture(ctx, logId, () => {
+        if (ctx.onAudioSaved) ctx.onAudioSaved(logId);
+      });
+      return res;
     }
 
     function launchSpeech(sessionObj) {
-      if (!SpeechRec) {
+      if (!SpeechRec && !sessionObj.recordAudio) {
         showToast("Usa Chrome o Edge para activar el micrófono Web Speech (es-CL).");
         return false;
       }
@@ -2828,43 +2870,51 @@
         interimText: "",
         timerInt: null,
         debounceTimer: null,
-        advanceTimer: null
+        advanceTimer: null,
+        mediaRecorder: null,
+        audioStream: null,
+        audioChunks: []
       };
 
-      const rec = new SpeechRec();
-      rec.lang = "es-CL";
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.lang = "es-CL";
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
 
-      rec.onresult = (event) => {
-        if (!recSession) return;
-        let fin = "", intr = "";
-        for (let i = 0; i < event.results.length; i++) {
-          const r = event.results[i];
-          if (r.isFinal) fin += r[0].transcript + " ";
-          else intr += r[0].transcript + " ";
-        }
-        recSession.finalText = fin.trim();
-        recSession.interimText = intr.trim();
-        if (recSession.onUpdate) recSession.onUpdate(recSession, true);
-      };
+        rec.onresult = (event) => {
+          if (!recSession) return;
+          let fin = "", intr = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const r = event.results[i];
+            if (r.isFinal) fin += r[0].transcript + " ";
+            else intr += r[0].transcript + " ";
+          }
+          recSession.finalText = fin.trim();
+          recSession.interimText = intr.trim();
+          if (recSession.onUpdate) recSession.onUpdate(recSession, true);
+        };
 
-      rec.onerror = (e) => {
-        if (e.error === "not-allowed") {
-          showToast("Permite el acceso al micrófono en tu navegador.");
-          stopAnyMic(false);
-        }
-      };
+        rec.onerror = (e) => {
+          if (e.error === "not-allowed") {
+            showToast("Permite el acceso al micrófono en tu navegador.");
+            stopAnyMic(false);
+          }
+        };
 
-      rec.onend = () => {
-        if (recSession && activeRec === rec) {
-          try { rec.start(); } catch (_) {}
-        }
-      };
+        rec.onend = () => {
+          if (recSession && activeRec === rec) {
+            try { rec.start(); } catch (_) {}
+          }
+        };
 
-      activeRec = rec;
-      try { rec.start(); } catch (_) {}
+        activeRec = rec;
+        try { rec.start(); } catch (_) {}
+      }
+
+      if (recSession.recordAudio) startMediaAudioCapture(recSession);
+
       recSession.timerInt = setInterval(() => {
         if (recSession && recSession.onUpdate) recSession.onUpdate(recSession, false);
       }, 500);
@@ -3260,16 +3310,41 @@
       else renderBrandonSlidesStage(m);
     }
 
-    // --- SUBMODE A: SIMULACRO REAL 3:45 DE CORRIDA (D7 -> D8 -> D9) ---
+    // --- SUBMODE A: SIMULACRO REAL 3:45 (AUDIO + MODO CIEGO + REGISTRO POR UNIDAD D7/D8/D9) ---
+    function buildSimLogExport(log) {
+      const dt = new Date(log.date).toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const lines = [
+        `# Simulacro 3:45 — Defensa FreezinTech (Brandon D7–D9)`,
+        `Fecha: ${dt} · Modo: ${log.blind ? "Ciego 100%" : log.ladder} · Tiempo total: ${formatMMSS(log.elapsedSec)} / 3:45 · Nota: ${log.score}% · Ritmo: ${log.wpm} WPM · Muletillas: ${log.fillersTotal}`,
+        `Dame feedback directo por cada unidad (D7, D8 y D9): tiempos, claridad técnica, datos que faltaron y conectores entre diapositivas.`,
+        ``
+      ];
+      (log.units || []).forEach(u => {
+        lines.push(`### ${u.label} (${formatMMSS(u.sec)} / ${formatMMSS(u.targetSec)} · ${u.wpm} WPM · Claves ${u.kwPct}%)`);
+        lines.push(u.transcript || "_(Sin transcripción registrada en esta unidad)_");
+        if (u.missed && u.missed.length) lines.push(`_Términos pendientes:_ ${u.missed.join(", ")}`);
+        else lines.push(`_Términos clave:_ Todos cubiertos ✓`);
+        lines.push(``);
+      });
+      return lines.join("\n").trim();
+    }
+
     function renderSimStage(m) {
       const stage = document.getElementById("defense-stage");
       const isSimRec = Boolean(recSession && recSession.kind === "simulacro");
       const elapsed = isSimRec ? Math.floor((Date.now() - recSession.startedAt) / 1000) : 0;
       const curSlideNum = isSimRec ? recSession.curSlideNum : 7;
+      const blindOn = state.ladder === "blind";
 
       const fullTokens = BRANDON_FULL_SPEECH.split(/\s+/).filter(Boolean);
       const litAll = isSimRec ? recSession.lit : new Array(fullTokens.length).fill(false);
       const guideAll = isSimRec ? recSession.guide : -1;
+
+      const uSecsLive = isSimRec ? {
+        7: recSession.curSlideNum === 7 ? Math.floor((Date.now() - recSession.unitStartedAt) / 1000) : (recSession.unitSec[7] || 0),
+        8: recSession.curSlideNum === 8 ? Math.floor((Date.now() - recSession.unitStartedAt) / 1000) : (recSession.unitSec[8] || 0),
+        9: recSession.curSlideNum === 9 ? Math.floor((Date.now() - recSession.unitStartedAt) / 1000) : (recSession.unitSec[9] || 0)
+      } : { 7: 0, 8: 0, 9: 0 };
 
       // Slice tokens cleanly per slide D7, D8, D9
       let offset = 0;
@@ -3281,8 +3356,8 @@
         offset += slToks.length;
 
         let innerHtml = "";
-        if (state.ladder === "blind" && !simPeekBlind) {
-          innerHtml = `<div class="es-line" style="font-style:italic;">Modo Ciego activo · Cubierto: <strong>${slPct}%</strong> (${slLit.filter(Boolean).length}/${slToks.length} pal.)</div>`;
+        if (blindOn && !simPeekBlind) {
+          innerHtml = `<div class="es-line" style="font-style:italic;" id="sim-blind-unit-${sl.slideNum}">🙈 Modo Ciego activo · Tiempo unidad: <strong>${formatMMSS(uSecsLive[sl.slideNum])} / ${formatMMSS(sl.targetSec)}</strong> · Cobertura: <strong>${slPct}%</strong></div>`;
         } else if (state.ladder === "skeleton") {
           const slPhrases = BRANDON_PHRASES.filter(p => p.slideNum === sl.slideNum);
           innerHtml = `<div class="anchor-list">${slPhrases.map((p, idx) => `
@@ -3300,44 +3375,65 @@
           <div class="sim-slide-block ${isActiveSl ? "active-slide" : ""}" id="sim-sl-box-${sl.slideNum}">
             <div class="sim-slide-head">
               <div class="row" style="gap:6px;">
-                <span class="badge ${isActiveSl ? "badge-brandon" : "badge-solid"}">${sl.num} · ${sl.timeRange}</span>
+                <span class="badge ${isActiveSl ? "badge-brandon" : "badge-solid"}">Unidad ${sl.slideNum - 6} · ${sl.num} (${sl.timeRange})</span>
                 <strong style="font-size:0.9rem;">${sl.title.replace(/^Diapositiva \d+ — /, "")}</strong>
               </div>
-              <span class="badge badge-lime" id="sim-sl-pct-${sl.slideNum}">${slPct}% · ${sl.words} pal. · Obj ${formatMMSS(sl.targetSec)}</span>
+              <span class="badge badge-lime" id="sim-sl-pct-${sl.slideNum}">${slPct}% · Obj ${formatMMSS(sl.targetSec)}</span>
             </div>
             ${innerHtml}
           </div>
         `;
       }).join("");
 
+      const latestLog = (state.simLogs && state.simLogs[0]) || null;
       let resultHtml = "";
-      if (lastSimResult && !isSimRec) {
-        const r = lastSimResult;
+      if (latestLog && !isSimRec && lastSimResult) {
+        const r = latestLog;
         const rk = getScoreRank(r.score);
         const inGreen = r.elapsedSec >= 205 && r.elapsedSec <= 245;
         const paceBadge = inGreen ? `<span class="badge badge-lime">✓ ZONA VERDE (3:25–4:05)</span>`
           : (r.elapsedSec > 245 ? `<span class="badge badge-bad">⚠ +${r.elapsedSec - 225}s sobre 3:45</span>`
-          : `<span class="badge badge-warn">⚡ ${225 - r.elapsedSec}s bajo 3:45 (habla más calmo)</span>`);
-        const wpmOk = r.wpm >= 105 && r.wpm <= 128;
+          : `<span class="badge badge-warn">⚡ ${225 - r.elapsedSec}s bajo 3:45</span>`);
+        const audioObj = sessionAudioMap.get(r.id);
+        const audioBar = audioObj ? `
+          <div class="audio-rec-bar">
+            <span class="badge badge-solid">🎙 Audio grabado</span>
+            <audio controls src="${audioObj.url}"></audio>
+            <a class="btn btn-sm btn-soft" href="${audioObj.url}" download="simulacro-freezintech-${r.id}.webm">⬇ Descargar audio</a>
+          </div>
+        ` : "";
+
         resultHtml = `
           <div class="mic-result-card paper-pop">
-            <div class="row-between">
+            <div class="row-between" style="gap:8px;">
               <div class="row" style="gap:8px;">
                 <span class="grade-chip ${rk.cls}">${rk.grade}</span>
-                <strong>Simulacro 3:45 · ${r.score}% (${rk.label})</strong>
+                <strong>Simulacro Guardado · ${r.score}% (${r.blind ? "Modo Ciego" : r.ladder})</strong>
               </div>
-              ${paceBadge}
+              <div class="row" style="gap:6px;">
+                ${paceBadge}
+                <button type="button" class="btn btn-sm btn-deep" id="sim-copy-latest-btn">📋 Copiar D7+D8+D9 para el Chat</button>
+              </div>
             </div>
             <div class="telemetry-grid">
               <div class="tel-box"><strong>${formatMMSS(r.elapsedSec)}</strong><span>Tiempo total (Obj 3:45)</span></div>
-              <div class="tel-box"><strong>${r.wpm} WPM</strong><span>${wpmOk ? "Ritmo óptimo ✓" : (r.wpm > 128 ? "Baja un poco velocidad" : "Sube un poco ritmo")}</span></div>
+              <div class="tel-box"><strong>${r.wpm} WPM</strong><span>Ritmo (ideal 105–128)</span></div>
               <div class="tel-box"><strong>${r.ideasHit} / 22</strong><span>Ideas clave cubiertas</span></div>
-              <div class="tel-box"><strong>${r.fillers.total}</strong><span>${r.fillers.total === 0 ? "Cero muletillas ✓" : r.fillers.found.slice(0,2).join(", ")}</span></div>
+              <div class="tel-box"><strong>${r.fillersTotal}</strong><span>${r.fillersTotal === 0 ? "Cero muletillas ✓" : r.fillersTxt}</span></div>
             </div>
-            <p class="es-line" style="color:var(--ink);">
-              <strong>Splits por Diapo:</strong> D7 ${formatMMSS(r.splits.d7)} (obj 1:30) · D8 ${formatMMSS(r.splits.d8)} (obj 1:20) · D9 ${formatMMSS(r.splits.d9)} (obj 0:55).
-              ${r.kwMissed.length ? `<br><strong>Términos por reforzar:</strong> ${r.kwMissed.slice(0, 8).join(", ")}.` : "<br><strong>¡Cubriste todos los términos técnicos clave!</strong>"}
-            </p>
+            ${audioBar}
+            <div class="unit-log-grid">
+              ${(r.units || []).map(u => `
+                <div class="unit-log-card">
+                  <div class="unit-log-head">
+                    <span>${u.label}</span>
+                    <span class="badge ${Math.abs(u.sec - u.targetSec) <= 15 ? "badge-lime" : ""}">⏱ ${formatMMSS(u.sec)} / ${formatMMSS(u.targetSec)}</span>
+                  </div>
+                  <div class="es-line" style="margin:0; font-size:0.74rem;">Claves: <strong>${u.kwPct}%</strong> · ${u.wpm} WPM${u.missed.length ? ` · Falta: ${u.missed.slice(0,3).join(", ")}` : " · Completo ✓"}</div>
+                  <div class="unit-log-transcript">${u.transcript || "(Sin palabras detectadas en esta unidad)"}</div>
+                </div>
+              `).join("")}
+            </div>
           </div>
         `;
       }
@@ -3346,46 +3442,95 @@
       const d8Cls = isSimRec ? (curSlideNum === 8 ? "seg-active" : (curSlideNum > 8 ? "seg-done" : "")) : "";
       const d9Cls = isSimRec ? (curSlideNum === 9 ? "seg-active" : "") : "";
 
+      const historyLogs = state.simLogs || [];
+      const historyHtml = historyLogs.length ? `
+        <div class="saved-logs-box">
+          <div class="row-between" style="gap:8px;">
+            <div>
+              <strong style="font-size:0.94rem; color:var(--lime-deep);">📝 Registros guardados de Simulacro (${historyLogs.length})</strong>
+              <div class="es-line" style="margin:0;">Cada corrida guarda el tiempo y lo que dijiste en D7, D8 y D9 para enviármelo al chat.</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="sim-clear-logs-btn">🗑 Limpiar historial</button>
+          </div>
+          ${historyLogs.slice(0, 8).map(log => {
+            const dt = new Date(log.date).toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+            const au = sessionAudioMap.get(log.id);
+            const splitStr = (log.units || []).map(u => `${u.num} ${formatMMSS(u.sec)}`).join(" · ");
+            return `
+              <div class="saved-log-item">
+                <div class="row-between" style="gap:6px;">
+                  <div class="row" style="gap:6px;">
+                    <span class="badge badge-solid">${dt}</span>
+                    <span class="badge badge-lime">${formatMMSS(log.elapsedSec)} · ${log.score}% · ${log.wpm} WPM</span>
+                    <span class="badge">${splitStr}</span>
+                    ${log.blind ? '<span class="badge badge-brandon">🙈 Ciego</span>' : ''}
+                  </div>
+                  <div class="row" style="gap:5px;">
+                    <button type="button" class="btn btn-sm btn-primary" data-sim-copy="${log.id}">📋 Copiar p/ Chat</button>
+                    <button type="button" class="btn btn-sm" data-sim-del="${log.id}">✕</button>
+                  </div>
+                </div>
+                ${au ? `<div class="audio-rec-bar" style="margin-top:7px;"><audio controls src="${au.url}"></audio><a class="btn btn-sm" href="${au.url}" download="simulacro-${log.id}.webm">⬇ Audio</a></div>` : ""}
+                <details style="margin-top:6px;">
+                  <summary style="cursor:pointer; font-size:0.78rem; font-weight:800; color:var(--lime-deep);">Ver transcripción registrada por unidad (D7 · D8 · D9)</summary>
+                  <div class="unit-log-grid" style="margin-top:7px;">
+                    ${(log.units || []).map(u => `
+                      <div class="unit-log-card">
+                        <div class="unit-log-head"><span>${u.label}</span><span>${formatMMSS(u.sec)} / ${formatMMSS(u.targetSec)}</span></div>
+                        <div class="unit-log-transcript">${u.transcript || "(Sin texto)"}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </details>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : "";
+
       stage.innerHTML = `
         <div class="sim-hero">
           <div class="sim-clock-row">
             <div>
-              <span class="badge ${isSimRec ? "badge-brandon" : "badge-solid"}" id="sim-status-badge">
-                ${simHandoffPlaying ? "🔊 Claudio cerrando D6… prepárate" : (isSimRec ? `● EN VIVO · Diapo ${curSlideNum}` : "Listo para Simulacro Real 3:45")}
+              <span class="badge ${isSimRec ? "badge-brandon" : "badge-solid"}" id="sim-status-badge" style="white-space:normal; max-width:100%;">
+                ${simHandoffPlaying ? "🔊 Claudio cerrando D6… prepárate" : (isSimRec ? `● GRABANDO · Unidad ${curSlideNum - 6} (D${curSlideNum})` : "Simulacro 3:45 · Audio + Texto por unidad")}
               </span>
               <div class="sim-big-clock" id="sim-clock-display">${formatMMSS(elapsed)} <span style="font-size:0.46em; color:var(--ink-muted);">/ 3:45</span></div>
             </div>
             <div class="row" style="gap:7px;">
               ${!isSimRec && !simHandoffPlaying ? `
-                <button type="button" class="btn btn-primary btn-lg" id="sim-start-handoff">▶ Pase de Claudio + Arrancar</button>
-                <button type="button" class="btn btn-deep" id="sim-start-direct">● Arrancar 3:45 Directo</button>
+                <button type="button" class="btn btn-primary btn-lg" id="sim-start-handoff">▶ Pase de Claudio + Grabar</button>
+                <button type="button" class="btn btn-deep" id="sim-start-direct">● Grabar 3:45 Directo</button>
               ` : ""}
               ${simHandoffPlaying ? `<button type="button" class="btn btn-primary" id="sim-skip-handoff">⏭ Saltar audio y hablar ya</button>` : ""}
               ${isSimRec ? `
-                ${curSlideNum < 9 ? `<button type="button" class="btn btn-soft" id="sim-next-slide-btn">Pasar a Diapo ${curSlideNum + 1} (Espacio) →</button>` : ""}
-                <button type="button" class="btn btn-danger" id="sim-stop-btn">■ Terminar y Evaluar</button>
+                ${curSlideNum < 9 ? `<button type="button" class="btn btn-primary" id="sim-next-slide-btn">Guardar D${curSlideNum} y pasar a D${curSlideNum + 1} (Espacio) →</button>` : ""}
+                <button type="button" class="btn btn-danger" id="sim-stop-btn">■ Detener y Guardar Registro</button>
               ` : ""}
             </div>
           </div>
 
-          <!-- 3-SLIDE PACE BAR -->
-          <div class="sim-pace-segments" aria-label="Semáforo de tiempos por diapositiva">
-            <div class="pace-seg ${d7Cls}" id="seg-d7"><strong>D7 · Diseño</strong>0:00 – 1:30 (90s)</div>
-            <div class="pace-seg ${d8Cls}" id="seg-d8"><strong>D8 · Aplicación</strong>1:30 – 2:50 (80s)</div>
-            <div class="pace-seg ${d9Cls}" id="seg-d9"><strong>D9 · Calidad</strong>2:50 – 3:45 (55s)</div>
+          <!-- 3-UNIT LIVE TRACKER -->
+          <div class="sim-pace-segments" aria-label="Tiempo por cada unidad de las 3 diapositivas">
+            <div class="pace-seg ${d7Cls}" id="seg-d7"><strong>Unidad 1 · D7 Diseño</strong><span id="seg-t-d7">${isSimRec ? formatMMSS(uSecsLive[7]) : "0:00"}</span> / 1:30</div>
+            <div class="pace-seg ${d8Cls}" id="seg-d8"><strong>Unidad 2 · D8 Aplicación</strong><span id="seg-t-d8">${isSimRec ? formatMMSS(uSecsLive[8]) : "0:00"}</span> / 1:20</div>
+            <div class="pace-seg ${d9Cls}" id="seg-d9"><strong>Unidad 3 · D9 Calidad</strong><span id="seg-t-d9">${isSimRec ? formatMMSS(uSecsLive[9]) : "0:00"}</span> / 0:55</div>
             <div class="pace-seg seg-margin" id="seg-margin"><strong>Margen</strong>3:45–4:00</div>
           </div>
 
           <div class="row-between" style="gap:8px;">
-            <div class="row" style="gap:6px;">
-              <span class="badge badge-lime" id="sim-live-pct">${isSimRec ? "0% cubierto" : `Mejor simulacro: ${m.simBest}%`}</span>
-              <span class="badge" id="sim-live-wpm">Ritmo ideal: 110–120 WPM</span>
+            <div class="row" style="gap:7px;">
+              <label class="toggle-label" style="background:var(--white);">
+                <input type="checkbox" id="sim-blind-chk" ${blindOn ? "checked" : ""}> 🙈 Modo Ciego (oculta guion)
+              </label>
+              <span class="badge badge-lime" id="sim-live-pct">${isSimRec ? "0% cubierto" : `Mejor: ${m.simBest}%`}</span>
+              <span class="badge" id="sim-live-wpm">Ideal: 110–120 WPM</span>
               <span class="badge" id="sim-live-fillers">Muletillas: 0</span>
             </div>
-            ${state.ladder === "blind" ? `<button type="button" class="btn btn-sm" id="sim-peek-btn">${simPeekBlind ? "Ocultar texto" : "👁 Espiar 3s"}</button>` : ""}
+            ${blindOn ? `<button type="button" class="btn btn-sm" id="sim-peek-btn">${simPeekBlind ? "Ocultar texto" : "👁 Espiar 3s"}</button>` : ""}
           </div>
 
-          <div class="mic-transcript" id="sim-live-transcript" ${isSimRec ? "" : "hidden"}>Escuchando tu defensa completa en español chileno (es-CL)...</div>
+          <div class="mic-transcript" id="sim-live-transcript" ${isSimRec ? "" : "hidden"}>Grabando audio y escuchando Unidad ${curSlideNum - 6} (D${curSlideNum}) en español chileno...</div>
           ${resultHtml}
         </div>
 
@@ -3393,25 +3538,35 @@
         <div class="lector-deck" style="margin-bottom:12px;">
           <div class="row-between">
             <div class="row" style="gap:6px;">
-              <button type="button" class="btn btn-primary btn-sm" id="sim-play-model">🎧 Escuchar tu 3:45 completo (Lorenzo HD)</button>
-              <button type="button" class="btn btn-sm" id="sim-play-handoff-only">🔊 Oír pase de Claudio</button>
+              <button type="button" class="btn btn-primary btn-sm" id="sim-play-model">🎧 Escuchar modelo 3:45 (Lorenzo HD)</button>
+              <button type="button" class="btn btn-sm" id="sim-play-handoff-only">🔊 Pase de Claudio</button>
             </div>
-            <span class="es-line" style="margin:0;">Audio modelo continuo: ${formatMMSS(BRANDON_FULL_SEC)} · 425 palabras exactas</span>
+            <span class="es-line" style="margin:0;">Modelo continuo: ${formatMMSS(BRANDON_FULL_SEC)} · 425 palabras</span>
           </div>
           <audio id="def-audio-player" class="lector-audio-player" controls preload="none" src="${BRANDON_FULL_AUDIO}" aria-label="Audio modelo completo de tus 3 diapositivas"></audio>
         </div>
 
-        ${state.ladder === "blind" && !simPeekBlind ? `
+        ${blindOn && !simPeekBlind ? `
           <div class="blind-veil" style="margin-bottom:10px;">
-            <strong>MODO CIEGO 100% · Ensayo Real Frente a la Clase</strong>
-            <span class="es-line">Habla mirando al frente. Tu progreso se calcula en tiempo real arriba por cada diapositiva.</span>
+            <strong>🙈 MODO CIEGO ACTIVO · Ensayo Real Frente a la Comisión</strong>
+            <span class="es-line">Habla sin mirar texto. Pulsa <strong>Espacio</strong> al pasar de D7 → D8 → D9 para registrar el tiempo y transcripción exacta de cada unidad.</span>
           </div>
         ` : ""}
 
         ${slideRenderHtml}
+        ${historyHtml}
       `;
 
-      // Wire Simulacro actions
+      // Wire Blind Mode toggle
+      const blindChk = document.getElementById("sim-blind-chk");
+      if (blindChk) blindChk.addEventListener("change", () => {
+        sfx.pop();
+        state.ladder = blindChk.checked ? "blind" : "read";
+        simPeekBlind = false;
+        persist();
+        renderDefenseTab();
+      });
+
       const startHandoffBtn = document.getElementById("sim-start-handoff");
       if (startHandoffBtn) startHandoffBtn.addEventListener("click", () => {
         simHandoffPlaying = true;
@@ -3430,10 +3585,7 @@
       });
       const skipHandoffBtn = document.getElementById("sim-skip-handoff");
       if (skipHandoffBtn) skipHandoffBtn.addEventListener("click", () => {
-        simHandoffPlaying = false;
-        stopAllAudio();
-        sfx.go();
-        startSimulacroMic();
+        simHandoffPlaying = false; stopAllAudio(); sfx.go(); startSimulacroMic();
       });
       const startDirectBtn = document.getElementById("sim-start-direct");
       if (startDirectBtn) startDirectBtn.addEventListener("click", () => { sfx.go(); startSimulacroMic(); });
@@ -3451,6 +3603,28 @@
         if (simPeekBlind) setTimeout(() => { simPeekBlind = false; if (state.defMode === "sim") renderDefenseTab(); }, 3500);
       });
 
+      const copyLatestBtn = document.getElementById("sim-copy-latest-btn");
+      if (copyLatestBtn && latestLog) {
+        copyLatestBtn.addEventListener("click", () => copyTextToClipboard(buildSimLogExport(latestLog), "¡Simulacro completo (D7+D8+D9) copiado! Pégalo en el chat."));
+      }
+      stage.querySelectorAll("[data-sim-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const log = (state.simLogs || []).find(x => String(x.id) === btn.dataset.simCopy);
+          if (log) copyTextToClipboard(buildSimLogExport(log), "¡Registro de simulacro copiado para el chat!");
+        });
+      });
+      stage.querySelectorAll("[data-sim-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.simLogs = (state.simLogs || []).filter(x => String(x.id) !== btn.dataset.simDel);
+          sfx.soft(); persist(); renderDefenseTab();
+        });
+      });
+      const clearSimLogsBtn = document.getElementById("sim-clear-logs-btn");
+      if (clearSimLogsBtn) clearSimLogsBtn.addEventListener("click", () => {
+        state.simLogs = []; lastSimResult = null; sfx.soft(); persist(); renderDefenseTab();
+        showToast("Historial de simulacros limpiado");
+      });
+
       document.getElementById("sim-play-model").addEventListener("click", () => {
         playMp3OrTTS(BRANDON_FULL_AUDIO, BRANDON_FULL_SPEECH, "Tu defensa 3:45 HD", null, document.getElementById("def-audio-player"));
       });
@@ -3458,20 +3632,26 @@
         playMp3OrTTS(CLAUDIO_HANDOFF_AUDIO, "A continuación, Brandon presentará el diseño técnico, la solución desarrollada y las evidencias de calidad.", "Pase de Claudio");
       });
 
-      // Clickable cloze peeks & skeleton reveals
-      stage.querySelectorAll(".cloze-hide").forEach(el => {
-        el.addEventListener("click", () => el.classList.toggle("peeked"));
-      });
+      stage.querySelectorAll(".cloze-hide").forEach(el => el.addEventListener("click", () => el.classList.toggle("peeked")));
       stage.querySelectorAll("[data-toggle-anchor]").forEach(row => {
-        row.addEventListener("click", () => {
-          const rev = row.querySelector(".anchor-reveal");
-          if (rev) rev.hidden = !rev.hidden;
-        });
+        row.addEventListener("click", () => { const rev = row.querySelector(".anchor-reveal"); if (rev) rev.hidden = !rev.hidden; });
       });
+    }
+
+    function snapshotCurrentSimUnit(ctx, fullLiveText) {
+      const now = Date.now();
+      const sn = ctx.curSlideNum;
+      const chunk = fullLiveText.slice(ctx.unitCharStart || 0).trim();
+      ctx.unitTranscripts[sn] = [ctx.unitTranscripts[sn], chunk].filter(Boolean).join(" ").trim();
+      ctx.unitSec[sn] = Math.max(1, Math.round((now - ctx.unitStartedAt) / 1000));
+      ctx.unitCharStart = fullLiveText.length;
+      ctx.unitStartedAt = now;
     }
 
     function advanceSimSlide() {
       if (!recSession || recSession.kind !== "simulacro" || recSession.curSlideNum >= 9) return;
+      const liveText = `${recSession.finalText} ${recSession.interimText}`.trim();
+      snapshotCurrentSimUnit(recSession, liveText);
       const nowSec = Math.round((Date.now() - recSession.startedAt) / 1000);
       if (recSession.curSlideNum === 7) recSession.d8At = nowSec;
       else if (recSession.curSlideNum === 8) recSession.d9At = nowSec;
@@ -3482,14 +3662,22 @@
 
     function startSimulacroMic() {
       const fullTokens = BRANDON_FULL_SPEECH.split(/\s+/).filter(Boolean);
+      const now = Date.now();
       const ok = launchSpeech({
         kind: "simulacro",
+        recordAudio: true,
+        allowEmptySave: true,
         tokens: fullTokens,
         lit: new Array(fullTokens.length).fill(false),
         guide: 0,
         curSlideNum: 7,
+        unitStartedAt: now,
+        unitCharStart: 0,
+        unitSec: { 7: 0, 8: 0, 9: 0 },
+        unitTranscripts: { 7: "", 8: "", 9: "" },
         d8At: null,
         d9At: null,
+        onAudioSaved: () => { if (state.activeTab === "tab-defense" && state.defMode === "sim") renderDefenseTab(); },
         onUpdate: (ctx) => {
           const liveText = `${ctx.finalText} ${ctx.interimText}`.trim();
           const elapsed = Math.max(1, Math.floor((Date.now() - ctx.startedAt) / 1000));
@@ -3498,17 +3686,19 @@
           ctx.guide = aligned.guide;
 
           // Auto-detect slide transitions if user didn't click Space
-          const normLive = normalizeEs(liveText);
-          if (ctx.curSlideNum === 7 && (normLive.includes("funcionamiento de la aplicacion") || normLive.includes("autenticacion del usuario"))) {
+          const currentSliceNorm = normalizeEs(liveText.slice(ctx.unitCharStart || 0));
+          if (ctx.curSlideNum === 7 && (currentSliceNorm.includes("funcionamiento de la aplicacion") || currentSliceNorm.includes("autenticacion del usuario"))) {
+            snapshotCurrentSimUnit(ctx, liveText);
             ctx.d8At = ctx.d8At || elapsed;
             ctx.curSlideNum = 8;
           }
-          if (ctx.curSlideNum <= 8 && (normLive.includes("evaluar la calidad") || normLive.includes("25010"))) {
-            ctx.d8At = ctx.d8At || Math.min(elapsed, 90);
+          if (ctx.curSlideNum === 8 && (currentSliceNorm.includes("evaluar la calidad") || currentSliceNorm.includes("25010"))) {
+            snapshotCurrentSimUnit(ctx, liveText);
             ctx.d9At = ctx.d9At || elapsed;
             ctx.curSlideNum = 9;
           }
 
+          const unitElapsed = Math.max(0, Math.floor((Date.now() - ctx.unitStartedAt) / 1000));
           const spkCount = tokenizeEs(liveText).length;
           const wpm = elapsed >= 5 ? Math.round((spkCount / elapsed) * 60) : 0;
           const fillers = detectFillers(liveText);
@@ -3519,7 +3709,7 @@
             cEl.className = "sim-big-clock " + (elapsed > 245 ? "zone-bad" : elapsed > 235 ? "zone-warn" : "zone-green");
           }
           const sBadge = document.getElementById("sim-status-badge");
-          if (sBadge) sBadge.textContent = `● EN VIVO · Diapo ${ctx.curSlideNum}`;
+          if (sBadge) sBadge.textContent = `● GRABANDO AUDIO + TEXTO · Unidad ${ctx.curSlideNum - 6} (D${ctx.curSlideNum})`;
           const pEl = document.getElementById("sim-live-pct");
           if (pEl) pEl.textContent = `${aligned.pct}% (${aligned.litCount}/${ctx.tokens.length} pal.)`;
           const wEl = document.getElementById("sim-live-wpm");
@@ -3527,9 +3717,8 @@
           const fEl = document.getElementById("sim-live-fillers");
           if (fEl) fEl.textContent = `Muletillas: ${fillers.total}`;
           const trEl = document.getElementById("sim-live-transcript");
-          if (trEl) trEl.textContent = liveText || "Habla con calma y firmeza (es-CL)...";
+          if (trEl) trEl.textContent = liveText.slice(ctx.unitCharStart || 0).trim() || `Hablando Unidad ${ctx.curSlideNum - 6} (D${ctx.curSlideNum})...`;
 
-          // Update segment highlights + token spans live without full re-render
           ["d7", "d8", "d9"].forEach((id, i) => {
             const sn = 7 + i;
             const seg = document.getElementById(`seg-${id}`);
@@ -3537,6 +3726,8 @@
               seg.classList.toggle("seg-active", ctx.curSlideNum === sn);
               seg.classList.toggle("seg-done", ctx.curSlideNum > sn);
             }
+            const tSpan = document.getElementById(`seg-t-${id}`);
+            if (tSpan) tSpan.textContent = formatMMSS(ctx.curSlideNum === sn ? unitElapsed : (ctx.unitSec[sn] || 0));
           });
 
           let off = 0;
@@ -3545,7 +3736,12 @@
             const slLit = ctx.lit.slice(off, off + len);
             const pctSl = Math.round((slLit.filter(Boolean).length / len) * 100);
             const badge = document.getElementById(`sim-sl-pct-${sl.slideNum}`);
-            if (badge) badge.textContent = `${pctSl}% · ${sl.words} pal. · Obj ${formatMMSS(sl.targetSec)}`;
+            if (badge) badge.textContent = `${pctSl}% · Obj ${formatMMSS(sl.targetSec)}`;
+            const blindLine = document.getElementById(`sim-blind-unit-${sl.slideNum}`);
+            if (blindLine) {
+              const uSec = ctx.curSlideNum === sl.slideNum ? unitElapsed : (ctx.unitSec[sl.slideNum] || 0);
+              blindLine.innerHTML = `🙈 Modo Ciego · Tiempo unidad: <strong>${formatMMSS(uSec)} / ${formatMMSS(sl.targetSec)}</strong> · Cobertura: <strong>${pctSl}%</strong>`;
+            }
             const tokBox = document.querySelector(`[data-sim-slide-toks="${sl.slideNum}"]`);
             if (tokBox) {
               const spans = tokBox.querySelectorAll(".kw-tok");
@@ -3559,31 +3755,59 @@
         },
         onCancel: () => renderDefenseTab(),
         onFinish: (fullText, elapsedSec, ctx) => {
+          snapshotCurrentSimUnit(ctx, fullText);
           const aligned = alignEsProgress(ctx.tokens, ctx.lit, fullText);
           const kwEv = evaluateKeywords(BRANDON_ALL_KEYWORDS, fullText);
-          const score = Math.min(100, Math.round(aligned.pct * 0.65 + kwEv.kwPct * 0.35));
+          const score = fullText ? Math.min(100, Math.round(aligned.pct * 0.65 + kwEv.kwPct * 0.35)) : 0;
           const spkCount = tokenizeEs(fullText).length;
-          const wpm = Math.round((spkCount / Math.max(1, elapsedSec)) * 60);
+          const wpm = fullText ? Math.round((spkCount / Math.max(1, elapsedSec)) * 60) : 0;
           const fillers = detectFillers(fullText);
 
-          // Count how many of the 22 ideas hit >=60%
           let ideasHit = 0;
           for (const p of BRANDON_PHRASES) {
-            const pe = evaluateKeywords(p.keywords, fullText);
-            if (pe.kwPct >= 60) ideasHit++;
+            if (evaluateKeywords(p.keywords, fullText).kwPct >= 60) ideasHit++;
           }
 
-          const d8At = ctx.d8At || Math.round(elapsedSec * 0.40);
-          const d9At = ctx.d9At || Math.round(elapsedSec * 0.76);
-          const splits = {
-            d7: Math.max(1, d8At),
-            d8: Math.max(1, d9At - d8At),
-            d9: Math.max(1, elapsedSec - d9At)
+          const units = BRANDON_SLIDES.map(sl => {
+            const uTxt = (ctx.unitTranscripts[sl.slideNum] || "").trim();
+            const uSec = ctx.unitSec[sl.slideNum] || 0;
+            const uKw = evaluateKeywords(sl.keywords, uTxt);
+            const uWpm = uSec >= 3 && uTxt ? Math.round((tokenizeEs(uTxt).length / uSec) * 60) : 0;
+            return {
+              slideNum: sl.slideNum,
+              num: sl.num,
+              label: `Unidad ${sl.slideNum - 6} · ${sl.num} (${sl.title.replace(/^Diapositiva \d+ — /, "")})`,
+              sec: uSec,
+              targetSec: sl.targetSec,
+              wpm: uWpm,
+              kwPct: uTxt ? uKw.kwPct : 0,
+              missed: uKw.kwMissed.slice(0, 6),
+              transcript: uTxt
+            };
+          });
+
+          const logId = Date.now();
+          const simLog = {
+            id: logId,
+            date: new Date().toISOString(),
+            blind: state.ladder === "blind",
+            ladder: state.ladder,
+            elapsedSec,
+            score,
+            wpm,
+            ideasHit,
+            fillersTotal: fillers.total,
+            fillersTxt: fillers.found.slice(0, 3).join(", "),
+            units,
+            fullText
           };
+          if (!Array.isArray(state.simLogs)) state.simLogs = [];
+          state.simLogs.unshift(simLog);
+          state.simLogs = state.simLogs.slice(0, 25);
 
           const rec = {
-            id: Date.now(), date: new Date().toISOString(),
-            kind: "simulacro", depth: "3:45",
+            id: logId, logId, date: simLog.date,
+            kind: "simulacro", depth: simLog.blind ? "3:45 Ciego" : "3:45",
             targetId: "sim_345", title: "★ Simulacro 3:45 (D7–D9)",
             score, wordPct: aligned.pct, kwPct: kwEv.kwPct,
             elapsedSec, targetSec: BRANDON_TARGET_SEC,
@@ -3592,16 +3816,16 @@
             transcript: fullText.slice(0, 900)
           };
           micHistory.push(rec);
-          lastSimResult = { score, elapsedSec, wpm, fillers, ideasHit, splits, kwMissed: kwEv.kwMissed };
+          lastSimResult = simLog;
 
           const inGreen = elapsedSec >= 205 && elapsedSec <= 245;
           if (score >= 85) {
             state.streak = (state.streak || 0) + 1;
             if (inGreen) { sfx.fanfare(); spawnConfetti(); addXP(90, `¡Simulacro 3:45 ZONA VERDE (${score}% · ${formatMMSS(elapsedSec)})!`); }
-            else { sfx.win(); addXP(60, `Simulacro 3:45 · ${score}%`); }
+            else { sfx.win(); addXP(60, `Simulacro 3:45 guardado · ${score}%`); }
           } else {
             sfx.soft(); persist();
-            showToast(`Simulacro guardado · ${score}% (${formatMMSS(elapsedSec)})`);
+            showToast(`Simulacro guardado por unidades (D7/D8/D9) · ${formatMMSS(elapsedSec)}`);
           }
           renderDefenseTab();
           return rec;
@@ -4018,9 +4242,94 @@
     });
 
     // =========================================================================
-    // TAB 3: GUION COMPLETO DEL GRUPO (16 DIAPOS) + 6 CAPAS SENIOR
+    // TAB 3: 16 DIAPOSITIVAS (GRUPO) + MODO SOLO TARJETAS + AUTO-REGISTRO MIC
     // =========================================================================
     let lastGrpEval = null;
+
+    function buildGrpLogExport(log) {
+      const dt = new Date(log.date).toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const lines = [
+        `### Práctica ${log.slidesLabel} (${log.modeLabel} · ${formatMMSS(log.elapsedSec)} / ${formatMMSS(log.targetSec)} · ${log.wpm} WPM · Claves ${log.kwPct}% · ${dt})`,
+        log.transcript || "_(Sin texto detectado)_",
+        log.missed && log.missed.length ? `_Conceptos pendientes:_ ${log.missed.join(", ")}` : `_Conceptos clave:_ Todos cubiertos ✓`
+      ];
+      return lines.join("\n");
+    }
+
+    function buildAllGrpLogsExport() {
+      const logs = state.groupMicLogs || [];
+      const head = [
+        `# Práctica con Tarjetas y Conectores — FreezinTech (16 Diapos)`,
+        `Registros: ${logs.length} · Dame feedback sobre fluidez, conectores entre tarjetas, precisión técnica y tiempos.`,
+        ``
+      ];
+      return [...head, ...logs.map(buildGrpLogExport)].join("\n\n");
+    }
+
+    function renderGroupMicLogs() {
+      const wrap = document.getElementById("grp-logs-wrap");
+      if (!wrap) return;
+      const logs = state.groupMicLogs || [];
+      if (!logs.length) {
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="saved-logs-box">
+          <div class="row-between" style="gap:8px;">
+            <div>
+              <strong style="font-size:0.94rem; color:var(--lime-deep);">📝 Registros guardados automáticamente (${logs.length})</strong>
+              <div class="es-line" style="margin:0;">Al detener el micrófono todo lo que dijiste queda guardado aquí listo para enviármelo al chat.</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-deep" id="grp-copy-all-logs">📋 Copiar TODOS para el Chat</button>
+              <button type="button" class="btn btn-sm" id="grp-clear-logs">🗑 Limpiar</button>
+            </div>
+          </div>
+          ${logs.slice(0, 12).map(log => {
+            const dt = new Date(log.date).toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+            const au = sessionAudioMap.get(log.id);
+            return `
+              <div class="saved-log-item">
+                <div class="row-between" style="gap:6px;">
+                  <div class="row" style="gap:6px;">
+                    <span class="badge badge-solid">${log.slidesLabel}</span>
+                    <span class="badge badge-lime">${log.modeLabel} · ${formatMMSS(log.elapsedSec)} · ${log.wpm} WPM · Claves ${log.kwPct}%</span>
+                    <span class="badge">${dt}</span>
+                  </div>
+                  <div class="row" style="gap:5px;">
+                    <button type="button" class="btn btn-sm btn-primary" data-grp-copy="${log.id}">📋 Copiar p/ Chat</button>
+                    <button type="button" class="btn btn-sm" data-grp-del="${log.id}">✕</button>
+                  </div>
+                </div>
+                ${au ? `<div class="audio-rec-bar" style="margin-top:7px;"><audio controls src="${au.url}"></audio><a class="btn btn-sm" href="${au.url}" download="tarjetas-${log.id}.webm">⬇ Audio</a></div>` : ""}
+                <div class="saved-log-text">${log.transcript || "(Sin palabras detectadas)"}</div>
+                ${log.missed && log.missed.length ? `<div class="es-line" style="margin-top:4px;">Reforzar: <strong>${log.missed.join(", ")}</strong></div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      document.getElementById("grp-copy-all-logs").addEventListener("click", () => {
+        copyTextToClipboard(buildAllGrpLogsExport(), "¡Todos los registros copiados! Pégalos en el chat.");
+      });
+      document.getElementById("grp-clear-logs").addEventListener("click", () => {
+        state.groupMicLogs = []; sfx.soft(); persist(); renderGroupMicLogs();
+        showToast("Registros limpiados");
+      });
+      wrap.querySelectorAll("[data-grp-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const log = (state.groupMicLogs || []).find(x => String(x.id) === btn.dataset.grpCopy);
+          if (log) copyTextToClipboard(buildGrpLogExport(log), "¡Registro copiado! Pégalo aquí en el chat.");
+        });
+      });
+      wrap.querySelectorAll("[data-grp-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.groupMicLogs = (state.groupMicLogs || []).filter(x => String(x.id) !== btn.dataset.grpDel);
+          sfx.soft(); persist(); renderGroupMicLogs();
+        });
+      });
+    }
 
     function getVisibleGroupBlocks() {
       if (state.grpMode === "extenso") {
@@ -4038,18 +4347,27 @@
       const m = computeProgress();
       document.getElementById("script-progress-badge").textContent = `${m.grpReady} / ${GROUP_SLIDES.length + EXTENSO_BLOCKS.length} bloques`;
 
+      const hideBtn = document.getElementById("grp-hide-script-btn");
+      if (hideBtn) {
+        hideBtn.setAttribute("aria-pressed", String(Boolean(state.hideGroupScript)));
+        hideBtn.textContent = state.hideGroupScript ? "👁 Mostrar guion completo" : "🙈 Ocultar guion (Solo tarjetas)";
+        hideBtn.className = "btn btn-sm " + (state.hideGroupScript ? "btn-primary" : "btn-deep");
+      }
+      const clozeWrap = document.getElementById("grp-cloze-wrap");
+      if (clozeWrap) clozeWrap.hidden = Boolean(state.hideGroupScript);
+
       document.querySelectorAll("[data-grp-mode]").forEach(btn => {
         btn.setAttribute("aria-pressed", String(btn.dataset.grpMode === state.grpMode));
       });
 
       const sfRow = document.getElementById("speaker-filter-row");
       const filterDefs = state.grpMode === "extenso"
-        ? [{ id: "all", label: "Las 6 Capas Completas" }, { id: "brandon", label: "★ Especialidad Brandon (Datos y Arq.)" }]
+        ? [{ id: "all", label: "Las 6 Capas Completas" }, { id: "brandon", label: "★ Especialidad Brandon" }]
         : [
             { id: "all", label: "Todas (16)" },
-            { id: "claudio", label: "Claudio D1–D6 (3:45)" },
-            { id: "brandon", label: "★ Brandon D7–D9 (3:45)" },
-            { id: "alex", label: "Alex D10–D16 (4:55)" }
+            { id: "claudio", label: "Claudio D1–D6" },
+            { id: "brandon", label: "★ Brandon D7–D9" },
+            { id: "alex", label: "Alex D10–D16" }
           ];
       if (!filterDefs.some(f => f.id === activeSpeakerFilter)) activeSpeakerFilter = "all";
       sfRow.innerHTML = "";
@@ -4070,12 +4388,13 @@
       }
       const curIdx = list.findIndex(b => b.id === curId);
       const block = list[curIdx];
+      const nextBlock = list[curIdx + 1] || null;
       const st = m.grpStats[block.id];
 
       const totalWords = list.reduce((s, x) => s + x.words, 0);
       const totalMin = (list.reduce((s, x) => s + (x.audioSec || x.targetSec), 0) / 60).toFixed(1);
       document.getElementById("lector-meta-line").textContent =
-        `${list.length} bloques · ${formatInt(totalWords)} palabras · ${totalMin} min audio HD (Lorenzo es-CL)`;
+        `${list.length} bloques · ${formatInt(totalWords)} palabras · ${totalMin} min audio HD`;
 
       const mapEl = document.getElementById("script-map");
       mapEl.innerHTML = "";
@@ -4089,17 +4408,31 @@
           <div class="pitch-node-sub">${formatMMSS(b.targetSec)} · ${b.speaker.split(" ")[0]}</div>
         `;
         btn.addEventListener("click", () => {
-          if (recSession) stopAnyMic(true);
+          if (recSession && recSession.kind === "grp") {
+            // Keep recording smoothly if practicing connectors across cards!
+            if (!recSession.visitedBlocks.some(x => x.id === b.id)) recSession.visitedBlocks.push(b);
+            recSession.blockId = b.id;
+            recSession.blockObj = b;
+            recSession.tokens = b.speech.split(/\s+/).filter(Boolean);
+            recSession.lit = new Array(recSession.tokens.length).fill(false);
+          } else if (recSession) {
+            stopAnyMic(true);
+          }
           sfx.pop(); state.activeGrpBlock[state.grpMode] = b.id; persist(); renderGroupScriptTab(true);
         });
         mapEl.appendChild(btn);
       });
 
-      const isRec = Boolean(recSession && recSession.kind === "grp" && recSession.blockId === block.id);
+      const isRec = Boolean(recSession && recSession.kind === "grp");
       const memOn = document.getElementById("memory-mode-chk").checked;
+      const hideScript = Boolean(state.hideGroupScript);
       const toks = block.speech.split(/\s+/).filter(Boolean);
-      const litArr = isRec ? recSession.lit : null;
-      const guideIdx = isRec ? recSession.guide : -1;
+      const litArr = (isRec && recSession.blockId === block.id) ? recSession.lit : null;
+      const guideIdx = (isRec && recSession.blockId === block.id) ? recSession.guide : -1;
+
+      const cardsFactsHtml = (block.facts && block.facts.length)
+        ? `<div class="fact-grid" style="margin-top:8px;">${block.facts.map(f => `<div class="fact-box">${f}</div>`).join("")}</div>`
+        : "";
 
       const stage = document.getElementById("script-stage");
       stage.innerHTML = `
@@ -4108,37 +4441,51 @@
             <div class="row" style="gap:6px;">
               <span class="badge badge-solid">${block.num} · ${block.timeRange}</span>
               <span class="badge ${block.isBrandon ? "badge-brandon" : "badge-lime"}">${block.isBrandon && state.grpMode === "group" ? "★ TU PARTE · " : ""}${block.speaker}</span>
-              <span class="badge">${block.words} pal. · ${formatMMSS(block.audioSec || block.targetSec)} audio</span>
+              <span class="badge">Obj ${formatMMSS(block.targetSec)}</span>
             </div>
             <span class="badge badge-lime">${st.pts}/${st.max} pts · Mejor ${st.best}%</span>
           </div>
 
           <h3 style="margin:4px 0 8px; font-size:1.12rem;">${block.title}</h3>
-          <div class="callout-grid">
-            <div class="callout-box"><strong>Qué señalar</strong>${block.slideHint}</div>
-            <div class="callout-box"><strong>Ancla Clave</strong>${block.aupNote}</div>
-            <div class="callout-box"><strong>Puente</strong>${block.bridge}</div>
-          </div>
 
-          <div class="script-reader-box ${state.fontSize || "size-normal"}" id="grp-reader">${renderTokenHtml(block.speech, block.keywords, litArr, guideIdx, memOn ? "cloze" : "read")}</div>
+          ${hideScript ? `
+            <div class="cards-only-banner">
+              <span>🙈 Modo Solo Tarjetas activo · Improvisa mirando solo las tarjetas y conecta con la siguiente diapo</span>
+              ${nextBlock ? `<span class="badge" style="background:#fff; color:#0b3c66;">Siguiente: ${nextBlock.short}</span>` : ""}
+            </div>
+          ` : `
+            <div class="script-reader-box ${state.fontSize || "size-normal"}" id="grp-reader">${renderTokenHtml(block.speech, block.keywords, litArr, guideIdx, memOn ? "cloze" : "read")}</div>
+          `}
+
+          <div class="callout-grid">
+            <div class="callout-box"><strong>🎯 Qué señalar</strong>${block.slideHint}</div>
+            <div class="callout-box"><strong>💡 Ancla Clave</strong>${block.aupNote}</div>
+            <div class="callout-box"><strong>🔗 Puente / Conector</strong>${block.bridge}</div>
+          </div>
 
           <div class="keywords-strip" id="grp-kw-strip">
             ${block.keywords.map(k => `<span class="kw-pill" data-kw="${k.replace(/"/g, "&quot;")}">${k}</span>`).join("")}
           </div>
 
+          ${cardsFactsHtml}
+
           <div class="mic-console">
-            <div class="row-between">
+            <div class="row-between" style="gap:7px;">
               <div class="row" style="gap:7px;">
-                <button type="button" class="btn btn-sm ${isRec ? "btn-danger" : "btn-primary"}" id="grp-mic-btn">${isRec ? "■ Detener y evaluar" : "● Practicar con micrófono"}</button>
-                <button type="button" class="btn btn-sm btn-soft" id="grp-next-btn">Siguiente →</button>
+                <button type="button" class="btn btn-sm ${isRec ? "btn-danger" : "btn-primary"}" id="grp-mic-btn">
+                  ${isRec ? "■ Detener y guardar registro" : (hideScript ? "● Practicar con tarjetas (Mic)" : "● Practicar con micrófono")}
+                </button>
+                <button type="button" class="btn btn-sm btn-soft" id="grp-next-btn">
+                  ${isRec ? "Siguiente tarjeta (sin cortar mic) →" : "Siguiente →"}
+                </button>
               </div>
               <div class="row" style="gap:6px;">
                 <span class="badge" id="grp-timer">⏱ 0:00 / ${formatMMSS(block.targetSec)}</span>
-                <span class="badge badge-lime" id="grp-pct">${isRec ? "Grabando…" : `Mejor: ${st.best}%`}</span>
+                <span class="badge badge-lime" id="grp-pct">${isRec ? "● Grabando…" : `Mejor: ${st.best}%`}</span>
               </div>
             </div>
-            <div class="mic-transcript" id="grp-transcript" ${isRec ? "" : "hidden"}>Escuchando (es-CL)...</div>
-            ${lastGrpEval && lastGrpEval.blockId === block.id && !isRec ? `<div class="mic-result-card"><strong>Resultado: ${lastGrpEval.score}%</strong> · Claves ${lastGrpEval.kwPct}% · ${formatMMSS(lastGrpEval.elapsedSec)}</div>` : ""}
+            <div class="mic-transcript" id="grp-transcript" ${isRec ? "" : "hidden"}>Grabando tu práctica (es-CL)... Al detener se guardará automáticamente el registro abajo.</div>
+            ${lastGrpEval && lastGrpEval.blockId === block.id && !isRec ? `<div class="mic-result-card"><strong>✓ Registro guardado · ${lastGrpEval.score}%</strong> · Claves ${lastGrpEval.kwPct}% · ${formatMMSS(lastGrpEval.elapsedSec)} — Ya puedes copiarlo abajo para enviarlo al chat.</div>` : ""}
           </div>
 
           <div class="row-between" style="margin-top:10px;">
@@ -4154,13 +4501,25 @@
       stage.querySelectorAll(".cloze-hide").forEach(el => el.addEventListener("click", () => el.classList.toggle("peeked")));
       document.getElementById("grp-listen-btn").addEventListener("click", () => playMp3OrTTS(block.audio, block.speech, `${block.num} HD`, null, lectorAudio));
       document.getElementById("grp-prev-btn").addEventListener("click", () => {
-        if (recSession) stopAnyMic(true);
-        state.activeGrpBlock[state.grpMode] = list[(curIdx - 1 + list.length) % list.length].id;
+        const prevB = list[(curIdx - 1 + list.length) % list.length];
+        if (recSession && recSession.kind === "grp") {
+          if (!recSession.visitedBlocks.some(x => x.id === prevB.id)) recSession.visitedBlocks.push(prevB);
+          recSession.blockId = prevB.id; recSession.blockObj = prevB;
+          recSession.tokens = prevB.speech.split(/\s+/).filter(Boolean);
+          recSession.lit = new Array(recSession.tokens.length).fill(false);
+        } else if (recSession) stopAnyMic(true);
+        state.activeGrpBlock[state.grpMode] = prevB.id;
         sfx.pop(); persist(); renderGroupScriptTab(true);
       });
       document.getElementById("grp-next-btn").addEventListener("click", () => {
-        if (recSession) stopAnyMic(true);
-        state.activeGrpBlock[state.grpMode] = list[(curIdx + 1) % list.length].id;
+        const nextB = list[(curIdx + 1) % list.length];
+        if (recSession && recSession.kind === "grp") {
+          if (!recSession.visitedBlocks.some(x => x.id === nextB.id)) recSession.visitedBlocks.push(nextB);
+          recSession.blockId = nextB.id; recSession.blockObj = nextB;
+          recSession.tokens = nextB.speech.split(/\s+/).filter(Boolean);
+          recSession.lit = new Array(recSession.tokens.length).fill(false);
+        } else if (recSession) stopAnyMic(true);
+        state.activeGrpBlock[state.grpMode] = nextB.id;
         sfx.draw(); persist(); renderGroupScriptTab(true);
       });
       document.getElementById("grp-done-btn").addEventListener("click", () => {
@@ -4171,20 +4530,30 @@
       document.getElementById("grp-mic-btn").addEventListener("click", () => {
         if (isRec) { stopAnyMic(true); return; }
         const ok = launchSpeech({
-          kind: "grp", blockId: block.id, blockObj: block,
-          tokens: toks, lit: new Array(toks.length).fill(false), guide: 0,
+          kind: "grp",
+          recordAudio: true,
+          allowEmptySave: true,
+          blockId: block.id,
+          blockObj: block,
+          visitedBlocks: [block],
+          usedCardsOnly: Boolean(state.hideGroupScript),
+          tokens: toks,
+          lit: new Array(toks.length).fill(false),
+          guide: 0,
+          onAudioSaved: () => renderGroupMicLogs(),
           onUpdate: (ctx) => {
             const liveText = `${ctx.finalText} ${ctx.interimText}`.trim();
             const elapsed = Math.floor((Date.now() - ctx.startedAt) / 1000);
             const aligned = alignEsProgress(ctx.tokens, ctx.lit, liveText);
             const kwEv = evaluateKeywords(ctx.blockObj.keywords, liveText);
             ctx.lit = aligned.lit; ctx.guide = aligned.guide;
+            const totalTarget = ctx.visitedBlocks.reduce((s, x) => s + x.targetSec, 0);
             const tEl = document.getElementById("grp-timer");
-            if (tEl) tEl.textContent = `⏱ ${formatMMSS(elapsed)} / ${formatMMSS(ctx.blockObj.targetSec)}`;
+            if (tEl) tEl.textContent = `⏱ ${formatMMSS(elapsed)} / ${formatMMSS(totalTarget)}`;
             const pEl = document.getElementById("grp-pct");
-            if (pEl) pEl.textContent = `${aligned.pct}%`;
+            if (pEl) pEl.textContent = `Claves ${kwEv.kwMatched.length}/${ctx.blockObj.keywords.length} (${kwEv.kwPct}%)`;
             const tr = document.getElementById("grp-transcript");
-            if (tr) tr.textContent = liveText || "Habla con claridad...";
+            if (tr) tr.textContent = liveText || "Habla natural mirando solo las tarjetas...";
             document.querySelectorAll("#grp-reader .kw-tok").forEach((sp, i) => {
               sp.classList.toggle("hit", Boolean(ctx.lit[i]));
               sp.classList.toggle("guide", !ctx.lit[i] && i === ctx.guide);
@@ -4193,28 +4562,61 @@
           },
           onCancel: () => renderGroupScriptTab(false),
           onFinish: (fullText, elapsedSec, ctx) => {
+            const allKws = [...new Set(ctx.visitedBlocks.flatMap(x => x.keywords || []))];
+            const kwEv = evaluateKeywords(allKws, fullText);
             const aligned = alignEsProgress(ctx.tokens, ctx.lit, fullText);
-            const kwEv = evaluateKeywords(ctx.blockObj.keywords, fullText);
-            const score = Math.min(100, Math.round(aligned.pct * 0.6 + kwEv.kwPct * 0.4));
+            const score = fullText ? Math.min(100, Math.round(kwEv.kwPct * 0.7 + aligned.pct * 0.3)) : 0;
+            const wpm = fullText ? Math.round((tokenizeEs(fullText).length / Math.max(1, elapsedSec)) * 60) : 0;
+            const totalTarget = ctx.visitedBlocks.reduce((s, x) => s + x.targetSec, 0);
+            const slidesLabel = ctx.visitedBlocks.length > 1
+              ? `${ctx.visitedBlocks[0].num} → ${ctx.visitedBlocks[ctx.visitedBlocks.length - 1].num} (${ctx.visitedBlocks.length} diapos)`
+              : ctx.blockObj.short;
+            const logId = Date.now();
+            const gLog = {
+              id: logId,
+              date: new Date().toISOString(),
+              slidesLabel,
+              modeLabel: ctx.usedCardsOnly ? "Solo tarjetas" : "Con guion",
+              elapsedSec,
+              targetSec: totalTarget,
+              wpm,
+              score,
+              kwPct: fullText ? kwEv.kwPct : 0,
+              missed: kwEv.kwMissed.slice(0, 8),
+              transcript: fullText
+            };
+            if (!Array.isArray(state.groupMicLogs)) state.groupMicLogs = [];
+            state.groupMicLogs.unshift(gLog);
+            state.groupMicLogs = state.groupMicLogs.slice(0, 30);
+
             const rec = {
-              id: Date.now(), date: new Date().toISOString(),
-              kind: "script", depth: state.grpMode,
-              targetId: ctx.blockId, title: ctx.blockObj.short,
-              score, wordPct: aligned.pct, kwPct: kwEv.kwPct,
-              elapsedSec, targetSec: ctx.blockObj.targetSec,
-              missed: kwEv.kwMissed.slice(0, 5), transcript: fullText.slice(0, 700)
+              id: logId, logId, date: gLog.date,
+              kind: "script", depth: gLog.modeLabel,
+              targetId: ctx.blockId, title: slidesLabel,
+              score, wordPct: aligned.pct, kwPct: gLog.kwPct,
+              elapsedSec, targetSec: totalTarget, wpm,
+              missed: kwEv.kwMissed.slice(0, 5), transcript: fullText.slice(0, 900)
             };
             micHistory.push(rec);
-            lastGrpEval = { blockId: ctx.blockId, score, kwPct: kwEv.kwPct, elapsedSec };
-            if (score >= 80) { blockDone.add(ctx.blockId); state.streak = (state.streak || 0) + 1; sfx.win(); addXP(25, `${ctx.blockObj.short} · ${score}%`); }
-            else { sfx.soft(); persist(); showToast(`Guardado · ${score}%`); }
+            lastGrpEval = { blockId: ctx.blockId, score, kwPct: gLog.kwPct, elapsedSec };
+            if (score >= 80) { blockDone.add(ctx.blockId); state.streak = (state.streak || 0) + 1; sfx.win(); addXP(25, `${slidesLabel} guardado · ${score}%`); }
+            else { sfx.soft(); persist(); showToast(`Registro guardado automáticamente (${slidesLabel})`); }
             renderGroupScriptTab(false);
             return rec;
           }
         });
         if (ok) renderGroupScriptTab(false);
       });
+
+      renderGroupMicLogs();
     }
+
+    document.getElementById("grp-hide-script-btn").addEventListener("click", () => {
+      sfx.pop();
+      state.hideGroupScript = !state.hideGroupScript;
+      persist();
+      renderGroupScriptTab(false);
+    });
 
     document.querySelectorAll("[data-grp-mode]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -4599,151 +5001,8 @@
     document.getElementById("trivia-unsolved-only").addEventListener("change", () => { triviaIdx = 0; renderTrivia(); });
 
     // =========================================================================
-    // TAB 2: PLAN 16 HORAS + CRONÓMETRO PERSISTENTE + BACKUP JSON
+    // BACKUP JSON (EN PERFIL: INGLÉS + FREEZINTECH JUNTOS)
     // =========================================================================
-    function getElapsedTimerSec() {
-      let sec = state.timerAccumSec || 0;
-      if (state.timerStartedAt) sec += Math.floor((Date.now() - state.timerStartedAt) / 1000);
-      return Math.max(0, sec);
-    }
-    function formatClock(sec) {
-      return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(v => String(v).padStart(2, "0")).join(":");
-    }
-    function updateTimerUI() {
-      const sec = getElapsedTimerSec(), running = Boolean(state.timerStartedAt);
-      document.getElementById("timer-display").textContent = formatClock(sec);
-      document.getElementById("timer-status-badge").textContent = running ? "Estudiando Sprint 16h en vivo..." : (sec > 0 ? "Pausado (listo para guardar)" : "Cronómetro en pausa");
-      document.getElementById("timer-toggle-btn").textContent = running ? "⏸ Pausar" : (sec > 0 ? "▶ Continuar" : "▶ Iniciar Bloque de Estudio");
-      document.getElementById("timer-save-btn").disabled = sec < 60;
-    }
-    setInterval(updateTimerUI, 1000);
-
-    document.getElementById("timer-toggle-btn").addEventListener("click", () => {
-      sfx.pop();
-      if (state.timerStartedAt) { state.timerAccumSec = getElapsedTimerSec(); state.timerStartedAt = null; }
-      else { state.timerStartedAt = Date.now(); }
-      persist(); updateTimerUI();
-    });
-    document.getElementById("timer-save-btn").addEventListener("click", () => {
-      const mins = Math.max(1, Math.round(getElapsedTimerSec() / 60));
-      state.timerAccumSec = 0; state.timerStartedAt = null;
-      addStudyMinutes(mins, "Cronómetro Sprint 16h");
-      updateTimerUI();
-    });
-    document.getElementById("timer-reset-btn").addEventListener("click", () => {
-      sfx.soft(); state.timerAccumSec = 0; state.timerStartedAt = null; persist(); updateTimerUI();
-    });
-    document.querySelectorAll("[data-add-min]").forEach(btn => {
-      btn.addEventListener("click", () => addStudyMinutes(Number(btn.dataset.addMin), `Bloque (${btn.textContent.trim()})`));
-    });
-    document.getElementById("manual-add-btn").addEventListener("click", () => {
-      const h = parseFloat(document.getElementById("manual-hours-input").value);
-      const note = document.getElementById("manual-note-input").value;
-      if (!h || h <= 0) return;
-      addStudyMinutes(Math.round(h * 60), note || `Registro manual (${h} h)`);
-      document.getElementById("manual-note-input").value = "";
-    });
-
-    function runPlanAction(action) {
-      sfx.draw();
-      if (action === "sim" || action === "sim_blind") {
-        state.defMode = "sim";
-        if (action === "sim_blind") state.ladder = "blind";
-        selectTab(document.getElementById("tab-defense")); renderDefenseTab();
-      } else if (action === "hawk" || action === "hawk_cloze") {
-        state.defMode = "hawk";
-        state.ladder = action === "hawk_cloze" ? "cloze" : "read";
-        selectTab(document.getElementById("tab-defense")); renderDefenseTab();
-      } else if (action === "slides") {
-        state.defMode = "slides"; state.ladder = "skeleton";
-        selectTab(document.getElementById("tab-defense")); renderDefenseTab();
-      } else if (action === "group") {
-        state.grpMode = "group"; activeSpeakerFilter = "all";
-        selectTab(document.getElementById("tab-script")); renderGroupScriptTab(false);
-      } else if (action === "comm" || action === "comm_rand") {
-        selectTab(document.getElementById("tab-commission"));
-        if (action === "comm_rand") pickSurpriseComm();
-      } else if (action === "trivia") {
-        selectTab(document.getElementById("tab-trivia"));
-      } else if (action === "map" || action === "map_demo") {
-        activeMapView = "demo";
-        selectTab(document.getElementById("tab-map")); renderMapView();
-      } else if (action === "pdf") {
-        window.open("./HOJA_IMPRIMIR_DEFENSA_BRANDON.pdf", "_blank", "noopener");
-      }
-    }
-
-    function renderHoursPanel() {
-      const totalH = (state.studyMinutesTotal || 0) / 60;
-      const pct = Math.min(100, Math.round((totalH / GOAL_HOURS) * 100));
-      document.getElementById("goal-pct-badge").textContent = `${pct}% Meta (${totalH.toFixed(1)} / ${GOAL_HOURS} h)`;
-      document.getElementById("hours-big-bar").value = Math.min(GOAL_HOURS, totalH);
-      const remH = Math.max(0, GOAL_HOURS - totalH);
-      document.getElementById("hours-plan-note").textContent = remH > 0
-        ? `Te faltan ${remH.toFixed(1)} h para completar tus 16 h estratégicas antes de las 17:00 de mañana.`
-        : "¡16 horas completadas! Ya estás en modo élite total para clavar tus 3:45 mañana a las 17:00.";
-
-      const totalSteps = PLAN_16H.reduce((s, p) => s + p.steps.length, 0);
-      document.getElementById("plan-steps-badge").textContent = `${planStepsDone.size} / ${totalSteps} hitos`;
-
-      const pList = document.getElementById("plan-phases-list");
-      pList.innerHTML = "";
-      PLAN_16H.forEach(ph => {
-        const card = document.createElement("article");
-        card.className = "phase-card" + (ph.id === "ph_sleep" ? " phase-sleep" : "");
-        card.innerHTML = `
-          <div class="row-between">
-            <strong style="font-size:0.95rem; color:var(--lime-deep);">${ph.phase}</strong>
-            <span class="badge ${ph.id === "ph_sleep" ? "badge-lime" : "badge-solid"}">${ph.hours}</span>
-          </div>
-          <p class="es-line" style="margin:3px 0 8px;">${ph.goal}</p>
-          <div class="phase-steps-wrap"></div>
-        `;
-        const wrap = card.querySelector(".phase-steps-wrap");
-        ph.steps.forEach(st => {
-          const done = planStepsDone.has(st.id);
-          const row = document.createElement("div");
-          row.className = "phase-step" + (done ? " done" : "");
-          row.innerHTML = `
-            <label><input type="checkbox" ${done ? "checked" : ""}><span>${st.text}</span></label>
-            <button type="button" class="btn btn-sm btn-primary">${st.cta} →</button>
-          `;
-          row.querySelector("input").addEventListener("change", e => {
-            if (e.target.checked) { planStepsDone.add(st.id); state.streak = (state.streak || 0) + 1; sfx.win(); addXP(20, "Hito Sprint 16h cumplido"); }
-            else { planStepsDone.delete(st.id); sfx.soft(); persist(); }
-            renderHoursPanel();
-          });
-          row.querySelector("button").addEventListener("click", () => runPlanAction(st.action));
-          wrap.appendChild(row);
-        });
-        pList.appendChild(card);
-      });
-
-      const sList = document.getElementById("sessions-list");
-      if (!state.sessions.length) {
-        sList.innerHTML = '<p class="es-line">Aún no registras sesiones de este sprint. Usa el cronómetro o los botones rápidos arriba.</p>';
-      } else {
-        sList.innerHTML = "";
-        state.sessions.slice(0, 20).forEach(s => {
-          const row = document.createElement("div");
-          row.className = "session-row";
-          const hLabel = s.minutes >= 60 ? `${(s.minutes / 60).toFixed(s.minutes % 60 === 0 ? 0 : 1)} h` : `${s.minutes} min`;
-          row.innerHTML = `<div><span class="badge badge-lime">+${hLabel}</span> <strong style="margin-left:6px;">${s.note}</strong> <span class="es-line" style="margin-left:6px;">${s.date} · ${s.time}</span></div><button type="button" class="btn btn-sm" data-del="${s.id}">Quitar</button>`;
-          row.querySelector(`[data-del="${s.id}"]`).addEventListener("click", () => {
-            const idx = state.sessions.findIndex(x => x.id === s.id);
-            if (idx !== -1) {
-              const rem = state.sessions.splice(idx, 1)[0];
-              state.studyMinutesTotal = Math.max(0, Math.round((state.studyMinutesTotal - rem.minutes) * 10) / 10);
-              if (state.dailyMinutes[rem.date]) state.dailyMinutes[rem.date] = Math.max(0, Math.round((state.dailyMinutes[rem.date] - rem.minutes) * 10) / 10);
-              sfx.soft(); persist(); renderHoursPanel(); updateCountdown();
-            }
-          });
-          sList.appendChild(row);
-        });
-      }
-    }
-
-    // Shared JSON Backup (Inglés + FreezinTech)
     document.getElementById("export-btn").addEventListener("click", () => {
       sfx.pop();
       const payload = {
@@ -4771,9 +5030,10 @@
           if (data.inglesRewards) localStorage.setItem("brandon_ingles_rewards_v1", JSON.stringify(data.inglesRewards));
           if (data.titulo) {
             state = Object.assign(defaultState(), data.titulo);
+            if (!Array.isArray(state.simLogs)) state.simLogs = [];
+            if (!Array.isArray(state.groupMicLogs)) state.groupMicLogs = [];
             blockDone = new Set(state.blockDone || []);
             phraseDone = new Set(state.phraseDone || []);
-            planStepsDone = new Set(state.planStepsDone || []);
             commDone = new Set(state.commDone || []);
             demoDone = new Set(state.demoDone || []);
             criteriaDone = new Set(state.criteriaDone || []);
@@ -4781,7 +5041,7 @@
           }
           if (Array.isArray(data.tituloMic)) micHistory = data.tituloMic;
           persist(); sfx.fanfare();
-          renderLinearTab(); renderDefenseTab(); renderGroupScriptTab(false); renderCommission(); renderMapView(); renderTrivia(); renderHoursPanel(); renderProfile();
+          renderLinearTab(); renderDefenseTab(); renderGroupScriptTab(false); renderCommission(); renderMapView(); renderTrivia(); renderProfile();
           showToast("¡Progreso completo restaurado!");
         } catch (_) { alert("Archivo de respaldo inválido."); }
       };
@@ -4814,7 +5074,6 @@
       if (!silent) { sfx.pop(); persist(); }
       if (tab.id === "tab-linear") renderLinearTab();
       if (tab.id === "tab-defense") renderDefenseTab();
-      if (tab.id === "tab-hours") renderHoursPanel();
       if (tab.id === "tab-script") renderGroupScriptTab(false);
       if (tab.id === "tab-map") renderMapView();
       if (tab.id === "tab-profile") renderProfile();
@@ -4840,10 +5099,6 @@
       if (e.target.closest("button")) return;
       selectTab(document.getElementById("tab-profile"));
     });
-    document.getElementById("quick-add-30m").addEventListener("click", e => {
-      e.stopPropagation();
-      addStudyMinutes(30, "Bloque rápido (+30 min)");
-    });
     const sfxBtn = document.getElementById("sfx-toggle-btn");
     function syncSfxBtn() {
       sfxBtn.textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
@@ -4859,13 +5114,15 @@
       document.getElementById("hud-level").textContent = m.cur.lv;
       document.getElementById("hud-rank").textContent = m.cur.name;
       document.getElementById("hud-progress").value = m.totalPts;
-      document.getElementById("hud-pts-label").textContent = `${formatInt(m.totalPts)} / 5.000 pts (${m.pct.toFixed(1)}%)`;
-      document.getElementById("hud-defense-meta").textContent = `★ Mi Defensa 3:45 · ${formatInt(m.p1DefenseTotal)}/1.200 pts`;
-      document.getElementById("hud-hours-meta").textContent = `Sprint 16h · ${m.hours.toFixed(1)}/16 h · ${formatInt(m.p2Total)}/1.250 pts`;
+      document.getElementById("hud-pts-label").textContent = `${formatInt(m.totalPts)} / 3.750 pts (${m.pct.toFixed(1)}%)`;
+      document.getElementById("hud-defense-meta").textContent = `★ Defensa 3:45 · ${formatInt(m.p1DefenseTotal)}/1.200 pts`;
+      document.getElementById("hud-comm-meta").textContent = `Comisión & Trivia · ${formatInt(m.p3Total)}/1.250 pts`;
       document.getElementById("hud-next-meta").textContent = m.next ? `Faltan ${formatInt(m.next.min - m.totalPts)} pts para NVL ${m.next.lv}` : "¡Nivel máximo 7.0!";
       document.getElementById("hud-streak").textContent = state.streak || 0;
       document.getElementById("hud-phrases-chip").textContent = `🦅 ${m.phrasesReady}/22`;
       document.getElementById("cd-sim-pill").textContent = `🎯 Simulacros 3:45: ${m.simCount} (${m.simGreen} verdes)`;
+      const linPill = document.getElementById("cd-lin-pill");
+      if (linPill) linPill.textContent = `🎙 Preguntas: ${m.linAnswered}/12`;
       const hudCombo = document.getElementById("hud-combo");
       hudCombo.hidden = combo.mult <= 1;
       hudCombo.textContent = `⚡ ${combo.label}`;
@@ -4880,7 +5137,7 @@
       document.getElementById("profile-ring-fg").style.strokeDashoffset = String((circ * (1 - m.pct / 100)).toFixed(2));
       document.getElementById("profile-ring-lv").textContent = `NVL ${m.cur.lv}`;
       document.getElementById("profile-ring-pct").textContent = `${m.pct.toFixed(1)}%`;
-      document.getElementById("profile-ring-pts").textContent = `${formatInt(m.totalPts)} / 5.000 pts`;
+      document.getElementById("profile-ring-pts").textContent = `${formatInt(m.totalPts)} / 3.750 pts`;
       document.getElementById("profile-ring-rank").textContent = m.cur.name;
 
       document.getElementById("prof-p1-pts").textContent = `${formatInt(m.p1Total)} / 2.000 pts`;
@@ -4889,11 +5146,6 @@
       document.getElementById("prof-sim-pts").textContent = `${m.p1Sim} / 650`;
       document.getElementById("prof-grp-pts").textContent = `${m.p1Group} / 400`;
       document.getElementById("prof-ext-pts").textContent = `${m.p1Ext} / 400`;
-
-      document.getElementById("prof-p2-pts").textContent = `${formatInt(m.p2Total)} / 1.250 pts`;
-      document.getElementById("prof-p2-bar").value = m.p2Total;
-      document.getElementById("prof-p2-help").textContent = `${m.hours.toFixed(1)} de ${GOAL_HOURS}.0 h · +78,1 pts/h · Hoy: ${m.todayH.toFixed(1)} h.`;
-      document.getElementById("prof-next-badge").textContent = m.next ? `Faltan ${formatInt(m.next.min - m.totalPts)} pts para NVL ${m.next.lv}` : "¡NIVEL MAX 7.0!";
 
       document.getElementById("prof-p3-pts").textContent = `${formatInt(m.p3Total)} / 1.250 pts`;
       document.getElementById("prof-p3-bar").value = m.p3Total;
@@ -4905,13 +5157,11 @@
       document.getElementById("prof-p4-pts").textContent = `${formatInt(m.p4Total)} / 500 pts`;
       document.getElementById("prof-p4-bar").value = m.p4Total;
       document.getElementById("prof-streak-pts").textContent = `${m.p4Streak} / 150`;
-      document.getElementById("prof-roul-pts").textContent = `${m.p4Roulette} / 150`;
+      document.getElementById("prof-lin-pts").textContent = `${m.p4Linear} / 150`;
       document.getElementById("prof-ach-pts").textContent = `${m.p4AchVol} / 200`;
       document.getElementById("prof-combo-val").textContent = combo.label;
 
       document.getElementById("stat-total-pts").textContent = formatInt(m.totalPts);
-      document.getElementById("stat-hours").textContent = `${m.hours.toFixed(1)} / 16 h`;
-      document.getElementById("stat-today").textContent = `${m.todayH.toFixed(1)} h`;
       document.getElementById("stat-phrases").textContent = `${m.phrasesReady} / 22`;
       document.getElementById("stat-sims").textContent = formatInt(m.simCount);
       document.getElementById("stat-sims-green").textContent = formatInt(m.simGreen);
@@ -4919,11 +5169,6 @@
       document.getElementById("stat-xp").textContent = `${formatInt(state.xp)} XP`;
       document.getElementById("stat-streak").textContent = state.streak || 0;
       document.getElementById("stat-best-streak").textContent = state.bestStreak || 0;
-
-      document.getElementById("profile-rank-strip").innerHTML = RPG_LEVELS.map(lv => {
-        const cls = lv.lv === m.cur.lv ? "rank-pip current" : m.totalPts >= lv.min ? "rank-pip reached" : "rank-pip";
-        return `<div class="${cls}"><div>NVL ${lv.lv}</div><strong>${lv.name}</strong><div>${formatInt(lv.min)} pts</div></div>`;
-      }).join("");
 
       document.getElementById("ach-count-badge").textContent = `${m.earnedAchs.length} / ${ACHIEVEMENTS.length} ganadas`;
       document.getElementById("ach-grid").innerHTML = ACHIEVEMENTS.map(a => {
@@ -4941,7 +5186,7 @@
       countBadge.textContent = `${micHistory.length} grabaciones`;
       dlBtn.disabled = micHistory.length === 0;
       if (!micHistory.length) {
-        wrap.innerHTML = `<p class="es-line" style="margin-top:10px;">Aún no tienes grabaciones guardadas. Ve a <strong>★ Mi Defensa 3:45</strong> y arranca tu primer Simulacro u Ojo de Halcón.</p>`;
+        wrap.innerHTML = `<p class="es-line" style="margin-top:10px;">Aún no tienes grabaciones guardadas. Ve a <strong>★ Simulacro 3:45</strong> o <strong>📑 16 Diapos</strong> y graba tu primera toma.</p>`;
         return;
       }
       const recent = [...micHistory].reverse().slice(0, 25);
@@ -4972,49 +5217,14 @@
       const el = document.getElementById(`hawk-card-${sorted[0].id}`);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
     });
-    document.getElementById("prof-open-timer").addEventListener("click", () => selectTab(document.getElementById("tab-hours")));
-    document.getElementById("prof-add-30m").addEventListener("click", () => addStudyMinutes(30, "Bloque rápido (+30 min)"));
-
-    document.getElementById("roul-spin-btn").addEventListener("click", () => {
-      sfx.draw();
-      currentRoulette = ROULETTE_POOL[Math.floor(Math.random() * ROULETTE_POOL.length)];
-      document.getElementById("roul-tag").textContent = "🎲 RETO ACTIVO";
-      document.getElementById("roul-title").textContent = currentRoulette.title;
-      document.getElementById("roul-sub").textContent = currentRoulette.sub;
-      document.getElementById("roul-go-btn").hidden = false;
-      document.getElementById("roul-claim-btn").hidden = false;
-    });
-    document.getElementById("roul-go-btn").addEventListener("click", () => {
-      if (!currentRoulette) return;
-      if (currentRoulette.defMode) state.defMode = currentRoulette.defMode;
-      if (currentRoulette.ladder) state.ladder = currentRoulette.ladder;
-      if (currentRoulette.hawkFilter) state.hawkFilter = currentRoulette.hawkFilter;
-      if (currentRoulette.grpMode) { state.grpMode = currentRoulette.grpMode; if (currentRoulette.blockId) state.activeGrpBlock[currentRoulette.grpMode] = currentRoulette.blockId; }
-      if (currentRoulette.commCat) activeCommCat = currentRoulette.commCat;
-      if (currentRoulette.mapView) activeMapView = currentRoulette.mapView;
-      selectTab(document.getElementById(currentRoulette.tab));
-      if (currentRoulette.tab === "tab-commission") renderCommission();
-    });
-    document.getElementById("roul-claim-btn").addEventListener("click", () => {
-      if (!currentRoulette) return;
-      state.rouletteCompleted = (state.rouletteCompleted || 0) + 1;
-      state.streak = (state.streak || 0) + 1;
-      sfx.win();
-      addXP(60, "¡Reto Ruleta cumplido! (+15 pts Disciplina)");
-      currentRoulette = null;
-      document.getElementById("roul-go-btn").hidden = true;
-      document.getElementById("roul-claim-btn").hidden = true;
-      document.getElementById("roul-tag").textContent = "✓ RETO COMPLETADO";
-      renderProfile();
-    });
 
     document.getElementById("download-md-btn").addEventListener("click", () => {
       const m = computeProgress();
       const lines = [
-        `# Análisis Oral Defensa FreezinTech (Sprint 16 h) — Brandon Burgos`,
+        `# Análisis Oral Defensa FreezinTech — Brandon Burgos`,
         `Fecha: ${new Date().toLocaleString("es-CL")}`,
-        `- Nivel RPG: NVL ${m.cur.lv} (${m.cur.name}) · ${formatInt(m.totalPts)} / 5.000 pts (${m.pct.toFixed(1)}%)`,
-        `- Horas Sprint: ${m.hours.toFixed(1)} / 16.0 h · Frases 22: ${m.phrasesReady}/22 · Simulacros 3:45: ${m.simCount} (${m.simGreen} verdes)`,
+        `- Nivel: NVL ${m.cur.lv} (${m.cur.name}) · ${formatInt(m.totalPts)} / 3.750 pts (${m.pct.toFixed(1)}%)`,
+        `- Frases 22: ${m.phrasesReady}/22 · Simulacros 3:45: ${m.simCount} (${m.simGreen} verdes) · Preguntas: ${m.linAnswered}/12`,
         `- Comisión: ${commDone.size}/${COMMISSION_QA.length} · Trivia: ${triviaSolved.size}/${TRIVIA.length}`,
         ``,
         `## Historial de Grabaciones (${micHistory.length})`,
@@ -5034,15 +5244,13 @@
     // INIT
     // =========================================================================
     updateAllMetrics();
-    updateTimerUI();
     renderLinearTab();
     renderDefenseTab();
     renderGroupScriptTab(false);
     renderCommission();
     renderMapView();
     renderTrivia();
-    renderHoursPanel();
-    const savedTab = document.getElementById(state.activeTab);
+    const savedTab = document.getElementById(state.activeTab) || document.getElementById("tab-defense");
     if (savedTab) selectTab(savedTab, false, true);
   </script>
 </body>
